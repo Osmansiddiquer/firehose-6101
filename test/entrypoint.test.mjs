@@ -21,7 +21,7 @@ const enter=(recovery="",code=env.FIREHOSE_INVITE_CODE)=>route(rewritten("/enter
 const cookieOf=r=>r.headers.get("set-cookie").split(";")[0];
 const report={version:1,lab:"image_processing",python:"3.13.10",suite_sha256:"1".repeat(64),exit_code:0,collection_errors:0,deselected:0,duration_ms:12,counts:{passed:1,failed:0,skipped:0,xfailed:0,error:0},tests:[{name:"test.py::one",outcome:"passed",ms:1}],profile:[],split:{ratio:1,collected:1,selected:1,remaining:0,local_gate:true,remote_status:"not_needed"},efficiency:[]};
 test("every private route gated, native UI and source after invitation; rewrite URL works",async()=>{
- for(const p of ["/","/fall26/labs","/fall26/readings","/fall26/labs/bacon","/_static/_base/themes/base.css","/assets/browser.js","/firehose-source.zip","/isolated-runner"]){const r=await route(rewritten(p));assert.equal(r.status,200);assert.match(await r.text(),/Enter the invitation code/);}
+ for(const p of ["/","/fall26/labs","/fall26/readings","/fall26/labs/bacon","/_static/_base/themes/base.css","/assets/browser.js","/firehose-source.zip"]){const r=await route(rewritten(p));assert.equal(r.status,200);assert.match(await r.text(),/Enter the invitation code/);}
  assert.equal((await route(rewritten("/api/runs"),{headers:{"oai-authenticated-user-id":"spoof"}})).status,401);
  // Chromium native POST uses Origin: null if the invitation document is no-referrer.
  // same-origin preserves origin on the form submission without exposing paths cross-site.
@@ -120,6 +120,14 @@ test('reminders to ask for help sit between paragraphs, in every reading with se
   }
  }
  for(const text of Object.values(notes).flatMap(Object.values)){assert.match(text,/6-3 group/);assert.ok(!seen.has(text),text);seen.add(text);}
+});
+test('the Python frames open without the invitation cookie, and stay isolated',async()=>{
+ for(const p of ['/reading-runner','/isolated-runner']){
+  const reply=await route(rewritten(p));assert.equal(reply.status,200);
+  assert.match(reply.headers.get('content-security-policy'),/^sandbox allow-scripts;/);assert.doesNotMatch(await reply.text(),/Invitation code/);
+ }
+ const cookie=cookieOf(await enter()),files=await (await route(rewritten('/lab-files/image_processing.json'),{headers:{cookie}})).json();
+ assert.ok(files['cases.py']&&files['images/dot.png']&&!files['lab.py']);
 });
 test('every link to the MIT site opens a notice first',async()=>{
  const {PAGES}=await import('../lib/data.mjs');const cookie=cookieOf(await enter()),get=u=>route(rewritten(...u.split('?')),{headers:{cookie}});

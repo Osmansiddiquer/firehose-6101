@@ -80,11 +80,13 @@
 
   /* ---- running ---- */
   let texts = null;
-  const files = () => texts ||= Promise.all(JSON.parse(root.dataset.files).map(async name => {
-    const reply = await fetch(`/lab-files/${slug}/${name}`);
-    if (!reply.ok) throw Error("Could not load " + name);
-    return [name, name.endsWith(".png") ? await reply.arrayBuffer() : await reply.text()];
-  })).then(Object.fromEntries).catch(err => { texts = null; throw err; });
+  const files = () => texts ||= (async () => {
+    const reply = await fetch(`/lab-files/${slug}.json`).catch(() => null);
+    const all = reply?.ok && await reply.json().catch(() => null);
+    if (!all) throw Error("The tests could not be loaded. Reload the page and try again.");
+    for (const name in all) if (name.endsWith(".png")) all[name] = Uint8Array.from(atob(all[name]), c => c.charCodeAt(0)).buffer;
+    return all;
+  })().catch(err => { texts = null; throw err; });
   // Test names are read from cases.py, so parts can be chosen before running.
   const names = files().then(f => [...f["cases.py"].matchAll(/^@test\("([^"]+)", "([^"]+)"/gm)].map(m => ({part: m[1], name: `${m[1]}: ${m[2]}`})));
   names.then(list => new Set(list.map(t => t.part)).forEach(p => part.append(el("option", {value: p, textContent: p})))).catch(() => {});

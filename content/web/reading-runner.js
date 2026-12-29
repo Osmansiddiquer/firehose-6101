@@ -3,13 +3,21 @@
 (() => {
   "use strict";
   const work = () => {
-    const cdn = "https://cdn.jsdelivr.net/pyodide/v0.29.3/full/";
+    const root = "https://python.invalid/"; // never contacted: every file is already here
     let ready = null;
+    const setUp = python => {
+      const type = name => name.endsWith(".wasm") ? "application/wasm" : name.endsWith(".js") ? "text/javascript" : "application/octet-stream";
+      self.fetch = async address => {
+        const name = String(address?.url || address).split("/").pop();
+        return python[name] ? new Response(python[name], {headers: {"content-type": type(name)}}) : new Response(null, {status: 404});
+      };
+      for (const name of ["pyodide.js", "pyodide.asm.js"]) importScripts(URL.createObjectURL(new Blob([python[name]], {type: type(name)})));
+    };
     self.onmessage = async ({data}) => {
       try {
         ready ||= (async () => {
-          importScripts(cdn + "pyodide.js");
-          const py = await loadPyodide({indexURL: cdn});
+          setUp(data.python);
+          const py = await loadPyodide({indexURL: root});
           for (const [name, content] of Object.entries(data.files)) {
             if (name.includes("/")) py.FS.mkdirTree(name.slice(0, name.lastIndexOf("/")));
             py.FS.writeFile(name, typeof content === "string" ? content : new Uint8Array(content));
@@ -36,7 +44,7 @@ json.dumps(module.grade(**json.loads(request)))`);
   };
   const LIMIT = 30;
   const url = URL.createObjectURL(new Blob([`(${work})()`], {type: "text/javascript"}));
-  let worker = null, timer = null;
+  let worker = null, timer = null, python = null;
   const send = value => parent.postMessage({channel: "firehose-reading", ...value}, "*");
   const stop = (id, error, timedOut) => {
     clearTimeout(timer);
@@ -50,9 +58,11 @@ json.dumps(module.grade(**json.loads(request)))`);
   };
   addEventListener("message", ({source, data}) => {
     if (source !== parent || data?.channel !== "firehose-reading") return;
+    if (data.python) return void (python = data.python);
     if (data.stop) return stop(data.stop, "Stopped.");
-    if (!worker) {
-      worker = new Worker(url);
+    const fresh = !worker;
+    if (fresh) {
+      try { worker = new Worker(url); } catch (err) { return stop(data.id, "This browser could not start Python: " + err.message); }
       worker.onmessage = ({data: reply}) => {
         if (reply.started || reply.progress) {
           watch(reply.started || reply.id);
@@ -62,10 +72,10 @@ json.dumps(module.grade(**json.loads(request)))`);
           send(reply);
         }
       };
-      worker.onerror = () => stop(data.id, "Python could not load. Check your connection and try again.");
+      worker.onerror = event => stop(data.id, "Python could not start in this browser. " + (event.message || ""));
     }
-    timer = setTimeout(() => stop(data.id, "Python took too long to load. Check your connection and try again."), 90000);
-    worker.postMessage(data);
+    timer = setTimeout(() => stop(data.id, "Python took too long to start. Close other tabs and try again."), 90000);
+    worker.postMessage(fresh ? {...data, python} : data);
   });
   send({ready: true});
 })();
