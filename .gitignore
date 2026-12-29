@@ -1,0 +1,13 @@
+node_modules/
+.venv/
+.env*
+__pycache__/
+data/
+.vercel/
+*.zip
+*.sqlite*
+source-base/dist/
+source-base/native/pages.json
+source-base/native/assets.json
+source-base/native/source/catsoop-src/
+source-base/course.json

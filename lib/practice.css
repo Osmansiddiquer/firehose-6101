@@ -1,0 +1,14 @@
+[data-fh-practice] input[type=text], [data-fh-practice] textarea {
+  box-sizing:border-box; max-width:100%; border:1px solid #888; border-radius:3px;
+  padding:.35em .45em; font:inherit; color:inherit; background:transparent;
+}
+[data-fh-practice] textarea { display:block; width:min(100%,60ch); min-height:8em; resize:vertical; }
+[data-fh-practice] textarea[data-fh-code] {font-family:ui-monospace,SFMono-Regular,Consolas,monospace;width:100%;tab-size:4;}
+[data-fh-practice] select {max-width:100%;font:inherit;}
+.fh-practice-option { display:flex; align-items:flex-start; gap:.55em; margin:.5em 0; }
+.fh-practice-option input {margin-top:.25em; flex:none;}
+.fh-practice-option label {min-width:0;display:block;}
+[data-fh-practice] [data-fh-status] { margin-left:.4em;font-size:.86em; }
+[data-fh-practice] [data-fh-feedback] { margin:.5em 0 0; }
+[data-fh-practice] .fh-correct { font-weight:bold; }
+[data-fh-practice] button { margin-top:.5em; }

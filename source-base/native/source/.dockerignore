@@ -1,0 +1,12 @@
+.git
+.venv
+.env
+.env.*
+data/
+courses/
+__pycache__
+**/__pycache__
+*.py[cod]
+catsoop-source.zip
+firehose-source.zip
+*.sqlite*

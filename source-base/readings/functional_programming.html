@@ -1,0 +1,482 @@
+<div>
+<center></center>
+
+<div class="callout callout-note"><div class="callout-title">Note</div>
+<p>All questions on this page are due at 10:00pm on Monday, 16 November.</p>
+</div>
+<h2>Table of Contents</h2><ul><li><a href="#_introduction">1) Introduction</a></li><li><a href="#_more_iteration_to_recursion">2) More Iteration to Recursion</a></li><li><a href="#_classes_to_functions">3) Classes to Functions</a></li><ul><li><a href="#_aside_nonlocal">3.1) Aside: <code>nonlocal</code></a></li></ul><li><a href="#_memoization">4) Memoization</a></li><li><a href="#_summary">5) Summary</a></li><li><a href="#_optional_extra_practice">6) Optional Extra Practice</a></li></ul>
+<p><a class="anchor"></a><a class="anchor"></a></p><h2 class="cs_section_title">1) Introduction<a class="cs_permalink" href="#_introduction">§</a></h2>
+<p>Functions were one of the first Python features that we <a href="/readings/functions">studied</a>
+this semester, but they are a remarkably versatile feature that deserves more
+attention.  <a href="https://en.wikipedia.org/wiki/Functional_programming" rel="noreferrer"><em>Functional
+programming</em></a> is a
+classic programming style heavily focused on functions.  As recently as the
+mid-2000s, functional programming was seen by industry as a niche academic
+idea, but, in the mean time, it went quite mainstream.  While it was originally
+associated with distinct programming languages like
+<a href="https://en.wikipedia.org/wiki/Haskell" rel="noreferrer">Haskell</a>, many of its best ideas were
+adopted by better-known languages like Python.  We've been using those features
+(like <code>lambda</code>) all along this semester, and this reading will show you even
+more handy patterns in functional programming.</p>
+<p>As it happens, one of the first programming languages that worked on multiple
+different kinds of computers was
+<a href="https://en.wikipedia.org/wiki/Lisp_(programming_language)" rel="noreferrer">LISP</a>, and it
+introduced functional programming as a practical style, way back in
+1958.  This week's lab will lead you through implementing your own subset of
+LISP.  Getting a better understanding of functions and their uses is also
+directly relevant to that experience.</p>
+<p><a class="anchor"></a><a class="anchor"></a></p><h2 class="cs_section_title">2) More Iteration to Recursion<a class="cs_permalink" href="#_more_iteration_to_recursion">§</a></h2>
+<p>One interesting feature of LISP is that it does not feature any looping
+structures (there are no <code>for</code> or <code>while</code> loops).  But it does have functions,
+and, <a href="/readings/recursion2">as we've seen before</a>, it's possible to use functions to
+implement loops.  One of the first examples we looked at, factorial, could
+always be written with a loop like so:</p>
+<pre><code class="language-python">def factorial(n):
+    result = 1
+    for i in range(1, n+1):
+        result *= i
+    return result
+</code></pre>
+<p>But we also learned that it can be written recursively as a one-liner.</p>
+<pre><code class="language-python">def factorial(n):
+    return 1 if n &lt;= 1 else n * factorial(n-1)
+</code></pre>
+<p>In LISP, every function needs to be written in this style, effectively as a
+single <code>return</code> with an expression that does all the heavy lifting!</p>
+<p>Consider this example, which capitalizes all words in a list:</p>
+<pre><code class="language-python">def all_caps_list(words):
+    return [w.upper() for w in words]
+</code></pre>
+<p>We can apply another of our recursion patterns, the <strong>first/rest</strong>
+decomposition, to write a recursive version.</p>
+<pre><code class="language-python">def all_caps_list(words):
+    if len(words) == 1:
+        return words[0].upper()
+    else:
+        return [words[0].upper()] + all_caps_list(words[1:])
+</code></pre>
+<p>
+<section>
+<div class="question question-multiplechoice" id="cs_qdiv_all_caps_list">
+<div id="all_caps_list_rendered_question">
+<div id="catsoop_preamble_all_caps_list"></div>
+<div id="catsoop_prompt_all_caps_list">How does this recursive version behave on lists of strings?<br></div>
+
+</div><div>
+<span id="all_caps_list_buttons"></span>
+<span id="all_caps_list_loading_wrapper">
+<span id="all_caps_list_loading"><span class="screenreader-only-clip">Loading...</span></span>
+</span>
+<span id="all_caps_list_score_display"></span>
+</div>
+
+
+</div>
+</section>
+
+</p>
+<p>It may be surprising how many loops can be turned into instances of recursion.
+Consider this basic one.</p>
+<pre><code class="language-python">for i in range(n):
+    print('hello', i)
+</code></pre>
+<p>This structure might seem a little bit trickier to implement using recursion,
+but we'll see that we can indeed do it, using a <strong>higher-order function</strong>
+(meaning a function that takes a function as input).  Here, we encode what was
+the body of our loop (i.e., the thing we want to repeat multiple times) as a
+function; then we call that function repeatedly, using recursion to keep track
+of how many times we still need to run that code.</p>
+<pre><code class="language-python">def repeat_n_times(n, func):
+    if n == 0:
+        return
+    func(n)
+    repeat_n_times(n-1, func)
+</code></pre>
+<p>
+<section>
+<div class="question question-multiplechoice" id="cs_qdiv_repeat_n_times">
+<div id="repeat_n_times_rendered_question">
+<div id="catsoop_preamble_repeat_n_times"></div>
+<div id="catsoop_prompt_repeat_n_times">What happens when we call <code>repeat_n_times(20, lambda i: print('hello', i))</code>?<br></div>
+
+</div><div>
+<span id="repeat_n_times_buttons"></span>
+<span id="repeat_n_times_loading_wrapper">
+<span id="repeat_n_times_loading"><span class="screenreader-only-clip">Loading...</span></span>
+</span>
+<span id="repeat_n_times_score_display"></span>
+</div>
+
+
+</div>
+</section>
+
+</p>
+<p><a class="anchor"></a><a class="anchor"></a></p><h2 class="cs_section_title">3) Classes to Functions<a class="cs_permalink" href="#_classes_to_functions">§</a></h2>
+<p>Object-oriented programming, e.g. with classes in Python, is commonly used in industry
+as a way to organize complex code bases.
+However, essentially any use of classes can be implemented with functions instead.
+This is useful for languages that don't directly support object-oriented programming (like ML and Haskell).
+But it will also help us understand closures more deeply, in particular how they can be used to store and manipulate data, much as objects do.</p>
+<p>Let's look at two examples of using functional programming in place of classes and objects.</p>
+<p>Our first example is a simple "bank" class that helps us maintain multiple named
+numeric balances.  Here is the object-oriented version:</p>
+<pre><code class="language-python">class Bank:
+    def __init__(self):
+        self.accounts = {}
+
+    def balance_of(self, account):
+        return self.accounts.get(account, 0)
+
+    def deposit(self, account, amount):
+        self.accounts[account] = self.balance_of(account) + amount
+</code></pre>
+<pre><code class="language-python">&gt;&gt;&gt; b = Bank()
+&gt;&gt;&gt; b.deposit('Steve', 3)
+&gt;&gt;&gt; b.deposit('Magdalena', 4)
+&gt;&gt;&gt; b.deposit('Steve', 5)
+&gt;&gt;&gt; b.balance_of('Steve')
+8
+&gt;&gt;&gt; b.balance_of('Magdalena')
+4
+</code></pre>
+<p>The chance to <em>encapsulate</em> the details of balance maintenance within a class
+pays off when it comes to writing and maintaining programs.  However, functions
+also provide us all the ingredients we need to the same end.  Here is a functional version of the bank:</p>
+<pre><code class="language-python">def bank():
+    accounts = {}
+
+    def balance_of(account):
+        return accounts.get(account, 0)
+
+    def deposit(account, amount):
+        accounts[account] = balance_of(account) + amount
+
+    return balance_of, deposit
+</code></pre>
+<pre><code class="language-python">&gt;&gt;&gt; balance_of, deposit = bank()
+&gt;&gt;&gt; deposit('Steve', 3)
+&gt;&gt;&gt; deposit('Magdalena', 4)
+&gt;&gt;&gt; deposit('Steve', 5)
+&gt;&gt;&gt; balance_of('Steve')
+8
+&gt;&gt;&gt; balance_of('Magdalena')
+4
+</code></pre>
+<p>It's important that the two functions that <code>bank()</code> returns, <code>balance_of</code> and
+<code>deposit</code>, are closures that share a freshly created enclosing frame with a new <code>accounts</code>
+dictionary.  This frame is equivalent to the object in the object-oriented version.
+If the details there are not clear, try drawing an environment diagram.</p>
+<p><a class="anchor"></a><a class="anchor"></a></p><h3 class="cs_section_title">3.1) Aside: <code>nonlocal</code><a class="cs_permalink" href="#_aside_nonlocal">§</a></h3>
+<p>So far it looks like we'll have smooth sailing converting classes into
+functions.  Our second example seems simpler than the bank -- it's just a counter that we can keep
+incrementing by one.  But it reveals a subtle issue in Python with using variables
+from an enclosing frame to store information.</p>
+<pre><code class="language-python highlight-lines">def counter():
+    tally = 0
+
+    def increment():
+        tally += 1
+        return tally
+
+    return increment
+</code></pre>
+<p>
+<section>
+<div class="question question-multiplechoice" id="cs_qdiv_counter">
+<div id="counter_rendered_question">
+<div id="catsoop_preamble_counter"></div>
+<div id="catsoop_prompt_counter">Consider running <code>inc = counter()</code> and then repeatedly calling <code>inc()</code>.  What happens when we do this?<br></div>
+
+</div><div>
+<span id="counter_buttons"></span>
+<span id="counter_loading_wrapper">
+<span id="counter_loading"><span class="screenreader-only-clip">Loading...</span></span>
+</span>
+<span id="counter_score_display"></span>
+</div>
+
+
+</div>
+</section>
+
+</p>
+<p>This code exhibits a common pitfall in Python.
+Namely, variable <code>tally</code> in <code>increment</code> is being treated as <em>local</em> to that
+function rather than inherited from the enclosing frame.
+Why?</p>
+<p>Because when a function <em>modifies</em> a variable, Python forces the variable to be
+present directly in the function's frame... but here <code>tally</code> was not
+initialized locally, so Python complains that <code>tally</code> does not exist.</p>
+<p>But Python gives us a way to control this.  In particular, if we <em>want</em> to use
+the variable <code>tally</code> from the enclosing frame inside of <code>increment</code>, we can
+accomplish this using the <code>nonlocal</code> keyword:</p>
+<pre><code class="language-python">def counter():
+    tally = 0
+
+    def increment():
+        nonlocal tally
+        tally += 1
+        return tally
+
+    return increment
+</code></pre>
+<p>The line <code>nonlocal tally</code> tells Python that whenever we refer to the name
+<code>tally</code> inside of <code>increment</code> (whether we're just looking up the value <em>or</em>
+setting/changing it), we should always be looking for the variable in one of our parent
+frames, instead of in the local frame for calling <code>increment</code>.</p>
+<div class="question"><b>Check Yourself:</b><p>Look back at the <code>bank</code> example from above:
+</p><pre><code class="language-python">def bank():
+    accounts = {}
+
+    def balance_of(account):
+        return accounts.get(account, 0)
+
+    def deposit(account, amount):
+        accounts[account] = balance_of(account) + amount
+
+    return balance_of, deposit
+</code></pre>
+<p>The functions <code>balance_of</code> and <code>deposit</code> are using <code>accounts</code> from their enclosing frame to update the balances of bank accounts.</p>
+<p>What's the difference between the way <code>bank</code> uses a variable from an enclosing frame and the way that <code>counter</code> does?
+Why does <code>counter</code> need <code>nonlocal tally</code>, but <code>bank</code> doesn't need to say <code>nonlocal accounts</code>?</p>
+<div class="response"><div>The functions in <code>bank</code> only <em>read</em> the value of the <code>accounts</code> variable, to reach the dictionary of accounts.  The dictionary is mutated by <code>deposit</code>, but this doesn't involve reassigning the <code>accounts</code> variable itself.
+<p>By contrast, <code>counter</code> needs to <em>reassign</em> the <code>tally</code> variable itself.  So you need to use <code>nonlocal</code> when you will assign to a variable in an enclosing frame, but not when you just need to use the variable's value.
+</p></div></div><p><span id="queue_checkyourself_1"></span></p></div>
+<p><a class="anchor"></a><a class="anchor"></a></p><h2 class="cs_section_title">4) Memoization<a class="cs_permalink" href="#_memoization">§</a></h2>
+<p>We can also use higher-order functions to improve the performance of naive
+code.  Here's a classic of recursion, a calculator for <a href="https://en.wikipedia.org/wiki/Fibonacci_number" rel="noreferrer">Fibonacci
+numbers</a>.</p>
+<pre><code class="language-python">def fib(n):
+    if n &lt; 2:
+        return n
+    return fib(n-2) + fib(n-1)
+</code></pre>
+<div class="question"><b>Check Yourself:</b><p></p><p>Roughly how long will it take to compute <code>fib(100)</code>?</p>
+<div class="response"><div>It turns out that this will take a <em>really</em> long time!  Not only will it not
+be finished if we step out to get a coffee or a sandwich, but it won't be
+finished if we come back in a month, or a year, or even a decade.  In fact,
+we expect this program, as written, to take longer than the estimated remaining
+life of the universe, even if we had a really fast computer.
+<p>What's causing this to be so slow?  Read on to find out!</p></div></div>
+<p><span id="queue_checkyourself_2"></span></p></div>
+<p>We can start to see why this is so slow by looking at a tree showing the
+recursive calls that are made when computing <code>fib(100)</code>.  We start with a
+single top-level call:</p>
+<center>
+<img alt="A mostly empty diagram with the handwritten code fib of 100 written at the top." class="envdia" src="https://py.mit.edu/_static/fall26/readings/functional_programming/fibtree1.png" width="400" loading="lazy" referrerpolicy="no-referrer">
+</center>
+<p>That then makes two recursive calls:</p>
+<center>
+<img alt="A diagram similar to the previous, but now the first call fib of 100 has lines below to the calls fib of 99 and fib of 98 on the left and right." class="envdia" src="https://py.mit.edu/_static/fall26/readings/functional_programming/fibtree2.png" width="400" loading="lazy" referrerpolicy="no-referrer">
+</center>
+<p>Each of those makes two recursive calls:</p>
+<center>
+<img alt="A diagram similar to the previous, but now the call fib of 99 has lines below to the calls fib of 98 and fib of 97 on the left and right, and the call fib of 98 has lines below to the calls fib of 97 and fib of 96 on the left and right." class="envdia" src="https://py.mit.edu/_static/fall26/readings/functional_programming/fibtree3.png" width="400" loading="lazy" referrerpolicy="no-referrer">
+</center>
+<p>And this pattern continues:</p>
+<center>
+<img alt="A diagram similar to the previous, but the pattern continues with a fourth layer to the tree. The calls on the third level to fib of 98, 97 97, 96, each have two lines pointing below on the left and right to the calls fib of 97, 96, 96, 95, 96, 95, 95, and 94, respectively. Each of those fib calls on the fourth level have a dotted line below them, indicating that the pattern continues extensively." class="envdia" src="https://py.mit.edu/_static/fall26/readings/functional_programming/fibtree4.png" width="400" loading="lazy" referrerpolicy="no-referrer">
+</center>
+<p>
+<section>
+<div class="question question-pythonic" id="cs_qdiv_fib_num_94">
+<div id="fib_num_94_rendered_question">
+<div id="catsoop_preamble_fib_num_94"></div>
+<div id="catsoop_prompt_fib_num_94">How many times will we ultimately make a call computing the 94<sup>th</sup> Fibonacci number, like <code>fib(94)</code>, in the structure above?  Enter your answer as an integer below:<br></div>
+</div><div>
+<span id="fib_num_94_buttons"></span>
+<span id="fib_num_94_loading_wrapper">
+<span id="fib_num_94_loading"><span class="screenreader-only-clip">Loading...</span></span>
+</span>
+<span id="fib_num_94_score_display"></span>
+</div>
+
+
+</div>
+</section>
+
+</p>
+<p>But there's something interesting here, which we can exploit: even though we're
+calling <code>fib(94)</code> multiple times, the result is always the same.  But in order
+to find that result (as things are currently written), Python needs to explore
+the <em>entire</em> subtree of the drawing above that's rooted at <code>94</code>, which takes a
+<em>long time</em>.</p>
+<p>We can see some of this repeated structure by highlighting the subtrees associated
+with any given number, in this case 96:</p>
+<center>
+<img alt="A diagram similar to the previous diagram with four levels of fib calls, but with the call fib of 96 and all calls leaving from it boxed in red in 4 places in the diagram. There are three calls to fib of 96 on the fourth level, and one call to fib of 96 on the third level." class="envdia" src="https://py.mit.edu/_static/fall26/readings/functional_programming/fibtree6.png" width="400" loading="lazy" referrerpolicy="no-referrer">
+</center>
+<p>Any time we call <code>fib(96)</code> (multiple times shown here), Python will need to
+explore an entire subtree to find that result, and the result will always be
+the same.</p>
+<p>What we'll try next is exploiting this repeated structure in the tree above by
+<em>remembering</em> Fibonacci numbers as we compute them, so that we can reuse those
+results later.  So, for example, when we call <code>fib(96)</code>, we'll first ask: have
+I already computed this result?  If so, let's avoid repeating the work that took
+and just return the result I've remembered.  Otherwise, let's do the computation
+normally.  In that way, we can avoid exploring large swathes of the tree.  For
+example, just remembering the result of <code>fib(96)</code> lets us cut out big parts of
+the tree:</p>
+<center>
+<img alt="A diagram similar to the previous, but now three of the four calls to fib of 96 that were boxed in red are now crossed out in red, leaving only one call to fib of 96 on the fourth level, under the call to fib of 98 on the third level." class="envdia" src="https://py.mit.edu/_static/fall26/readings/functional_programming/fibtree7.png" width="400" loading="lazy" referrerpolicy="no-referrer">
+</center>
+<p>But then we can do the same of <code>fib(97)</code>:</p>
+<center>
+<img alt="A diagram similar to the previous, but with the call fib of 97 and all calls leaving from it boxed in blue in 3 places in the diagram. There is one call to fib of 97 on the fourth level, under the call to fib of 98 on the third level, and 2 calls to fib of 97 on the third level. These two calls on the third level are crossed out in blue as well, which contain the cross out calls to fib of 96 on the fourth level." class="envdia" src="https://py.mit.edu/_static/fall26/readings/functional_programming/fibtree8.png" width="400" loading="lazy" referrerpolicy="no-referrer">
+</center>
+<p>and <code>fib(98)</code>:</p>
+<center>
+<img alt="A diagram similar to the previous, but with the call to fib of 98 and all calls leaving from it boxed in yellow in 2 places in the diagram. There is one call to fib of 98 on the third level, under the call to fib of 99 on the second level, and one call to fib of 98 on the second level, below the call to fib of 100 on the first level. This call to fib of 98 and all calls leaving from it is also crossed out in yellow, which contains some of the crossed out calls to fib of 97 and fib of 96." class="envdia" src="https://py.mit.edu/_static/fall26/readings/functional_programming/fibtree9.png" width="400" loading="lazy" referrerpolicy="no-referrer">
+</center>
+<p>In fact, when we cross out all subtrees that are redundant in this way, we are
+left with a remaining tree that, in general for <code>fib(n)</code>, only has about <code>n</code>
+nodes that aren't crossed out.  Now <em>that</em> is much more tractable to compute.</p>
+<p>Here's a Python realization of the idea:</p>
+<pre><code class="language-python">cache = {}
+
+def fib(n):
+    if n not in cache:
+        if n &lt; 2:
+            cache[n] = n
+        else:
+            cache[n] = fib(n-2) + fib(n-1)
+    return cache[n]
+</code></pre>
+<p>What's up with the word "cache"?  The English word referred originally to
+something like the hiding place where a pirate stashed his treasure, but in
+computer science, a <a href="https://en.wikipedia.org/wiki/Cache_(computing)" rel="noreferrer">cache</a>
+stores values that we think we will be consulting again soon.
+We also discuss this idea in the <a href="/readings/efficiency#_failing_to_cache">efficiency reading</a>.</p>
+<p>We call the new <code>fib</code> <strong>memoized</strong>.  No, that's not a typo for "memorized."
+<a href="https://en.wikipedia.org/wiki/Memoization" rel="noreferrer">"Memoization"</a> is a
+computer-science term for saving and reusing intermediate results, particularly
+in problems with a lot of repeated structure like this one.</p>
+<p>This code runs much more quickly, but it has a downside: it uses a global
+variable.  All sorts of things can go wrong in larger code bases that include
+global variables.  For instance, what if we wanted to use the same trick for a
+factorial function?</p>
+<pre><code class="language-python">cache = {}
+
+def factorial(n):
+    if n not in cache:
+        if n &lt; 2:
+            cache[n] = 1
+        else:
+            cache[n] = n * factorial(n-1)
+    return cache[n]
+</code></pre>
+<p>Whoops, now both functions are sharing the same <code>cache</code> variable, and havoc
+ensues!  (The initial assignment overwrites the existing global variable rather
+than creating a new one.)  We would rather not force the authors of the two
+functions to coordinate on variable-name selection.</p>
+<p>Here's a version that avoids that issue by putting <code>cache</code> inside of an
+enclosing frame:</p>
+<pre><code class="language-python">def fib(n):
+    cache = {}
+
+    def _actual_fib(n):
+        if n not in cache:
+            if n &lt; 2:
+                cache[n] = n
+            else:
+                cache[n] = _actual_fib(n-2) + _actual_fib(n-1)
+        return cache[n]
+
+    return _actual_fib(n)
+</code></pre>
+<p>
+<section>
+<div class="question question-multiplechoice" id="cs_qdiv_fib_local_cache">
+<div id="fib_local_cache_rendered_question">
+<div id="catsoop_preamble_fib_local_cache"></div>
+<div id="catsoop_prompt_fib_local_cache">How does this version behave compared to the last version, particularly when called repeatedly?<br></div>
+
+</div><div>
+<span id="fib_local_cache_buttons"></span>
+<span id="fib_local_cache_loading_wrapper">
+<span id="fib_local_cache_loading"><span class="screenreader-only-clip">Loading...</span></span>
+</span>
+<span id="fib_local_cache_score_display"></span>
+</div>
+
+
+</div>
+</section>
+
+</p>
+<p>OK, one major complaint handled.  However, you probably also noticed strong
+similarities between the memoized Fibonacci and factorial functions.  Can we
+factor the common parts out into some reusable ingredient?</p>
+<p>One way to implement this would be to use a class, like so:</p>
+<pre><code class="language-python">class MemoizedFunction:
+    def __init__(self, func):
+        self.func = func
+        self.cache = {}
+
+    def __call__(self, *args):
+        if args not in self.cache:
+            self.cache[args] = self.func(*args)
+        return self.cache[args]
+</code></pre>
+<p>We've already seen most of the ingredients used here, though one new piece of
+magic is the <code>__call__</code> method.  Whenever code tries to call some class
+instance as if it were a function, Python calls that instance's <code>__call__</code> method.  In
+other words, we can define our own new function-like things by explaining what
+it means to call them.</p>
+<p>Another new piece of magic is the <code>*</code> syntax applied to a formal parameter, here called <code>*args</code>.
+This allows the function to be called with any number of actual arguments, which are bundled up together into a <em>tuple</em> and bound to the formal parameter <code>args</code>.
+(Note that there is nothing special about the name <code>args</code>.  It's just conventionally used for variable-length arguments like this, just as <code>self</code> is conventionally used for the self parameter.  And there's nothing special about using it in the <code>__call__</code> dunder method.  You can use <code>*</code> to handle variable-length arguments in any function you define.)</p>
+<p>Finally, the code also uses <code>*args</code> in its body, but we've seen that before -- it's the <a href="/readings/flood_fill#_the_unpacking_operator">unpacking operator</a>, so it unpacks the tuple back into individual arguments for the wrapped function <code>func()</code>.</p>
+<p>Now we can add memoization to the original, naive Fibonacci function, like so.</p>
+<pre><code class="language-python">def fib(n):
+    if n &lt; 2:
+        return n
+    return fib(n-2) + fib(n-1)
+fib = MemoizedFunction(fib)
+</code></pre>
+<p>But, as we saw earlier on, it turns out we don't need classes to implement
+generic memoization.  Functions are more than capable, too!</p>
+<pre><code class="language-python">def memoize(func):
+    cache = {}
+
+    def _mfunc(*args):
+        if args not in cache:
+            cache[args] = func(*args)
+        return cache[args]
+
+    return _mfunc
+</code></pre>
+<p>Again, naive Fibonacci is easily memoized.</p>
+<pre><code class="language-python">def fib(n):
+    if n &lt; 2:
+        return n
+    return fib(n-2) + fib(n-1)
+fib = memoize(fib)
+</code></pre>
+<p>This pattern is so common, of using a library function to augment a function
+definition, that Python has special syntax for it.  We indicate what's called a
+<strong>decorator</strong> by putting an "at" sign and a function name before another
+function's definition.</p>
+<pre><code class="language-python">@memoize
+def fib(n):
+    if n &lt; 2:
+        return n
+    return fib(n-2) + fib(n-1)
+</code></pre>
+<p>The <code>@property</code> decorator we used in the <a href="https://py.mit.edu/fall26/readings/inheritance/#_center_and_the_property_decorator" rel="noreferrer">Inheritance reading</a> works the same way, internally.
+You may also remember that we used a decorator in recitation, to instrument
+a recursive function so that it printed its recursive calls to the terminal.
+Now you know that it's not magic, and you are free to use the same trick in your own code!</p>
+<p><a class="anchor"></a><a class="anchor"></a></p><h2 class="cs_section_title">5) Summary<a class="cs_permalink" href="#_summary">§</a></h2>
+<p>This reading dug a little deeper into ideas from functional programming, continuing what we started in the <a href="/readings/functions">Functions reading</a> earlier in the semester.</p>
+<p>Although functional programming is a central idiom of some programming languages (among them <a href="https://en.wikipedia.org/wiki/Haskell" rel="noreferrer">Haskell</a>, <a href="https://en.wikipedia.org/wiki/ML_(programming_language)" rel="noreferrer">ML</a>, and of course <a href="https://en.wikipedia.org/wiki/Scheme_(programming_language)" rel="noreferrer">Scheme</a>, which we will be
+implementing in this week's lab), these ideas are useful in any modern programming language that supports first-class functions with closures.</p>
+<p><a class="anchor"></a><a class="anchor"></a></p><h2 class="cs_section_title">6) Optional Extra Practice<a class="cs_permalink" href="#_optional_extra_practice">§</a></h2>
+<p>There are some optional practice questions related to parsing and tokenizing <a href="https://py.mit.edu/fall26/practice/boolean" rel="noreferrer">here</a>
+as well as some problems related to writing functional code <a href="https://py.mit.edu/fall26/practice/loopless" rel="noreferrer">here</a>.
+
+</p>
+
+<div id="cs_footnotes"></div>
+</div>

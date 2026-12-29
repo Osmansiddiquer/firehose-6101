@@ -1,0 +1,1013 @@
+<div>
+<center><h1 class="cs_content_header">Recursive Backtracking</h1></center>
+
+<div class="callout callout-note"><div class="callout-title">Note</div>
+<p>All questions on this page are due at 10:00pm on Monday, 26 October.</p>
+</div>
+<h2>Table of Contents</h2><ul><li><a href="#_introduction">1) Introduction</a></li><li><a href="#_the_mixtape">2) The Mixtape</a></li><li><a href="#_an_alternative_approach">3) An Alternative Approach</a></li><li><a href="#_yet_another_approach">4) Yet Another Approach</a></li><ul><li><a href="#_aside_default_arguments_with_a_python_pitfall">4.1) Aside: Default Arguments, with a Python Pitfall</a></li></ul><li><a href="#_an_iterative_mixtape_version">5) An Iterative Mixtape Version</a></li><ul><li><a href="#_a_note_on_efficiency">5.1) A note on efficiency</a></li></ul><li><a href="#_sudoku">6) Sudoku</a></li><ul><li><a href="#_improving_efficiency">6.1) Improving Efficiency</a></li><li><a href="#_improving_efficiency_mutation">6.2) Improving Efficiency: Mutation</a></li></ul><li><a href="#_summary">7) Summary</a></li><li><a href="#_optional_extra_practice">8) Optional Extra Practice</a></li></ul>
+<p><a class="anchor"></a><a class="anchor"></a></p><h2 class="cs_section_title">1) Introduction<a class="cs_permalink" href="#_introduction">§</a></h2>
+<p>Many problems can be solved by a trial-and-error method.
+One <a href="https://en.wikipedia.org/wiki/Infinite_monkey_theorem" rel="noreferrer">famous trope</a> has suggested
+that a bunch of monkeys banging away randomly at typewriters in the basement of the British
+Museum might eventually reproduce the text of Shakespeare's <em>Hamlet</em> if they
+work long enough. Computer scientists thus talk about the <em>British Museum
+Algorithm</em> as a baseline way to solve any problem for which all possible
+solutions can be enumerated: just try them all until one succeeds.</p>
+<p>Computers are thought of as being really good at this kind of
+drudgery, but even their speed is daunted by large problems. For
+example, Hamlet contains 29,551 words, according to Wikipedia, and
+Shakespeare's known writings contain about 31,000 unique
+words. So, to generate Hamlet, our computer might use the
+following strategy to type a text that turns out to be Hamlet:</p>
+<ul>
+<li>While the story is shorter than Hamlet (in word count), try
+extending it by each one of the words in Shakespeare's vocabulary.</li>
+<li>If the story is equal to Hamlet, stop and declare success.</li>
+</ul>
+<p>Something like this might be implemented as the <a href="/readings/recursion2#_generators">generator function</a> <code>all_stories_of_length</code> in the code
+below:</p>
+<pre><code class="language-py">vocabulary = 'I am Hamlet the prince of Denmark'.split()
+goal = 'the prince am I'.split()
+
+def all_stories_of_length(n, vocabulary):
+    if n == 0:
+        yield [] # just one story of length 0: the empty list
+    else:
+        for story in all_stories_of_length(n-1, vocabulary):
+            for word in vocabulary:
+                # extend each n-1-length story with each word from the vocabulary
+                yield story + [word]
+
+# British Museum algorithm: generate all possibilities and test each one
+for index, story in enumerate(all_stories_of_length(len(goal), vocabulary)):
+    print(index, story)
+    if story == goal:
+        break # found it!
+</code></pre>
+<p>Even using this tiny 7-word vocabulary, and a goal story of only 4 words, this would
+still not find the correct story until the 1233<sup>rd</sup> try:</p>
+<pre><code class="language-plain">0 ['I', 'I', 'I', 'I']
+1 ['I', 'I', 'I', 'am']
+2 ['I', 'I', 'I', 'Hamlet']
+3 ['I', 'I', 'I', 'the']
+4 ['I', 'I', 'I', 'prince']
+5 ['I', 'I', 'I', 'of']
+6 ['I', 'I', 'I', 'Denmark']
+7 ['I', 'I', 'am', 'I']
+...
+1232 ['the', 'prince', 'am', 'I']
+</code></pre>
+<div class="question"><b>Check Yourself:</b><p>How many possible 4-word "stories" could the above program generate from our 7-word vocabulary?
+</p><div class="response"><div>There are 7 possibilities for each of the 4 words, so the total number of possible stories is <span class="cs_math_to_render"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mn>7</mn><mn>4</mn></msup><mo>=</mo><mn>2401</mn></mrow></math></span>.  We were lucky that we only had to explore about half the space before we found the story we were looking for.</div></div><p><span id="queue_checkyourself_1"></span></p></div>
+
+<p>For the actual Hamlet play with 29,551 words, and Shakespeare's vocabulary of about 31,000 unique words,
+the expected running time of this process is proportional to
+the number of possible stories with the same number of words as Hamlet ---
+which would be <span class="cs_math_to_render"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mn>31000</mn><mrow><mn>29551</mn></mrow></msup></mrow></math></span>, or roughly <span class="cs_math_to_render"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mn>10</mn><mrow><mn>132724</mn></mrow></msup></mrow></math></span> possible stories. No
+super-fast computer running for the lifetime of the universe could complete
+this task. For more realistic approaches, constraints along the way in
+examining possible solutions can dramatically cut down on such giant problems
+by cutting off lines of exploration as soon as they can be shown not to lead to
+solutions.</p>
+<p>For example, if we had a perfect grammar checker for Elizabethan English, we
+could stop exploring a story as soon as we hit an ungrammatical patch in its
+construction.</p>
+<p>In this reading, we explore methods to solve complex problems using recursion
+to reduce a larger problem to a number of smaller ones by trying each possible
+next step toward a solution and seeing if the resulting subproblem is solvable.</p>
+<p><a class="anchor"></a><a class="anchor"></a></p><h2 class="cs_section_title">2) The Mixtape<a class="cs_permalink" href="#_the_mixtape">§</a></h2>
+<p><a href="https://en.wikipedia.org/wiki/Cassette_tape" rel="noreferrer">The compact cassette tape</a>, developed by Philips in the early 1960s, democratized
+music recording by allowing anyone with a relatively inexpensive cassette
+recorder to record or copy music and to share it with friends. A popular
+use of these tapes was to create a <em>mixtape</em>, copying songs perhaps from a
+variety of sources onto a collection that had special meaning. Gifts of
+mixtapes were common, so a tape of love songs could musically express feelings
+that a person might find difficult to share otherwise.</p>
+<p>Here is an example of a tape one of the instructors made a long time ago:</p>
+<center>
+<img alt="A cassette tape with label Bernstein, Candide, Facsimile, Fancy Free, On the town." src="https://py.mit.edu/_static/fall26/readings/backtracking/cassette.jpg" loading="lazy" referrerpolicy="no-referrer">
+</center>
+<p>Each tape, unlike today's almost infinite digital repositories, had a limited
+capacity (60 minutes in the image, which means 30 minutes on each side of the
+tape), and we were driven to include as much music as possible on a tape. So,
+the mixtape problem was defined as:</p>
+<ul>
+<li>from a collection of songs, choose a set that comes closest to filling a tape.</li>
+</ul>
+<p>We use a variant of this problem in this reading, namely choosing a set of
+songs for a mixtape that exactly fills the capacity of (one side of) the tape.
+We will represent the collection of songs by a <code>dict</code> whose keys are the song
+titles and whose values are the lengths of the songs (in minutes). The function
+<code>mixtape</code>, then, is called with a song collection and the target duration:</p>
+<pre><code class="language-py">def mixtape(songs, target_duration):
+    """
+    Given a dictionary of songs (mapping titles to durations), as well as a
+    total target duration, return a set of song titles such that the sum of
+    those songs' durations equals the target_duration.
+
+    If no such set exists, return None instead.
+
+    &gt;&gt;&gt; songs = {'A': 5, 'B': 10, 'C': 6, 'D': 2}
+    &gt;&gt;&gt; mixtape(songs, 21) == {'A', 'B', 'C'}
+    True
+    &gt;&gt;&gt; mixtape(songs, 1000) is None
+    True
+    """
+    raise NotImplementedError
+
+
+if __name__ == '__main__':
+    import doctest
+    doctest.testmod()
+</code></pre>
+<p>This code is included in <a href="https://py.mit.edu/_static/fall26/readings/backtracking/mixtape.zip" rel="noreferrer"><code>mixtape.zip</code></a>,
+which you can use to follow along if you're interested.  This file also includes
+several test cases and a <code>test.py</code> file.</p>
+<p>Note the doctest, which specifies that we should be able to fill 21 minutes
+using songs <code>'A'</code>, <code>'B'</code> and <code>'C'</code>, but that we cannot fill a tape with a
+duration of 1000 minutes (there just aren't enough songs in our collection).</p>
+<p><em>A note on the doctest</em>: Normally, we might write the first test as</p>
+<pre><code class="language-py">    &gt;&gt;&gt; mixtape(songs, 21)
+    {'A', 'B', 'C'}
+</code></pre>
+<p>but because Python does not guarantee to print the elements of a set in any
+particular order, we instead test for set equality and expect the result to
+print as <code>True</code>.</p>
+<p>We approach this problem using recursion, which the previous readings covered.
+In such an approach, we need to identify any base case(s), which can be solved
+without further recursion, and the recursive case(s), where we can solve a
+smaller version of the problem to build up the solution to the original.</p>
+<div class="question"><b>Check Yourself:</b><p></p><p>What base case(s) do you recognize in the mixtape problem?</p>
+<p>How would recursion allow the solution of a subproblem to build the solution to the original problem?
+</p><p><span id="queue_checkyourself_2"></span></p></div>
+<p>Let's first focus on the recursive problem, using the trial-and-error approach.
+The basic idea is to pick one of the songs in the song list and assume that it
+will be part of the mixtape. That leaves us the problem of filling the rest of
+the tape (the remaining duration after subtracting the length of the chosen
+song) with the remaining songs.</p>
+<p>Our first approach to implementing this idea in code might look as follows:</p>
+<pre><code class="language-py">    song = list(songs.keys())[0] # pick an arbitrary song
+    duration = songs[song]
+    return {song} | mixtape({k: v for k, v in songs.items() if k != song},
+                            target_duration - duration)
+</code></pre>
+<p>The <code>|</code> operator is being used here to take the <a href="https://docs.python.org/3/library/stdtypes.html#frozenset.union" rel="noreferrer">union of two sets</a>.</p>
+<p>So, the answer to the recursive case is a set of songs, including the chosen
+song and the set chosen for the subproblem of filling the remaining duration.
+You will see that we'll need to tweak this a bit, but it's the right basic
+idea.</p>
+<p>To construct the <code>dict</code> of songs remaining for the subproblem, we used a dictionary
+comprehension, iterating over each of the key/value pairs in <code>songs</code> and
+including all the ones except the chosen song.  In case that format is new,
+it's worth mentioning that the following is an alternative that accomplishes
+the same goal:</p>
+<pre><code class="language-py">    new_songs = dict(songs)
+    del new_songs[song]
+    return {song} | mixtape(new_songs, target_duration - duration)
+</code></pre>
+<p>This code avoids the dict comprehension, but it's critical to copy
+<code>songs</code>, because <code>del</code> mutates the dict it works on.  Moving forward, we'll
+stick with the dictionary-comprehension-based approach since it makes it
+clearer that a copy is being made.</p>
+<p>Observing that the target duration decreases on each recursive call gives us a
+clue about what a base case might be. If the <code>target_duration == 0</code>, then we
+have solved the problem and need to add no more songs to the solution set, so
+we can return the empty set.  With this in mind, the body of the mixtape
+function would look like this:</p>
+<pre><code class="language-py">    if target_duration == 0:
+        return set()
+
+    song = list(songs.keys())[0]
+    duration = songs[song]
+    return {song} | mixtape({k: v for k, v in songs.items() if k != song},
+                            target_duration - duration)
+</code></pre>
+<p>You could try to run this version of the program with the doctest, but you will
+see that, although the first example succeeded, the second failed:</p>
+<pre><code class="nohighlight">Failed example:
+    mixtape(songs, 1000) is None
+</code></pre>
+<p>You'll see an error message saying that <code>IndexError: list index out of range</code>
+in the line <code>song = list(songs.keys())[0]</code>.</p>
+<p>
+<section>
+<div class="question question-multiplechoice" id="cs_qdiv_first_error_decoding">
+<div id="first_error_decoding_rendered_question">
+<div id="catsoop_preamble_first_error_decoding"></div>
+<div id="catsoop_prompt_first_error_decoding">What is the core issue that leads to this error?<br></div><div>
+<div><code>list</code> makes a new list containing <code>song.keys()</code> as a single element.  We should use <code>[songs.keys()]</code> instead.</div>
+<div><code>songs.keys()</code> can't be converted to a list.</div>
+<div><code>songs</code> is empty.</div>
+<div>Indexing into <code>songs.keys()</code> is impossible.</div>
+</div>
+
+</div><div>
+<span id="first_error_decoding_buttons"></span>
+<span id="first_error_decoding_loading_wrapper">
+<span id="first_error_decoding_loading"><span class="screenreader-only-clip">Loading...</span></span>
+</span>
+<span id="first_error_decoding_score_display"></span>
+</div>
+
+
+</div>
+</section>
+
+</p>
+<p>This suggests a second base case: if we run out of songs when we still
+have <code>target_duration</code> to fill.</p>
+<pre><code class="language-py">    if not songs:
+        return _______ # &lt; -- something
+</code></pre>
+<p>
+<section>
+<div class="question question-smallbox" id="cs_qdiv_failure_base_case_return">
+<div id="failure_base_case_return_rendered_question">
+<div id="catsoop_preamble_failure_base_case_return"></div>
+<div id="catsoop_prompt_failure_base_case_return">Given the specification of <code>mixtape</code> from its docstring, what should go in the blank above?<br></div>
+</div><div>
+<span id="failure_base_case_return_buttons"></span>
+<span id="failure_base_case_return_loading_wrapper">
+<span id="failure_base_case_return_loading"><span class="screenreader-only-clip">Loading...</span></span>
+</span>
+<span id="failure_base_case_return_score_display"></span>
+</div>
+
+
+</div>
+</section>
+
+</p>
+<p>Now that we have changed our base case(s), we need to adjust our recursive case
+as well.  Previously, we had been acting under the assumption that our
+recursive result would always be a set.  But now that's no longer true!  So
+let's adjust our code to try to account for this:</p>
+<pre><code class="language-py">    recursive_result = mixtape({k: v for k, v in songs.items() if k != song},
+                               target_duration - duration)
+    if recursive_result:
+        return {song} | recursive_result
+    else:
+        return None
+</code></pre>
+<p>
+<section>
+<div class="question question-multiplechoice" id="cs_qdiv_truthiness_bug">
+<div id="truthiness_bug_rendered_question">
+<div id="catsoop_preamble_truthiness_bug"></div>
+<div id="catsoop_prompt_truthiness_bug">After making this change, what will happen when running the first
+doctest, <code>mixtape(songs, 21)</code>?<br></div>
+
+</div><div>
+<span id="truthiness_bug_buttons"></span>
+<span id="truthiness_bug_loading_wrapper">
+<span id="truthiness_bug_loading"><span class="screenreader-only-clip">Loading...</span></span>
+</span>
+<span id="truthiness_bug_score_display"></span>
+</div>
+
+
+</div>
+</section>
+
+</p>
+<p>After having made the change recommended in the explanation of the exercise just above, the code now passes both test cases.  So are we
+done?  Well, from the tone of this reading, you might well guess: No!</p>
+<p>Passing two test cases is great, and we shouldn't discount the progress we've
+made so far.  However, passing those two test cases (in fact, passing <em>any</em>
+number of test cases) isn't really a perfect guarantee that our code is working
+as expected.  So we've got some more work to do.</p>
+<div class="question"><b>Check Yourself:</b><p></p><p>Despite passing the two tests in the docstring, our code will still fail in
+some cases.  Can you construct a different test case that would show a
+remaining error?</p>
+<div class="response"><div>A simple test case to illustrate that our program is still not quite right is
+to add the doctest:
+<pre><code class="language-py">&gt;&gt;&gt; mixtape(songs, 10) == {'B'}
+True
+</code></pre>
+<p>This fails, printing nothing (which indicates that instead of the expected
+answer, our code is returning <code>None</code>).</p></div></div>
+<p><span id="queue_checkyourself_3"></span></p></div>
+<p>Our algorithm, so far, actually does not explore all possibilities. When we
+chose <code>list(songs.keys())[0]</code> as the next song to try to use, our recursive
+call assumed that that song was part of the solution.  So we're failing
+to consider any solution that doesn't include that first song!</p>
+<p>So in some sense, it worked for our previous example only because we got lucky
+(because the first three songs chosen happened to fill the tape).  In reality,
+we need to consider a couple of different possibilities in our recursive case(s):</p>
+<ol>
+<li>The first song chosen is part of a solution, and we can solve the subproblem of filling the rest of the time.</li>
+<li>That song <em>is not</em> part of a solution.  In this case, rather than assuming that there is no solution, we ought to consider possibilities <em>that don't include that song</em>.</li>
+</ol>
+<p>This method shows the essence of <em>backtracking</em>: try something, and if it does
+not work, try another alternative.  This should resonate with what you remember
+from the <a href="/readings/recursion2#_tree_like_patterns">recursion reading</a> about searching trees of possibilities.</p>
+<p>We implement this as follows:</p>
+<pre><code class="language-py">def mixtape(songs, target_duration):
+    """
+    Given a dictionary of songs (mapping titles to durations), as well as a
+    total target duration, return a set of song titles such that the sum of
+    those songs' durations equals the target_duration.
+
+    If no such set exists, return None instead.
+
+    &gt;&gt;&gt; songs = {'A': 5, 'B': 10, 'C': 6, 'D': 2}
+    &gt;&gt;&gt; mixtape(songs, 21) == {'A', 'B', 'C'}
+    True
+    &gt;&gt;&gt; mixtape(songs, 1000) is None
+    True
+    &gt;&gt;&gt; mixtape(songs, 10)
+    {B}
+    """
+    if target_duration == 0:
+        return set()
+
+    if not songs:
+        return None
+
+    song = list(songs.keys())[0]
+    songs_rest = {k: v for k, v in songs.items() if k != song}
+    duration = songs[song]
+
+    # if the first song is part of a solution, we can fill the remaining space
+    # on the tape with the other songs
+    recursive_result1 = mixtape(songs_rest, target_duration - duration)
+    if recursive_result1 is not None:
+        return {song} | recursive_result1
+
+    # if the first song is not part of the solution, we should try to fill the
+    # _whole_ duration with the other songs
+    recursive_result2 = mixtape(songs_rest, target_duration)
+    if recursive_result2 is not None:
+        return recursive_result2
+
+    # if there is no solution with the first song, and no solution without it,
+    # then there must be no solution.  it's only now that we can safely return
+    # None to indicate failure.
+    return None
+</code></pre>
+<p>The first recursive case tests if we can solve the problem by including the
+selected song, and the second case tests if we can solve it by excluding that song.</p>
+<p>This version does now solve the problem, though additional minor changes could
+improve it. For example, once the <code>target_duration</code> becomes negative, no
+solution on that path is possible, so we could adjust the failure case as follows:</p>
+<pre><code class="language-py">    if target_duration &lt; 0 or not songs:
+        return None
+</code></pre>
+<p>Without this change, the code would <em>theoretically</em> work, but finding a failure
+case could take a <em>really</em> long time for cases where there is no solution.</p>
+<p><a class="anchor"></a><a class="anchor"></a></p><h2 class="cs_section_title">3) An Alternative Approach<a class="cs_permalink" href="#_an_alternative_approach">§</a></h2>
+<p>This latest version is a pure recursive solution, but some mixture of recursion
+and iteration is also possible. For example, instead of recursing on the
+"exclude this song" case, we could iterate over which song to include:</p>
+<pre><code class="language-py">def mixtape(songs, target_duration):
+    """
+    Given a dictionary of songs (mapping titles to durations), as well as a
+    total target duration, return a set of song titles such that the sum of
+    those songs' durations equals the target_duration.
+
+    If no such set exists, return None instead.
+
+    &gt;&gt;&gt; songs = {'A': 5, 'B': 10, 'C': 6, 'D': 2}
+    &gt;&gt;&gt; mixtape(songs, 21) == {'A', 'B', 'C'}
+    True
+    &gt;&gt;&gt; mixtape(songs, 1000) is None
+    True
+    &gt;&gt;&gt; mixtape(songs, 10)
+    {B}
+    """
+    if target_duration == 0:
+        return set()
+
+    if not songs:
+        return None
+
+    for song, duration in songs.items():
+        recursive_result = mixtape({k: v for k, v in songs.items() if k != song},
+                                   target_duration - duration)
+        if recursive_result is not None:
+            return {song} | recursive_result
+    return None
+</code></pre>
+<p>Here, we try each song in turn and return success if we can recursively
+succeed in filling the tape with others. Instead of failing if the first song
+does not work, we continue to try others, and we only fail if we have run through
+all the songs and none of them worked. Note that, strictly speaking, the
+<code>return None</code> at the end is not needed since any Python function that "falls
+through" its end automatically returns <code>None</code>, but in this case it is helpful
+to the reader to be explicit.</p>
+
+<p>It is an often-used but dangerous assumption by programmers that a program that
+passes a handful of test cases must surely be correct. Passing more test cases
+can increase your confidence, especially if the test cases were crafted well to
+test a variety of situations, but it always remains possible to fail to
+anticipate a case on which the program might fail.  There are techniques of
+proving program correctness under all possible cases, but that is a more
+advanced topic, for a later subject in your curriculum.</p>
+<p>We have included 25 other, larger test cases in the code distribution, which
+you can run by invoking</p>
+<pre><code class="nohighlight">pytest test.py
+</code></pre>
+<p><a class="anchor"></a><a class="anchor"></a></p><h2 class="cs_section_title">4) Yet Another Approach<a class="cs_permalink" href="#_yet_another_approach">§</a></h2>
+<p>We've seen a couple of alternative approaches already, but let's look at
+another couple of ways we could solve this problem before we move on to
+another example.</p>
+<p>First, we focus on a method that you saw in some of our earlier code on
+recursion. In our solution above, we dive down into subproblems that, if solved
+successfully, return part of the answer (starting with an empty set by default,
+which could just as well be an immutable <code>frozenset</code>) and build up
+the entire answer as they return to higher levels of the recursion. Here we
+will consider an alternative in which the possible answer is constructed on the
+way down instead.</p>
+<p>We accumulate in the set <code>so_far</code> the songs we have chosen to that point. The
+success base case is if their total duration equals the target, and the failure
+case is if that total exceeds the target. We follow the approach of iterating
+over all the songs and seeing if we can solve the recursive problem by adding
+that song to the <code>so_far</code> set in the recursion.</p>
+<pre><code class="language-py">def mixtape(songs, target_duration, so_far = frozenset()):
+    so_far_duration = sum(songs[s] for s in so_far)
+    if so_far_duration == target_duration:
+        return ______  # &lt; -- what should go here?
+
+    if so_far_duration &gt; target_duration:
+        return None
+
+    for song, duration in songs.items():
+        recursive_result = mixtape(songs, target_duration, so_far | {song})
+        if recursive_result is not None:
+            return recursive_result
+    return None
+</code></pre>
+<p>Notice that we have equivalent checks to our base cases from our earlier
+version of the code here.  Which parts match up?  How are they different and
+how are they similar?</p>
+<p>
+<section>
+<div class="question question-smallbox" id="cs_qdiv_so_far_return">
+<div id="so_far_return_rendered_question">
+<div id="catsoop_preamble_so_far_return"></div>
+<div id="catsoop_prompt_so_far_return">What should go in the blank above?<br></div>
+</div><div>
+<span id="so_far_return_buttons"></span>
+<span id="so_far_return_loading_wrapper">
+<span id="so_far_return_loading"><span class="screenreader-only-clip">Loading...</span></span>
+</span>
+<span id="so_far_return_score_display"></span>
+</div>
+
+
+</div>
+</section>
+
+</p>
+<p>Sadly, even with the right value in the blank, testing this on the doctests
+(not shown here to save space) fails with a <code>RecursionError</code>. Why?
+When we pass <code>songs</code> down to our recursive cases, the iteration will
+always start by trying to add the same first song to <code>so_far</code>.  Since adding the
+same element to a set does not change the set, each recursive subproblem
+is just identical to the previous problem, so this would lead to an infinite regress.
+When it reaches Python's recursion limit, Python cuts it off and raises <code>RecursionError</code>.</p>
+<p>This problem is relatively easy to fix by adding a test to the iteration so we
+skip over songs that are already in <code>so_far</code>:</p>
+<pre><code class="language-py">        if song in so_far:
+            continue
+</code></pre>
+<p>Remember that <code>continue</code> tells Python just to go on to the next iteration of
+the <code>for</code> loop.</p>
+<p>This version now solves the problem.</p>
+<div class="question"><b>Check Yourself:</b><p></p><p>Unlike in our previous solution, we used no base case to check if we are out of
+other songs to try.  Why does this code work despite not having that piece of
+code represented explicitly?</p>
+<div class="response"><div>In this code, if all the songs are already in <code>so_far</code>, we
+just fall through the <code>for</code> loop and return <code>None</code> for failure. But the same
+idea would also apply in our previous program, so the base case
+<pre><code class="language-py">    if not songs:
+        return None
+</code></pre>
+<p>is actually redundant and could be dropped. It probably <em>should</em> be dropped,
+since more lines of code generally leads to more opportunities for errors.</p></div></div>
+<p><span id="queue_checkyourself_5"></span></p></div>
+<p><a class="anchor"></a><a class="anchor"></a></p><h3 class="cs_section_title">4.1) Aside: Default Arguments, with a Python Pitfall<a class="cs_permalink" href="#_aside_default_arguments_with_a_python_pitfall">§</a></h3>
+<p>Let's pause to take a second look at how we declared <code>mixtape()</code> in this latest example:</p>
+<pre><code class="language-py">def mixtape(songs, target_duration, so_far = frozenset()):
+    ...
+</code></pre>
+<p>The <code>so_far</code> parameter is followed by an equals sign and a <em>default argument</em>, which is the value that <code>so_far</code> will have if the caller doesn't provide a third argument.  So <code>mixtape()</code> can be called with only two arguments, as it would be by the original caller:</p>
+<pre><code class="language-py">mixtape(my_songs, 21)   # no argument for so_far, so it defaults to the empty frozenset
+</code></pre>
+<p>Or it can be called with three arguments, which is what the recursive calls do in order to update <code>so_far</code> with a new song:</p>
+<pre><code class="language-py">recursive_result = mixtape(songs, target_duration, so_far | {song})
+</code></pre>
+<p>This is a common design pattern in recursive functions, because it allows parameters to be included in the recursion (essentially like local variables being passed around) without having to be known about, or initialized by, the original caller.</p>
+<p>Default arguments are useful in other contexts too, not just in recursion.  For example, a <code>round</code> function might have a default argument specifying the number of digits to keep after the decimal point:</p>
+<pre><code class="language-py">def round(number, ndigits=0):
+    ... # body omitted
+
+round(4.3593)  # no argument for ndigits, so it defaults to 0
+-&gt; 4
+
+round(4.3593, 2)
+-&gt; 4.36
+</code></pre>
+<p>But it turns out that the way Python handles default arguments has a hidden pitfall: the default argument expression is evaluated just <em>once</em>, when the function is originally defined.  The value is stored in the function object and used for all subsequent calls when the default argument is needed.  So if the value is <em>mutable</em> (like, say, a list or set), and the function mutates it, then the default argument is changed for all future calls.  That's a very surprising aliasing bug.</p>
+<p>This is actually why we decided to use a <code>frozenset</code> for the default argument of <code>mixtape()</code>, rather than a <code>set</code>:</p>
+<pre><code class="language-py">def mixtape(songs, target_duration, so_far = frozenset()):
+    ...
+</code></pre>
+<p>Even though we don't actually mutate <code>so_far</code> anywhere, it's safer to use immutable values for default arguments as much as possible, to avoid this confusing pitfall.</p>
+<p><a class="anchor"></a><a class="anchor"></a></p><h2 class="cs_section_title">5) An Iterative Mixtape Version<a class="cs_permalink" href="#_an_iterative_mixtape_version">§</a></h2>
+<p>In our reading on graph search, we saw that it is possible, and often helpful,
+to maintain an agenda that keeps track of the program's state and its plans
+for what paths to search in the future.  Here, we will develop a version of
+<code>mixtape</code> that takes just this approach.  Then, we'll use this as a jumping-off
+point for a discussion of the similarities and differences between the
+recursive and iterative solutions to this problem.</p>
+<div class="question"><b>Check Yourself:</b><p></p><p>Try to think about how we can use the agenda-based approach to construct a
+solution to this problem.  Can you think of how the code might be structured?
+What will the elements in our agenda represent?</p>
+<div class="response"><div>Here is a working implementation of this idea (omitting the comment and
+doctests to save space):
+<pre><code class="language-py">def mixtape(songs, target_duration):
+    agenda = [set()]
+    while agenda:
+        this_mixtape = agenda.pop()
+        duration = sum(songs[s] for s in this_mixtape)
+        if duration == target_duration:
+            return this_mixtape
+        if duration &gt; target_duration:
+            continue
+        for song in songs:
+            if song not in this_mixtape:
+                agenda.append(this_mixtape | {song})
+    return None
+</code></pre>
+<p>Each element in our agenda represents a possible solution to the problem, in
+the form of a set of songs.  As we pull possibilities from the agenda, we
+check the length of each:</p>
+<ul>
+<li>If it's the right length, we just return it (this is equivalent to the "success" base case in our recursive version).</li>
+<li>If it's too long, then we skip it, since neither it nor its descendants can possibly solve the problem (this is equivalent to at least part of our "failure" base case from above).</li>
+<li>If it's too short, we skip it but we add related sets to the agenda, each containing one more song.</li>
+</ul>
+<p>When we run out of possibilities to try, we return <code>None</code>, signaling failure.</p></div></div>
+<p><span id="queue_checkyourself_6"></span></p></div>
+<p>
+<section>
+<div class="question question-multiplechoice" id="cs_qdiv_bfs_dfs">
+<div id="bfs_dfs_rendered_question">
+<div id="catsoop_preamble_bfs_dfs"></div>
+<div id="catsoop_prompt_bfs_dfs">Is the code above doing a depth-first search, a breadth-first search, or something else?<br></div>
+
+</div><div>
+<span id="bfs_dfs_buttons"></span>
+<span id="bfs_dfs_loading_wrapper">
+<span id="bfs_dfs_loading"><span class="screenreader-only-clip">Loading...</span></span>
+</span>
+<span id="bfs_dfs_score_display"></span>
+</div>
+
+
+</div>
+</section>
+
+</p>
+<p><a class="anchor"></a><a class="anchor"></a></p><h3 class="cs_section_title">5.1) A note on efficiency<a class="cs_permalink" href="#_a_note_on_efficiency">§</a></h3>
+<p>Looking at the agenda while the program is solving a simple problem, we see the
+following successive states, showing the search tree that it is exploring:</p>
+<pre><code class="nohighlight">[set()]
+[{'A'}, {'B'}, {'C'}, {'D'}]
+[{'A'}, {'B'}, {'C'}, {'A', 'D'}, {'B', 'D'}, {'C', 'D'}]
+[{'A'}, {'B'}, {'C'}, {'A', 'D'}, {'B', 'D'}, {'A', 'C', 'D'}, {'B', 'C', 'D'}]
+[{'A'}, {'B'}, {'C'}, {'A', 'D'}, {'B', 'D'}, {'A', 'C', 'D'}]
+...
+</code></pre>
+<p>For the impossible task with <code>target_duration</code> = 1000, we iterate through 65
+versions of the agenda before failing. It explores all combinations of the four
+songs, some of them multiple times, before failing. Keeping a set of
+already-tested mixtapes that failed to solve the problem (a visited set!) would allow us to reduce this redundancy.</p>
+<p><a class="anchor"></a><a class="anchor"></a></p><h2 class="cs_section_title">6) Sudoku<a class="cs_permalink" href="#_sudoku">§</a></h2>
+<p>To study another example that involves search and backtracking, we will build a
+solver for the popular <a href="https://en.wikipedia.org/wiki/Sudoku" rel="noreferrer">Sudoku</a> game. Sudoku is the name given to a variant of a
+digit-placement game seen already in French newspapers in the 19th century but
+popularized by a Japanese puzzle company in the 1980s. The goal is to fill
+every cell of a 9x9 board with a digit 1-9 under the following constraints:</p>
+<ul>
+<li>No row may contain any digit more than once.</li>
+<li>No column may contain any digit more than once.</li>
+<li>None of the 3x3 blocks that make up the 9x9 grid may contain any digit more than once.</li>
+</ul>
+<p>Each of these regions holds a permutation of the digits 1 through 9,
+but of course they mutually constrain each other. In addition, some of
+the 81 cells are filled in with particular digits that must remain
+part of the solution. The filled-in squares do not themselves violate
+any of the above constraints, but their choices (how many are filled
+in, in which parts of the grid, and with what digits) determine the
+difficulty of any particular instance of the puzzle.  It has been
+estimated that there are <span class="cs_math_to_render"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>6</mn><mo>×</mo><msup><mn>10</mn><mrow><mn>21</mn></mrow></msup></mrow></math></span> possible valid Sudoku
+grids.  Here is just one example:</p>
+<center>
+<img alt="A partially filled sudoku board." src="https://py.mit.edu/_static/fall26/readings/backtracking/sudoku.svg" loading="lazy" referrerpolicy="no-referrer">
+</center>
+<p>In this section, we'll walk through a process for designing a program to solve
+Sudoku puzzles.  A fundamental question when starting to think about this
+problem is: "How do we represent the grid?"</p>
+<p>We will begin with a familiar scheme, representing the board as a list of lists
+(i.e., a typical Python two-dimensional array), each grid cell holding an
+assigned digit.  We'll use the digit <code>0</code> to indicate that a cell has not yet
+been filled.  The solution to a Sudoku puzzle is just such a grid but one in
+which no <code>0</code> entries remain and all the constraints are satisfied.</p>
+<p>Such puzzles are typically hard enough that they cannot be solved by inspection
+and require trial-and-error technique using backtracking to solve them.</p>
+<p>Here is the overall strategy we can use:</p>
+<ol>
+<li>Find a <code>0</code> in the board.</li>
+<li>Try to fill it with one of the digits <code>1</code>-<code>9</code>.</li>
+<li>Recursively try to solve that new board; if successful, we have our answer.</li>
+<li>If not, iterate over the other digits.</li>
+<li>If none of the digits work, then this path fails; return <code>None</code>.</li>
+</ol>
+<p>Here is some code that attempts to implement this strategy:</p>
+<pre><code class="language-py">def solve_sudoku(board):
+    """
+    Given a sudoku board (as a list-of-lists of numbers, where 0 represents an
+    empty square), return a solved version of the puzzle.
+    """
+    for row in range(9):
+        for col in range(9):
+            if board[row][col] != 0:
+                continue
+            # Found a 0; try filling it
+            for trial in range(1,10):
+                new_board = [[trial if (r, c) == (row, col) else board[r][c]
+                              for c in range(9)]
+			     for r in range(9)]
+                if valid_board(new_board):
+                    result = solve_sudoku(new_board)
+                    if result is not None:
+                        return result
+            return None
+    return board
+</code></pre>
+<p>Note that the outer iteration over <code>row</code> and <code>col</code> is used just to find the
+first open spot on the grid, not every open spot. Remaining ones will be filled
+by recursive calls to <code>solve_sudoku</code>. If there aren't any open spots, then we have
+succeeded and return the board.</p>
+<p>Having found an open spot, we copy the existing board but with one of the 1-9
+digits replacing the open spot. We then check if that new board satisfies the
+constraints of Sudoku. If it does, then we recursively try to solve that new
+board. If that works, we succeed and return the solved board. If it fails, we
+move on to a different trial digit. If we've run through all the digits, then
+there is no solution to the current board, so we fail by returning None.</p>
+<p>We do need to implement a utility <code>valid_board</code> to check if the new board
+violates any of the constraints. This is straightforward, using another
+utility, <code>violation</code>, that sees if a list of numbers contains any duplicates
+(other than <code>0</code>).</p>
+<p>Here are some examples to test the program:</p>
+<pre><code class="language-py">def format_sudoku(board):
+    """
+    Format a sudoku board to be printed to the screen
+    """
+    if not board:
+        return 'Failed'
+    _divider = '+'+''.join('-+' if i%3==2 else '-' for i in range(9))
+    lines = []
+    for i in range(9):
+        if i % 3 == 0:
+            lines.append(_divider)
+        line = '|'
+        for j in range(9):
+            line += ' ' if board[i][j] == 0 else str(board[i][j])
+            if j % 3 == 2:
+                line += '|'
+        lines.append(line)
+    lines.append(_divider)
+    return '\n'.join(lines)
+
+
+grid1 = [[5,1,7,6,0,0,0,3,4],
+         [2,8,9,0,0,4,0,0,0],
+         [3,4,6,2,0,5,0,9,0],
+         [6,0,2,0,0,0,0,1,0],
+         [0,3,8,0,0,6,0,4,7],
+         [0,0,0,0,0,0,0,0,0],
+         [0,9,0,0,0,0,0,7,8],
+         [7,0,3,4,0,0,5,6,0],
+         [0,0,0,0,0,0,0,0,0]]
+
+grid2 = [[5,1,7,6,0,0,0,3,4],
+         [0,8,9,0,0,4,0,0,0],
+         [3,0,6,2,0,5,0,9,0],
+         [6,0,0,0,0,0,0,1,0],
+         [0,3,0,0,0,6,0,4,7],
+         [0,0,0,0,0,0,0,0,0],
+         [0,9,0,0,0,0,0,7,8],
+         [7,0,3,4,0,0,5,6,0],
+         [0,0,0,0,0,0,0,0,0]]
+
+grid3 = [[0,0,1,0,0,9,0,0,3],  # http://www.extremesudoku.info/sudoku.html
+         [0,8,0,0,2,0,0,9,0],
+         [9,0,0,1,0,0,8,0,0],
+         [1,0,0,5,0,0,4,0,0],
+         [0,7,0,0,3,0,0,5,0],
+         [0,0,6,0,0,4,0,0,7],
+         [0,0,8,0,0,5,0,0,6],
+         [0,3,0,0,7,0,0,4,0],
+         [2,0,0,3,0,0,9,0,0]]
+
+import time
+for grid in [grid1, grid2, grid3]:
+    print(format_sudoku(grid))
+    t = time.time()
+    res = solve_sudoku(grid)
+    elapsed = time.time() - t
+    if res:
+        print(format_sudoku(res))
+    else:
+        print('Failed')
+    print(elapsed, 'seconds')
+    print()
+</code></pre>
+<p>When run, these produce the following output:</p>
+<div class="visually-hidden" id="timing_description">
+Timing for each of the three sudoku boards in the previous code section.
+For each board, the beginning unsolved puzzle is printed, then the solved puzzle, then the timing it took for the code to run.
+Board 1 took around 0.125 seconds, board 2 took around 1.297 seconds, and board 3 took around 1.545 seconds
+</div>
+<div>
+<pre><code class="nohighlight">+---+---+---+
+|517|6  | 34|
+|289|  4|   |
+|346|2 5| 9 |
++---+---+---+
+|6 2|   | 1 |
+| 38|  6| 47|
+|   |   |   |
++---+---+---+
+| 9 |   | 78|
+|7 3|4  |56 |
+|   |   |   |
++---+---+---+
++---+---+---+
+|517|698|234|
+|289|134|756|
+|346|275|891|
++---+---+---+
+|672|849|315|
+|138|526|947|
+|954|713|682|
++---+---+---+
+|495|362|178|
+|723|481|569|
+|861|957|423|
++---+---+---+
+0.12484216690063477 seconds
+
++---+---+---+
+|517|6  | 34|
+| 89|  4|   |
+|3 6|2 5| 9 |
++---+---+---+
+|6  |   | 1 |
+| 3 |  6| 47|
+|   |   |   |
++---+---+---+
+| 9 |   | 78|
+|7 3|4  |56 |
+|   |   |   |
++---+---+---+
++---+---+---+
+|517|698|234|
+|289|134|756|
+|346|275|891|
++---+---+---+
+|672|849|315|
+|138|526|947|
+|954|713|682|
++---+---+---+
+|495|362|178|
+|723|481|569|
+|861|957|423|
++---+---+---+
+1.297372817993164 seconds
+
++---+---+---+
+|  1|  9|  3|
+| 8 | 2 | 9 |
+|9  |1  |8  |
++---+---+---+
+|1  |5  |4  |
+| 7 | 3 | 5 |
+|  6|  4|  7|
++---+---+---+
+|  8|  5|  6|
+| 3 | 7 | 4 |
+|2  |3  |9  |
++---+---+---+
++---+---+---+
+|641|789|523|
+|385|426|791|
+|927|153|864|
++---+---+---+
+|193|567|482|
+|472|831|659|
+|856|294|317|
++---+---+---+
+|718|945|236|
+|539|672|148|
+|264|318|975|
++---+---+---+
+1.5451231002807617 seconds
+</code></pre>
+</div>
+<p>The exact timings will vary from one computer to the next, of course.</p>
+<p><a class="anchor"></a><a class="anchor"></a></p><h3 class="cs_section_title">6.1) Improving Efficiency<a class="cs_permalink" href="#_improving_efficiency">§</a></h3>
+<p>Now, with a satisfied smile, we may look over the program and
+rejoice.  However, no program is really ever done, because it is
+(almost) always possible to find improvements.  For example, although
+our program works, it seems inelegant that when we find an empty spot,
+we blindly create boards for all possible digits at that spot and test
+each to see if they are valid. People solving Sudoku puzzles can look
+at an empty spot and immediately see that the possible choices are
+constrained by other digits already on the grid.  For the first example
+above, we found a first empty spot at coordinates <code>(0, 4)</code> (next to the
+<code>6</code> in the first row). By looking at the values already filled in in
+that first row, fifth column, and the <span class="cs_math_to_render"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></math></span> subgrid, we can tell that the
+digit to fill in cannot be any of <code>5</code>, <code>1</code>, <code>7</code>, <code>6</code>, <code>3</code>, <code>4</code>, or <code>2</code>. Thus, we
+should try only the remaining digits, <code>8</code> or <code>9</code>, and avoid trying
+obviously bad choices that will then be rejected by <code>valid_board</code>.</p>
+<p>So let's look at writing a version of this function that implements this
+strategy.  A big part of doing so will involve first determining what numbers
+<em>cannot</em> go in a certain cell.  To this end, we'll define some utility
+functions:</p>
+<ul>
+<li><code>values_in_row(board, r)</code> returns the nonzero integers present in row <code>r</code> in the given board (<code>r=0</code> represents the top-most row).  For example, in the example board above, <code>values_in_row(board, 1)</code> should return some collection containing <code>6</code>, <code>1</code>, <code>9</code>, and <code>5</code>.</li>
+<li><code>values_in_column(board, c)</code> returns the nonzero integers present in column <code>c</code> in the given board (<code>c=0</code> represents the left-most column).  For example, in the example board above, <code>values_in_column(board, 3)</code> should return a collection containing <code>1</code>, <code>8</code>, and <code>4</code>.</li>
+<li><code>values_in_subgrid(board, sr, sc)</code> returns the nonzero integers in the subgrid identified by <code>sr</code> and <code>sc</code>. These are the coordinates of the subgrid in the 3x3 arrangement of subgrids in the overall grid. <code>sr</code> and <code>sc</code> are both in the range 0-2, i.e., <code>range(0, 3)</code>.  <code>(sr=0, sc=0)</code> represents the top-left-most subgrid, and <code>(sr=2, sc=2)</code> represents the bottom-right-most subgrid.  For example, in the example board above, <code>values_in_subgrid(board, 1, 2)</code> should return a collection containing <code>3</code>, <code>1</code>, and <code>6</code>.</li>
+</ul>
+<p>
+<section>
+<div class="question question-pythoncode" id="cs_qdiv_sudoku_helpers">
+<div id="sudoku_helpers_rendered_question">
+<div id="catsoop_preamble_sudoku_helpers"></div>
+<div id="catsoop_prompt_sudoku_helpers">In the box below, fill in the definitions for these functions.  The return type is up to you, but it must be a collection and it must contain the correct numbers.<br></div>
+<div class="ace_editor_wrapper" id="containersudoku_helpers">
+<div class="embedded_ace_code" id="editorsudoku_helpers">
+def values_in_row(board, r):
+    pass
+
+
+def values_in_column(board, c):
+    pass
+
+
+def values_in_subgrid(board, sr, sc):
+    pass
+
+</div></div>
+
+
+
+</div><div>
+<span id="sudoku_helpers_buttons"></span>
+<span id="sudoku_helpers_loading_wrapper">
+<span id="sudoku_helpers_loading"><span class="screenreader-only-clip">Loading...</span></span>
+</span>
+<span id="sudoku_helpers_score_display"></span>
+</div>
+
+
+</div>
+</section>
+
+</p>
+<p>With these helpers in hand, we can figure out which values are allowed for
+a given grid and only try those values.  This avoids the need to write the
+function that checks for a board's validity, which simplifies the code
+dramatically.</p>
+<p>Instead, we define <code>valid_moves</code> to compute what digits are valid at that spot
+based on the same constraints that <code>valid_board</code> had used, but in a much simpler
+way:</p>
+<pre><code class="language-py">def solve_sudoku(board):
+    """
+    Given a sudoku board (as a list-of-lists of numbers, where 0 represents an
+    empty square), return a solved version of the puzzle.
+    """
+    for row in range(9):
+        for col in range(9):
+            if board[row][col] != 0:
+                continue
+            # Found a 0; try filling it
+            for trial in valid_moves(board, row, col):
+                new_board = [[trial if (r, c) == (row, col) else board[r][c] for c in range(9)]
+                              for r in range(9)]
+                # no need to check for victory; new_board is valid by construction!
+                result = solve_sudoku(new_board)
+                if result is not None:
+                    return result
+            return None
+    return board
+</code></pre>
+<div class="question"><b>Check Yourself:</b><p></p><p>This code relies on a function called <code>valid_moves</code> to tell us what numbers can
+go in a given spot.  Using your functions from above, how should that function look?</p>
+<div class="response"><div>Here is one possible solution, assuming that the helpers above are returning sets:
+<pre><code class="language-py">def valid_moves(board, row, col):
+    return (
+        set(range(1, 10))  # all possible moves
+        - values_in_row(board, row)  # exclude values already in the row
+        - values_in_column(board, col)  # exclude values already in the column
+        - values_in_subgrid(board, row//3, col//3)  # exclude values already in the subgrid
+    )
+</code></pre>
+<p>Of course, it's possible to make this work even if you chose a different type to
+return from your helper functions; but the choice of sets here really puts us in
+a good position to write <code>valid_moves</code> in a very concise way by using the built in
+<code>-</code> operation on sets (which implements a <a href="https://docs.python.org/3/library/stdtypes.html#frozenset.difference" rel="noreferrer">"set difference"</a>).</p></div></div>
+<p><span id="queue_checkyourself_7"></span></p></div>
+<p>Although the resulting solutions differ a bit from what we had earlier, this is
+understandable.  Iterating over a set likely puts digits in a different order
+than when we iterated over a range. Because these puzzles often have multiple
+valid solutions, that ordering can affect which solution we find.
+Nevertheless, in all three examples, the running time of this improved version
+is more than an order of magnitude less than of the original.  And, not only is this
+solution more efficient than what we saw earlier, arguably an even bigger benefit is
+that it is simpler and more concise as well!</p>
+<p><a class="anchor"></a><a class="anchor"></a></p><h3 class="cs_section_title">6.2) Improving Efficiency: Mutation<a class="cs_permalink" href="#_improving_efficiency_mutation">§</a></h3>
+<p>Following up the "no program is really ever done" theme, you might be troubled
+by all the boards we are still copying (though fewer than before). Could we
+instead reuse the same board over and over, mutating its values as needed? The
+answer is "yes", though one should undertake such an approach with great
+caution. Mutating data structures is fraught with opportunities for
+aliasing-related bugs, and such errors are often extremely difficult to debug.
+Nevertheless, we proceed!</p>
+<p>Instead of constructing <code>new_board</code>, we will just modify <code>board</code>, but then we have
+to remember to "unmodify" it if filling in none of the trial values lead to
+success.</p>
+<pre><code class="language-py highlight-lines">def solve_sudoku(board):
+    """
+    Given a sudoku board (as a list-of-lists of numbers, where 0 represents an
+    empty square), return a solved version of the puzzle.
+    """
+    for row in range(9):
+        for col in range(9):
+            if board[row][col] != 0:
+                continue
+            # Found a 0; try filling it
+            for trial in valid_moves(board, row, col):
+                board[row][col] = trial
+                result = solve_sudoku(board)
+                if result is not None:
+                    return result
+            board[row][col] = 0
+            return None
+    return board
+</code></pre>
+<p>This looks similar to our code from above, but line 12 mutates <code>board</code> instead
+of making a new board, and we have a new addition.  Line 16 is not equivalent
+to anything from our earlier code; why is it even there?</p>
+<p>This is a subtle point, but that line is <em>critical</em>.  The high-level idea is
+that, each step along the way, we replace a <code>0</code> from the original board with
+some new number <span class="cs_math_to_render"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math></span>.  Then, recursive calls that we make (and <em>their</em> recursive
+calls and so on, all of which share the same <code>board</code>) assume that <span class="cs_math_to_render"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math></span> is
+necessarily in that spot!  If we eventually decide that there is no solution
+from that recursive call, we need to make sure to <em>undo</em> our action of putting
+<span class="cs_math_to_render"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math></span> in that spot (so that other recursive calls no longer assume that <span class="cs_math_to_render"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math></span> must
+be in that spot).  Without setting that value back to <code>0</code>, we would get
+incorrect results (often, our code would indicate that there is no solution,
+even for boards that <em>can</em> be solved).</p>
+<p>Again, there's a lot of danger here.  So why bother?  Well, in many cases, we
+might actually recommend <em>not</em> bothering, since the version that only uses
+immutable data types is generally much safer.  But one reason that we might
+risk those dangers is that we get another substantial speed improvement by
+avoiding the repeated copying of our game board: in this case, around 3x!</p>
+<p>Here is a table summarizing timing on our three examples with our original
+solution, the <code>valid_moves</code> change, and the mutating method:</p>
+<center>
+<table>
+<tr><th></th><th>Original Code</th><th>Only Valid Moves</th><th>Mutate Instead of Copy</th></tr>
+<tr><td align="center"><code>grid1</code></td><td align="center">0.125</td><td align="center">0.014</td><td align="center">0.004</td></tr>
+<tr><td align="center"><code>grid2</code></td><td align="center">1.297</td><td align="center">0.123</td><td align="center">0.044</td></tr>
+<tr><td align="center"><code>grid3</code></td><td align="center">1.545</td><td align="center">0.149</td><td align="center">0.050</td></tr>
+</table>
+</center>
+<p><a class="anchor"></a><a class="anchor"></a></p><h2 class="cs_section_title">7) Summary<a class="cs_permalink" href="#_summary">§</a></h2>
+<p>In this reading, our focus has been on a particular kind of recursive structure
+that we refer to as <em>backtracking</em>.  This kind of structure typically contains a few
+pieces:</p>
+<ul>
+<li>A base case signifying a trivial "success."</li>
+<li>A base case signifying a "failure."</li>
+<li>Recursive case(s) that distinguish between those cases to try different possibilities
+for one small part of a subproblem (e.g., adding a single song to the mixtape or placing
+a single number in Sudoku).  If that change leads to a failure in a recursive call, we
+try the next possibility; and only when all possibilities have failed do we signal failure.</li>
+</ul>
+<p>We saw this approach applied to two different problems in this reading, and we
+saw that it is actually implementing a depth-first search, with Python's normal
+mechanism for keeping track of stack frames serving the role that the "agenda"
+served in our iterative graph-search programs.</p>
+<p><a class="anchor"></a><a class="anchor"></a></p><h2 class="cs_section_title">8) Optional Extra Practice<a class="cs_permalink" href="#_optional_extra_practice">§</a></h2>
+<p>There are some optional practice questions related to backtracking <a href="https://py.mit.edu/fall26/practice/pigeons" rel="noreferrer">here</a>.
+
+</p>
+
+<div id="cs_footnotes"></div>
+</div>

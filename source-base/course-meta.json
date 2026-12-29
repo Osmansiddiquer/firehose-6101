@@ -1,0 +1,281 @@
+{
+  "labs": [
+    {
+      "id": "image_processing",
+      "title": "Image Processing",
+      "source": "https://py.mit.edu/fall26/labs/image_processing",
+      "zips": [
+        {
+          "title": "image_processing.zip",
+          "url": "https://py.mit.edu/fall26/lab_distribution.zip?path=%5B%22fall26%22%2C+%22labs%22%2C+%22image_processing%22%5D"
+        }
+      ],
+      "hint": "Work with pixels, image transforms, and kernels."
+    },
+    {
+      "id": "image_processing_2",
+      "title": "Image Processing Continued",
+      "source": "https://py.mit.edu/fall26/labs/image_processing_2",
+      "zips": [
+        {
+          "title": "image_processing_2.zip",
+          "url": "https://py.mit.edu/fall26/lab_distribution.zip?path=%5B%22fall26%22%2C+%22labs%22%2C+%22image_processing_2%22%5D"
+        }
+      ],
+      "hint": "Build more image filters, including transformations at the boundaries."
+    },
+    {
+      "id": "bacon",
+      "title": "Bacon Number",
+      "source": "https://py.mit.edu/fall26/labs/bacon",
+      "zips": [
+        {
+          "title": "bacon.zip",
+          "url": "https://py.mit.edu/fall26/lab_distribution.zip?path=%5B%22fall26%22%2C+%22labs%22%2C+%22bacon%22%5D"
+        }
+      ],
+      "hint": "Explore connections in an actor graph and reconstruct paths."
+    },
+    {
+      "id": "snekoban",
+      "title": "Snekoban",
+      "source": "https://py.mit.edu/fall26/labs/snekoban",
+      "zips": [
+        {
+          "title": "snekoban.zip",
+          "url": "https://py.mit.edu/fall26/lab_distribution.zip?path=%5B%22fall26%22%2C+%22labs%22%2C+%22snekoban%22%5D"
+        }
+      ],
+      "hint": "Model a puzzle as states, then search for a solution."
+    },
+    {
+      "id": "autocomplete",
+      "title": "Autocomplete",
+      "source": "https://py.mit.edu/fall26/labs/autocomplete",
+      "zips": [
+        {
+          "title": "autocomplete.zip",
+          "url": "https://py.mit.edu/fall26/lab_distribution.zip?path=%5B%22fall26%22%2C+%22labs%22%2C+%22autocomplete%22%5D"
+        }
+      ],
+      "hint": "Build a prefix-based index and use it to suggest words."
+    },
+    {
+      "id": "mice",
+      "title": "Mice-sleeper Game",
+      "source": "https://py.mit.edu/fall26/labs/mice",
+      "zips": [
+        {
+          "title": "mice.zip",
+          "url": "https://py.mit.edu/fall26/lab_distribution.zip?path=%5B%22fall26%22%2C+%22labs%22%2C+%22mice%22%5D"
+        }
+      ],
+      "hint": "Reason about game state and interactions on a grid."
+    },
+    {
+      "id": "sat",
+      "title": "SAT Solver",
+      "source": "https://py.mit.edu/fall26/labs/sat",
+      "zips": [
+        {
+          "title": "sat.zip",
+          "url": "https://py.mit.edu/fall26/lab_distribution.zip?path=%5B%22fall26%22%2C+%22labs%22%2C+%22sat%22%5D"
+        }
+      ],
+      "hint": "Work with Boolean formulas and a recursive search solver."
+    },
+    {
+      "id": "spreadsheet",
+      "title": "Frugal Sheets",
+      "source": "https://py.mit.edu/fall26/labs/spreadsheet",
+      "zips": [
+        {
+          "title": "spreadsheet.zip",
+          "url": "https://py.mit.edu/fall26/lab_distribution.zip?path=%5B%22fall26%22%2C+%22labs%22%2C+%22spreadsheet%22%5D"
+        }
+      ],
+      "hint": "Evaluate formulas and manage dependencies between cells."
+    },
+    {
+      "id": "symbolic_algebra",
+      "title": "Symbolic Algebra",
+      "source": "https://py.mit.edu/fall26/labs/symbolic_algebra",
+      "zips": [
+        {
+          "title": "symbolic_algebra.zip",
+          "url": "https://py.mit.edu/fall26/lab_distribution.zip?path=%5B%22fall26%22%2C+%22labs%22%2C+%22symbolic_algebra%22%5D"
+        }
+      ],
+      "hint": "Represent expressions as trees and manipulate them symbolically."
+    },
+    {
+      "id": "lisp_1",
+      "title": "LISP Interpreter",
+      "source": "https://py.mit.edu/fall26/labs/lisp_1",
+      "zips": [
+        {
+          "title": "lisp_1.zip",
+          "url": "https://py.mit.edu/fall26/lab_distribution.zip?path=%5B%22fall26%22%2C+%22labs%22%2C+%22lisp_1%22%5D"
+        }
+      ],
+      "hint": "Tokenize, parse, and evaluate a small Lisp-like language."
+    },
+    {
+      "id": "lisp_2",
+      "title": "LISP Interpreter Continued",
+      "source": "https://py.mit.edu/fall26/labs/lisp_2",
+      "zips": [
+        {
+          "title": "lisp_2.zip",
+          "url": "https://py.mit.edu/fall26/lab_distribution.zip?path=%5B%22fall26%22%2C+%22labs%22%2C+%22lisp_2%22%5D"
+        }
+      ],
+      "hint": "Extend the interpreter with functions and more language features."
+    }
+  ],
+  "readings": [
+    {
+      "id": "environment_model",
+      "title": "Environment Model",
+      "source": "https://py.mit.edu/fall26/readings/environment_model"
+    },
+    {
+      "id": "functions",
+      "title": "Functions",
+      "source": "https://py.mit.edu/fall26/readings/functions",
+      "practice": [
+        {
+          "title": "Environment Diagram Questions",
+          "source": "https://py.mit.edu/fall26/practice/diagram1"
+        }
+      ]
+    },
+    {
+      "id": "flood_fill",
+      "title": "Flood Fill",
+      "source": "https://py.mit.edu/fall26/readings/flood_fill",
+      "practice": [
+        {
+          "title": "Interstate Trade Relations",
+          "source": "https://py.mit.edu/fall26/practice/trade_relations"
+        }
+      ]
+    },
+    {
+      "id": "graph_search",
+      "title": "Graph Search",
+      "source": "https://py.mit.edu/fall26/readings/graph_search",
+      "practice": [
+        {
+          "title": "Solving Tile Puzzles!",
+          "source": "https://py.mit.edu/fall26/practice/puzzle"
+        }
+      ]
+    },
+    {
+      "id": "recursion",
+      "title": "Recursion",
+      "source": "https://py.mit.edu/fall26/readings/recursion",
+      "practice": [
+        {
+          "title": "ReFactory",
+          "source": "https://py.mit.edu/fall26/practice/refactory"
+        }
+      ]
+    },
+    {
+      "id": "recursion2",
+      "title": "Recursion and Iteration",
+      "source": "https://py.mit.edu/fall26/readings/recursion2",
+      "practice": [
+        {
+          "title": "Nesting",
+          "source": "https://py.mit.edu/fall26/practice/nesting"
+        }
+      ]
+    },
+    {
+      "id": "backtracking",
+      "title": "Backtracking",
+      "source": "https://py.mit.edu/fall26/readings/backtracking",
+      "practice": [
+        {
+          "title": "Pigeons",
+          "source": "https://py.mit.edu/fall26/practice/pigeons"
+        }
+      ]
+    },
+    {
+      "id": "classes",
+      "title": "Custom Types and the Environment Model",
+      "source": "https://py.mit.edu/fall26/readings/classes",
+      "practice": [
+        {
+          "title": "QuadImage",
+          "source": "https://py.mit.edu/fall26/practice/quadimage"
+        }
+      ]
+    },
+    {
+      "id": "inheritance",
+      "title": "Inheritance and Object-oriented Design",
+      "source": "https://py.mit.edu/fall26/readings/inheritance",
+      "practice": [
+        {
+          "title": "String Matching",
+          "source": "https://py.mit.edu/fall26/practice/match"
+        },
+        {
+          "title": "Environment Diagram Questions",
+          "source": "https://py.mit.edu/fall26/practice/diagram2"
+        }
+      ]
+    },
+    {
+      "id": "functional_programming",
+      "title": "Functional Programming",
+      "source": "https://py.mit.edu/fall26/readings/functional_programming",
+      "practice": [
+        {
+          "title": "More Environment Diagram Questions",
+          "source": "https://py.mit.edu/fall26/practice/diagram3"
+        },
+        {
+          "title": "Parsing Boolean Expressions",
+          "source": "https://py.mit.edu/fall26/practice/boolean"
+        },
+        {
+          "title": "Loopless",
+          "source": "https://py.mit.edu/fall26/practice/loopless"
+        }
+      ]
+    },
+    {
+      "id": "design",
+      "title": "Designing Programs",
+      "source": "https://py.mit.edu/fall26/readings/design"
+    },
+    {
+      "id": "style",
+      "title": "Coding Style",
+      "source": "https://py.mit.edu/fall26/readings/style"
+    },
+    {
+      "id": "command_line",
+      "title": "Command Line",
+      "source": "https://py.mit.edu/fall26/readings/command_line"
+    },
+    {
+      "id": "containers",
+      "title": "Python Container Types",
+      "source": "https://py.mit.edu/fall26/readings/containers"
+    },
+    {
+      "id": "efficiency",
+      "title": "Efficiency",
+      "source": "https://py.mit.edu/fall26/readings/efficiency"
+    }
+  ],
+  "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "setup": "https://py.mit.edu/fall26/info/infrastructure"
+}

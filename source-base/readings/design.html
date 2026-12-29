@@ -1,0 +1,144 @@
+<div>
+<center></center>
+
+<h2>Table of Contents</h2><ul><li><a href="#_introduction">1) Introduction</a></li><li><a href="#_a_general_framework_for_program_design">2) A General Framework for Program Design</a></li><ul><li><a href="#_understand_the_problem">2.1) Understand the Problem</a></li><li><a href="#_make_a_plan">2.2) Make a Plan</a></li><li><a href="#_implement_the_plan">2.3) Implement the Plan</a></li><li><a href="#_look_back">2.4) Look Back</a></li></ul><li><a href="#_organizing_the_design_process">3) Organizing the Design Process</a></li><li><a href="#_more_practice">4) More Practice</a></li></ul>
+<p><a class="anchor"></a><a class="anchor"></a></p><h2 class="cs_section_title">1) Introduction<a class="cs_permalink" href="#_introduction">§</a></h2>
+<p>It is often the case that experienced programmers are able to envision elegant
+solutions to problems before writing any code, whereas beginning programmers
+may have a more difficult time.  There is no need to be discouraged by this!
+It's important to remember that this has very little to do with intrinsic
+talent or ability; it's all about experience, and it's a skill that can be
+learned (although it takes lots of time and practice!).</p>
+<p>In part, experienced programmers are able to arrive at correct, efficient
+solutions more quickly because experienced developers have more "tools in their
+toolbox," so to speak; by having seen and solved more problems, they have a
+larger collection of past experience upon which to draw for ideas.  One of
+the things we'll try to do in 6.101 is to expose you to a variety of different
+problems (as well as specific techniques to solve different kinds of problems),
+in an effort to help you build up that collection of experiences as well.</p>
+<p><a class="anchor"></a><a class="anchor"></a></p><h2 class="cs_section_title">2) A General Framework for Program Design<a class="cs_permalink" href="#_a_general_framework_for_program_design">§</a></h2>
+<p>Beyond the specific experiences one acquires with time, it can also be helpful
+to have in mind a general framework for thinking about designing programs.</p>
+<p>In order to make this process as smooth and efficient as possible, it is a good
+idea to <strong>avoid the temptation to write code until you have a plan in mind</strong>.
+We all know from experience that it can be tempting to start writing code
+immediately when presented with a new problem, but spending a little bit of
+time constructing a plan and designing a solution can save a lot of time and
+heartache down the line.</p>
+<p>Some people like to formalize this more or less than others, but one way to
+think about the process is to break it down into the four steps outlined in
+the following sections (inspired by George Pólya's wonderful book, <em>How To
+Solve It</em> (Princeton University Press, 1945), which some regard as the best
+book ever written about teaching and problem solving).</p>
+<p>Note that a big part of this outline is about breaking a big problem down into
+smaller, more manageable pieces (which can often be implemented and tested
+independently).</p>
+<p>It's also worth noting that following this process still does not necessarily
+make formulating a plan for any given program <em>easy</em> in an absolute sense, but
+the hope is that it makes the process <em>easier</em> than it otherwise would be; and,
+over time, the process will become second nature, but for now it can still be very
+helpful to work through the outline below in detail every time you design and
+implement a program.</p>
+<p><a class="anchor"></a><a class="anchor"></a></p><h3 class="cs_section_title">2.1) Understand the Problem<a class="cs_permalink" href="#_understand_the_problem">§</a></h3>
+<p>An important first step in designing a program to solve a problem is making
+sure you actually understand the problem you're trying to solve.  As such, a
+good place to start is by asking yourself questions such as the following:</p>
+<ul>
+<li>What problem are you trying to solve?</li>
+<li>What is the input, and what is the output?  How can we represent these in Python?</li>
+<li>What are some example inputs and their corresponding outputs?  Come up with a few small, specific examples you can use to test later.
+<ul>
+<li>How do you, a human, solve those simple cases?  Do those steps generalize?  How can we break that down into steps small enough for the computer to understand?</li>
+</ul>
+</li>
+</ul>
+<p>For example, the flood fill reading starts with a <a href="/readings/flood_fill#_flood_fill">consideration of the problem, some example inputs and outputs, and a Python function docstring</a>.</p>
+<p><a class="anchor"></a><a class="anchor"></a></p><h3 class="cs_section_title">2.2) Make a Plan<a class="cs_permalink" href="#_make_a_plan">§</a></h3>
+<p>Once you have a good understanding of the problem in mind, it is time to formulate
+a plan by asking yourself questions such as the following (and, indeed, it is a
+good idea to think through this before writing any code):</p>
+<ul>
+<li>Look for the connection between the input and the output.  What are the high-level operations that need to be performed to produce the output?  How can you construct the output using those operations?  How can you test the operations?</li>
+<li>What information, beyond the inputs, will you need to keep track of?  What types of Python objects are useful ways to represent that information?</li>
+<li>Have you read or written a related program before?  If so, pieces of that solution might be helpful here.</li>
+<li>Can you break the problem down into simpler cases?  If you can't immediately solve the proposed problem, try first solving a subpart of the problem, or a related but simpler problem (sometimes, a more general or more specific case).</li>
+<li>Does your plan make use of all the inputs?  Does it produce all the proper outputs?</li>
+<li>Thinking back to your understanding of the problem, are there any interesting "edge cases" that should be considered?  Does your plan account for those?</li>
+</ul>
+<p>For example, here is the <a href="/readings/flood_fill#_high_level_strategy">initial plan in the flood fill reading</a>.</p>
+<p><a class="anchor"></a><a class="anchor"></a></p><h3 class="cs_section_title">2.3) Implement the Plan<a class="cs_permalink" href="#_implement_the_plan">§</a></h3>
+<p>It is only after understanding the problem and formulating a plan that it makes
+sense to start putting that plan into action by translating it into Python
+code, and it can be helpful to consider the following as you are doing so:</p>
+<ul>
+<li>You may be able to implement several of the important high-level operations as individual "helper" functions.
+<ul>
+<li>The flood fill reading includes <a href="/readings/flood_fill#_helper_functions">some helper functions for the image representation</a>; writing helper functions that you know you will need for your data structures is often a good first step.</li>
+</ul>
+</li>
+<li>As you are going, consider the <a href="/readings/style">style guidelines outlined here</a>.  If you find yourself copying and pasting a chunk of code, for example, you may want to reorganize now by thinking about loops or helper functions, rather than trying to clean it up later.</li>
+<li>As you are going, check each step and each helper function:
+<ul>
+<li>Can you clearly see that the step is correct in a general sense?</li>
+<li>Can you prove that it is correct in a general sense?</li>
+<li>Does the step pass your test cases from earlier?</li>
+<li>How can you use that result as part of the larger program?</li>
+</ul>
+</li>
+</ul>
+<p><a class="anchor"></a><a class="anchor"></a></p><h3 class="cs_section_title">2.4) Look Back<a class="cs_permalink" href="#_look_back">§</a></h3>
+<p>When you are reasonably certain that you are finished, it is still worth taking
+a step back, so to speak, and looking at things again:</p>
+<ul>
+<li>Evaluate your solution both for correctness and style.</li>
+<li>For each of the test cases you constructed earlier, run it and make sure you see the result you expect.  Are there other test cases you should consider?</li>
+<li>Could you have solved the problem a different way?  If so, what are the benefits and drawbacks of the solution you chose?</li>
+<li>Can you use the result for some other problem?  Can you use similar programming structures for some other problem?
+<ul>
+<li>We see this in the flood fill reading, when we use the same algorithm as the basis for <a href="/readings/flood_fill#_finding_a_path_through_a_maze">maze path finding</a>.</li>
+</ul>
+</li>
+<li>Look for opportunities to improve the <a href="/readings/style">style of your code</a>.
+<ul>
+<li>Are the names of your functions and variables concise and descriptive?</li>
+<li>Are you repeating a computation anywhere?</li>
+<li>Are there functions or other pieces of your code that could be generalized?</li>
+</ul>
+</li>
+</ul>
+<p><a class="anchor"></a><a class="anchor"></a></p><h2 class="cs_section_title">3) Organizing the Design Process<a class="cs_permalink" href="#_organizing_the_design_process">§</a></h2>
+<p>Even when following the suggestions above, it is not always apparent how one
+should organize the process.  And there is no real right answer, but many
+people find it helpful to do one or more of the following things:</p>
+<ol>
+<li>
+<p>Sketch out a high-level outline on paper, in any format that is helpful to
+you.  This can involve working through specific cases by hand, outlining
+useful helper functions, drawing diagrams, writing "pseudocode," or
+anything else that is helpful to you.</p>
+<p>It is often the case that, walking by an experienced programmer's office as
+they are working, you will find papers (or whiteboards or chalkboards) full
+of diagrams, code outlines, etc.</p>
+</li>
+<li>
+<p>Explicitly write an outline using comments.  Particularly once the high-level
+design starts to take shape a bit, it can be helpful to organize your
+thoughts using comments in an actual Python file, even before writing any
+actual code.</p>
+<p>For example, you might start by writing functions that are empty except for
+docstrings detailing their behavior.  From there, you might write comments
+within those functions that mirror the structure you expect your code will
+eventually take, outlining high-level steps that need to be taken.  That
+way, when it comes time to actually implement the plan, you already have a
+high-level plan explicitly written out, and you can think about writing
+smaller pieces of code at a time, since the comments have hopefully broken
+things down a bit for you.</p>
+</li>
+</ol>
+<p><a class="anchor"></a><a class="anchor"></a></p><h2 class="cs_section_title">4) More Practice<a class="cs_permalink" href="#_more_practice">§</a></h2>
+<p>Try following this process when you work on 6.101 labs.  But if you want more practice doing program design, try the extra practice problems on the <a href="https://py.mit.edu/fall26/readings" rel="noreferrer">readings page</a>.
+
+</p>
+
+<div id="cs_footnotes"></div>
+</div>

@@ -1,0 +1,1210 @@
+{
+  "backtracking": {
+    "first_error_decoding": {
+      "kind": "radio",
+      "count": 4
+    },
+    "failure_base_case_return": {
+      "kind": "text",
+      "size": 30
+    },
+    "truthiness_bug": {
+      "kind": "select",
+      "options": [
+        {
+          "value": "-1",
+          "label": "--"
+        },
+        {
+          "value": "0",
+          "label": "It will return the correct result, {'A', 'B', 'C'}."
+        },
+        {
+          "value": "1",
+          "label": "It will run to completion but it will return an incorrect result."
+        },
+        {
+          "value": "2",
+          "label": "It will enter an infinite loop.It will start an infinite recursion (resulting in a RecursionError exception)."
+        },
+        {
+          "value": "3",
+          "label": "It will raise a different kind of exception."
+        },
+        {
+          "value": "4",
+          "label": "Something else."
+        }
+      ]
+    },
+    "so_far_return": {
+      "kind": "text",
+      "size": 30
+    },
+    "bfs_dfs": {
+      "kind": "select",
+      "options": [
+        {
+          "value": "-1",
+          "label": "--"
+        },
+        {
+          "value": "0",
+          "label": "DFS"
+        },
+        {
+          "value": "1",
+          "label": "BFS"
+        },
+        {
+          "value": "2",
+          "label": "Something else"
+        }
+      ]
+    },
+    "sudoku_helpers": {
+      "kind": "code"
+    }
+  },
+  "classes": {
+    "vector_3_example": {
+      "kind": "checkbox",
+      "count": 8
+    },
+    "q000000": {
+      "kind": "select",
+      "options": [
+        {
+          "value": "-1",
+          "label": "--"
+        },
+        {
+          "value": "0",
+          "label": "A"
+        },
+        {
+          "value": "1",
+          "label": "B"
+        },
+        {
+          "value": "2",
+          "label": "C"
+        },
+        {
+          "value": "3",
+          "label": "D"
+        },
+        {
+          "value": "4",
+          "label": "None (the correct diagram is not shown)"
+        },
+        {
+          "value": "5",
+          "label": "None (a Python error occurs)"
+        }
+      ]
+    },
+    "how_call_magnitude": {
+      "kind": "checkbox",
+      "count": 6
+    },
+    "calling_error": {
+      "kind": "radio",
+      "count": 5
+    },
+    "ll_count_nodes": {
+      "kind": "text",
+      "size": 50
+    },
+    "example_linkedlist": {
+      "kind": "text",
+      "size": 50
+    },
+    "get_iterative_bugs": {
+      "kind": "checkbox",
+      "count": 5
+    },
+    "set_recursive_bugs": {
+      "kind": "checkbox",
+      "count": 4
+    },
+    "empty_linked_list": {
+      "kind": "checkbox",
+      "count": 5
+    }
+  },
+  "environment_model": {
+    "scoping1": {
+      "kind": "radio",
+      "count": 6
+    },
+    "diagram1": {
+      "kind": "radio",
+      "count": 5
+    },
+    "diagram_multiple_308": {
+      "kind": "text",
+      "size": 30
+    },
+    "q000000": {
+      "kind": "textarea"
+    },
+    "q000001": {
+      "kind": "text",
+      "size": 50
+    },
+    "q000002": {
+      "kind": "textarea"
+    },
+    "q000003": {
+      "kind": "text",
+      "size": 50
+    },
+    "q000004": {
+      "kind": "text",
+      "size": 50
+    },
+    "q000005": {
+      "kind": "text",
+      "size": 50
+    },
+    "q000006": {
+      "kind": "text",
+      "size": 50
+    },
+    "q000007": {
+      "kind": "text",
+      "size": 50
+    },
+    "q000008": {
+      "kind": "text",
+      "size": 50
+    },
+    "q000009": {
+      "kind": "text",
+      "size": 50
+    },
+    "q000010": {
+      "kind": "select",
+      "options": [
+        {
+          "value": "-1",
+          "label": "--"
+        },
+        {
+          "value": "0",
+          "label": "append"
+        },
+        {
+          "value": "1",
+          "label": "extend"
+        }
+      ]
+    },
+    "q000011": {
+      "kind": "text",
+      "size": 50
+    },
+    "q000012": {
+      "kind": "text",
+      "size": 50
+    },
+    "q000013": {
+      "kind": "text",
+      "size": 50
+    },
+    "q000014": {
+      "kind": "text",
+      "size": 50
+    },
+    "append_aliases": {
+      "kind": "checkbox",
+      "count": 4
+    },
+    "append_a": {
+      "kind": "text",
+      "size": 50
+    },
+    "append_b": {
+      "kind": "text",
+      "size": 50
+    },
+    "append_c": {
+      "kind": "text",
+      "size": 50
+    },
+    "q000015": {
+      "kind": "code"
+    },
+    "q000016": {
+      "kind": "code"
+    },
+    "q000017": {
+      "kind": "text",
+      "size": 30
+    },
+    "q000018": {
+      "kind": "checkbox",
+      "count": 7
+    }
+  },
+  "flood_fill": {
+    "zip1": {
+      "kind": "radio",
+      "count": 3
+    },
+    "zip2": {
+      "kind": "radio",
+      "count": 3
+    },
+    "listcomp2": {
+      "kind": "text",
+      "size": 50
+    },
+    "listcomp1": {
+      "kind": "text",
+      "size": 50
+    },
+    "ff_helpers": {
+      "kind": "code"
+    },
+    "ff_code_assessment": {
+      "kind": "radio",
+      "count": 5
+    },
+    "input_height_and_width": {
+      "kind": "text",
+      "size": 50
+    },
+    "code_bug_line": {
+      "kind": "text",
+      "size": 30
+    },
+    "multiplechoice_speed_check": {
+      "kind": "select",
+      "options": [
+        {
+          "value": "-1",
+          "label": "--"
+        },
+        {
+          "value": "0",
+          "label": "The new code is more than 100x faster"
+        },
+        {
+          "value": "1",
+          "label": "The new code is around 100x faster"
+        },
+        {
+          "value": "2",
+          "label": "The new code is around 10x faster"
+        },
+        {
+          "value": "3",
+          "label": "The new code is around 5x faster"
+        },
+        {
+          "value": "4",
+          "label": "The two take almost exactly the same amount of time"
+        },
+        {
+          "value": "5",
+          "label": "The new code is around 5x slower"
+        },
+        {
+          "value": "6",
+          "label": "The new code is around 10x slower"
+        },
+        {
+          "value": "7",
+          "label": "The new code is around 100x slower"
+        },
+        {
+          "value": "8",
+          "label": "The new code is more than 100x slower"
+        }
+      ]
+    },
+    "hashability": {
+      "kind": "checkbox",
+      "count": 5
+    }
+  },
+  "functional_programming": {
+    "all_caps_list": {
+      "kind": "select",
+      "options": [
+        {
+          "value": "-1",
+          "label": "--"
+        },
+        {
+          "value": "0",
+          "label": "It works as expected."
+        },
+        {
+          "value": "1",
+          "label": "It contains a Python syntax error."
+        },
+        {
+          "value": "2",
+          "label": "It will raise an exception when it runs."
+        },
+        {
+          "value": "3",
+          "label": "It will return wrong answers."
+        }
+      ]
+    },
+    "repeat_n_times": {
+      "kind": "select",
+      "options": [
+        {
+          "value": "-1",
+          "label": "--"
+        },
+        {
+          "value": "0",
+          "label": "It works as expected."
+        },
+        {
+          "value": "1",
+          "label": "It contains a Python syntax error."
+        },
+        {
+          "value": "2",
+          "label": "It will raise an exception when it runs."
+        },
+        {
+          "value": "3",
+          "label": "It will print different values than the original does."
+        }
+      ]
+    },
+    "counter": {
+      "kind": "select",
+      "options": [
+        {
+          "value": "-1",
+          "label": "--"
+        },
+        {
+          "value": "0",
+          "label": "It works as expected."
+        },
+        {
+          "value": "1",
+          "label": "The code has a Python syntax error to begin with."
+        },
+        {
+          "value": "2",
+          "label": "It will raise an exception when it runs."
+        },
+        {
+          "value": "3",
+          "label": "It will return incorrect values."
+        }
+      ]
+    },
+    "fib_num_94": {
+      "kind": "text",
+      "size": 50
+    },
+    "fib_local_cache": {
+      "kind": "select",
+      "options": [
+        {
+          "value": "-1",
+          "label": "--"
+        },
+        {
+          "value": "0",
+          "label": "It gives correct answers and is about as fast as the last version."
+        },
+        {
+          "value": "1",
+          "label": "It gives correct answers and can be notably slower than the last version."
+        },
+        {
+          "value": "2",
+          "label": "It gives correct answers and can be notably faster than the last version."
+        },
+        {
+          "value": "3",
+          "label": "It contains a Python syntax error."
+        },
+        {
+          "value": "4",
+          "label": "It will raise an exception when it runs."
+        },
+        {
+          "value": "5",
+          "label": "It will return wrong answers."
+        }
+      ]
+    }
+  },
+  "functions": {
+    "q000000": {
+      "kind": "radio",
+      "count": 4
+    },
+    "q000001": {
+      "kind": "text",
+      "size": 50
+    },
+    "q000002": {
+      "kind": "text",
+      "size": 50
+    },
+    "q000003": {
+      "kind": "text",
+      "size": 50
+    },
+    "q000004": {
+      "kind": "text",
+      "size": 50
+    },
+    "q000005": {
+      "kind": "checkbox",
+      "count": 4
+    },
+    "q000006": {
+      "kind": "select",
+      "options": [
+        {
+          "value": "-1",
+          "label": "--"
+        },
+        {
+          "value": "0",
+          "label": "A"
+        },
+        {
+          "value": "1",
+          "label": "B"
+        },
+        {
+          "value": "2",
+          "label": "C"
+        },
+        {
+          "value": "3",
+          "label": "D"
+        },
+        {
+          "value": "4",
+          "label": "None (the correct diagram is not shown)"
+        },
+        {
+          "value": "5",
+          "label": "None (a Python error occurs)"
+        }
+      ]
+    },
+    "q000007": {
+      "kind": "text",
+      "size": 50
+    },
+    "q000008": {
+      "kind": "code"
+    },
+    "q000009": {
+      "kind": "select",
+      "options": [
+        {
+          "value": "-1",
+          "label": "--"
+        },
+        {
+          "value": "0",
+          "label": "int"
+        },
+        {
+          "value": "1",
+          "label": "float"
+        },
+        {
+          "value": "2",
+          "label": "list"
+        },
+        {
+          "value": "3",
+          "label": "tuple"
+        },
+        {
+          "value": "4",
+          "label": "function"
+        },
+        {
+          "value": "5",
+          "label": "N/A (an error occurs)"
+        }
+      ]
+    },
+    "q000010": {
+      "kind": "select",
+      "options": [
+        {
+          "value": "-1",
+          "label": "--"
+        },
+        {
+          "value": "0",
+          "label": "int"
+        },
+        {
+          "value": "1",
+          "label": "float"
+        },
+        {
+          "value": "2",
+          "label": "list"
+        },
+        {
+          "value": "3",
+          "label": "tuple"
+        },
+        {
+          "value": "4",
+          "label": "function"
+        },
+        {
+          "value": "5",
+          "label": "N/A (an error occurs)"
+        }
+      ]
+    },
+    "q000011": {
+      "kind": "select",
+      "options": [
+        {
+          "value": "-1",
+          "label": "--"
+        },
+        {
+          "value": "0",
+          "label": "int"
+        },
+        {
+          "value": "1",
+          "label": "float"
+        },
+        {
+          "value": "2",
+          "label": "list"
+        },
+        {
+          "value": "3",
+          "label": "tuple"
+        },
+        {
+          "value": "4",
+          "label": "function"
+        },
+        {
+          "value": "5",
+          "label": "N/A (an error occurs)"
+        }
+      ]
+    },
+    "q000012": {
+      "kind": "select",
+      "options": [
+        {
+          "value": "-1",
+          "label": "--"
+        },
+        {
+          "value": "0",
+          "label": "int"
+        },
+        {
+          "value": "1",
+          "label": "float"
+        },
+        {
+          "value": "2",
+          "label": "list"
+        },
+        {
+          "value": "3",
+          "label": "tuple"
+        },
+        {
+          "value": "4",
+          "label": "function"
+        },
+        {
+          "value": "5",
+          "label": "N/A (an error occurs)"
+        }
+      ]
+    },
+    "q000013": {
+      "kind": "select",
+      "options": [
+        {
+          "value": "-1",
+          "label": "--"
+        },
+        {
+          "value": "0",
+          "label": "int"
+        },
+        {
+          "value": "1",
+          "label": "float"
+        },
+        {
+          "value": "2",
+          "label": "list"
+        },
+        {
+          "value": "3",
+          "label": "tuple"
+        },
+        {
+          "value": "4",
+          "label": "function"
+        },
+        {
+          "value": "5",
+          "label": "N/A (an error occurs)"
+        }
+      ]
+    },
+    "q000014": {
+      "kind": "select",
+      "options": [
+        {
+          "value": "-1",
+          "label": "--"
+        },
+        {
+          "value": "0",
+          "label": "int"
+        },
+        {
+          "value": "1",
+          "label": "float"
+        },
+        {
+          "value": "2",
+          "label": "list"
+        },
+        {
+          "value": "3",
+          "label": "tuple"
+        },
+        {
+          "value": "4",
+          "label": "function"
+        },
+        {
+          "value": "5",
+          "label": "N/A (an error occurs)"
+        }
+      ]
+    },
+    "q000015": {
+      "kind": "select",
+      "options": [
+        {
+          "value": "-1",
+          "label": "--"
+        },
+        {
+          "value": "0",
+          "label": "int"
+        },
+        {
+          "value": "1",
+          "label": "float"
+        },
+        {
+          "value": "2",
+          "label": "list"
+        },
+        {
+          "value": "3",
+          "label": "tuple"
+        },
+        {
+          "value": "4",
+          "label": "function"
+        },
+        {
+          "value": "5",
+          "label": "N/A (an error occurs)"
+        }
+      ]
+    },
+    "q000016": {
+      "kind": "select",
+      "options": [
+        {
+          "value": "-1",
+          "label": "--"
+        },
+        {
+          "value": "0",
+          "label": "int"
+        },
+        {
+          "value": "1",
+          "label": "float"
+        },
+        {
+          "value": "2",
+          "label": "list"
+        },
+        {
+          "value": "3",
+          "label": "tuple"
+        },
+        {
+          "value": "4",
+          "label": "function"
+        },
+        {
+          "value": "5",
+          "label": "N/A (an error occurs)"
+        }
+      ]
+    },
+    "q000017": {
+      "kind": "select",
+      "options": [
+        {
+          "value": "-1",
+          "label": "--"
+        },
+        {
+          "value": "0",
+          "label": "int"
+        },
+        {
+          "value": "1",
+          "label": "float"
+        },
+        {
+          "value": "2",
+          "label": "list"
+        },
+        {
+          "value": "3",
+          "label": "tuple"
+        },
+        {
+          "value": "4",
+          "label": "function"
+        },
+        {
+          "value": "5",
+          "label": "N/A (an error occurs)"
+        }
+      ]
+    },
+    "q000018": {
+      "kind": "select",
+      "options": [
+        {
+          "value": "-1",
+          "label": "--"
+        },
+        {
+          "value": "0",
+          "label": "double(3)"
+        },
+        {
+          "value": "1",
+          "label": "double(4, 3)"
+        },
+        {
+          "value": "2",
+          "label": "double(3, 4)"
+        },
+        {
+          "value": "3",
+          "label": "double()"
+        },
+        {
+          "value": "4",
+          "label": "double"
+        },
+        {
+          "value": "5",
+          "label": "nothing (there is no way to make this work)"
+        }
+      ]
+    },
+    "q000019": {
+      "kind": "textarea"
+    }
+  },
+  "graph_search": {
+    "fifteen_scale": {
+      "kind": "radio",
+      "count": 8
+    },
+    "small_graph_vertex_count": {
+      "kind": "text",
+      "size": 50
+    },
+    "small_graph_edge_count": {
+      "kind": "text",
+      "size": 50
+    },
+    "dfs_1_solution": {
+      "kind": "text",
+      "size": 30
+    },
+    "dfs_2_solution": {
+      "kind": "text",
+      "size": 30
+    },
+    "bfs_solution": {
+      "kind": "text",
+      "size": 30
+    },
+    "usa_bfs_dfs": {
+      "kind": "select",
+      "options": [
+        {
+          "value": "-1",
+          "label": "--"
+        },
+        {
+          "value": "0",
+          "label": "BFS"
+        },
+        {
+          "value": "1",
+          "label": "DFS"
+        }
+      ]
+    },
+    "ff_bfs": {
+      "kind": "select",
+      "options": [
+        {
+          "value": "-1",
+          "label": "--"
+        },
+        {
+          "value": "0",
+          "label": "Video 1"
+        },
+        {
+          "value": "1",
+          "label": "Video 2"
+        },
+        {
+          "value": "2",
+          "label": "Video 3"
+        }
+      ]
+    },
+    "ff_dfs": {
+      "kind": "select",
+      "options": [
+        {
+          "value": "-1",
+          "label": "--"
+        },
+        {
+          "value": "0",
+          "label": "Video 1"
+        },
+        {
+          "value": "1",
+          "label": "Video 2"
+        },
+        {
+          "value": "2",
+          "label": "Video 3"
+        }
+      ]
+    },
+    "ff_random": {
+      "kind": "select",
+      "options": [
+        {
+          "value": "-1",
+          "label": "--"
+        },
+        {
+          "value": "0",
+          "label": "Video 1"
+        },
+        {
+          "value": "1",
+          "label": "Video 2"
+        },
+        {
+          "value": "2",
+          "label": "Video 3"
+        }
+      ]
+    },
+    "code_what_kind_of_search": {
+      "kind": "select",
+      "options": [
+        {
+          "value": "-1",
+          "label": "--"
+        },
+        {
+          "value": "0",
+          "label": "BFS"
+        },
+        {
+          "value": "1",
+          "label": "DFS"
+        },
+        {
+          "value": "2",
+          "label": "Something Else"
+        }
+      ]
+    },
+    "code_integer_graph": {
+      "kind": "code"
+    },
+    "integer_search_13_32": {
+      "kind": "text",
+      "size": 50
+    },
+    "integer_search_sneaky_1": {
+      "kind": "text",
+      "size": 30
+    },
+    "integer_search_sneaky_2": {
+      "kind": "text",
+      "size": 30
+    },
+    "integer_search_sneaky_3": {
+      "kind": "text",
+      "size": 30
+    },
+    "integer_search_sneaky_4": {
+      "kind": "text",
+      "size": 50
+    },
+    "state_reps": {
+      "kind": "checkbox",
+      "count": 6
+    },
+    "word_ladder": {
+      "kind": "code"
+    },
+    "dfs_bfs_properties": {
+      "kind": "checkbox",
+      "count": 6
+    }
+  },
+  "inheritance": {
+    "example_a_1": {
+      "kind": "radio",
+      "count": 11
+    },
+    "example_a_2": {
+      "kind": "radio",
+      "count": 11
+    },
+    "example_a_3": {
+      "kind": "radio",
+      "count": 11
+    },
+    "q000000": {
+      "kind": "radio",
+      "count": 4
+    },
+    "q000001": {
+      "kind": "radio",
+      "count": 4
+    },
+    "q000002": {
+      "kind": "checkbox",
+      "count": 9
+    },
+    "example_b_2": {
+      "kind": "radio",
+      "count": 11
+    },
+    "example_b_3": {
+      "kind": "radio",
+      "count": 11
+    },
+    "example_b_4": {
+      "kind": "radio",
+      "count": 11
+    },
+    "example_b_5": {
+      "kind": "radio",
+      "count": 11
+    },
+    "example_c_1": {
+      "kind": "radio",
+      "count": 11
+    },
+    "example_c_2": {
+      "kind": "radio",
+      "count": 11
+    }
+  },
+  "recursion": {
+    "env1": {
+      "kind": "select",
+      "options": [
+        {
+          "value": "-1",
+          "label": "--"
+        },
+        {
+          "value": "0",
+          "label": "Global Frame"
+        },
+        {
+          "value": "1",
+          "label": "F1"
+        },
+        {
+          "value": "2",
+          "label": "Built-ins"
+        },
+        {
+          "value": "3",
+          "label": "Somewhere else."
+        }
+      ]
+    },
+    "q000000": {
+      "kind": "text",
+      "size": 50
+    },
+    "q000001": {
+      "kind": "text",
+      "size": 50
+    },
+    "q000002": {
+      "kind": "text",
+      "size": 50
+    },
+    "subsequences_x": {
+      "kind": "text",
+      "size": 50
+    },
+    "subsequences_x_canonicalized": {
+      "kind": "text",
+      "size": 50
+    },
+    "subsequences_first_recursive_call": {
+      "kind": "text",
+      "size": 50
+    },
+    "subsequences_returned_by_first_recursive_call": {
+      "kind": "text",
+      "size": 50
+    },
+    "subsequences_redundant_recursion": {
+      "kind": "radio",
+      "count": 5
+    },
+    "q000003": {
+      "kind": "text",
+      "size": 50
+    },
+    "number_to_string_base_case": {
+      "kind": "checkbox",
+      "count": 4
+    }
+  },
+  "recursion2": {
+    "factorial_iterative_negative": {
+      "kind": "radio",
+      "count": 4
+    },
+    "factorial_recursive_negative": {
+      "kind": "radio",
+      "count": 4
+    },
+    "factorial_iterative_1001": {
+      "kind": "radio",
+      "count": 4
+    },
+    "factorial_recursive_1001": {
+      "kind": "radio",
+      "count": 4
+    },
+    "sum_list_left_right_decomposition": {
+      "kind": "radio",
+      "count": 4
+    },
+    "tree_sum": {
+      "kind": "code"
+    },
+    "tree_values": {
+      "kind": "code"
+    },
+    "tree_depth": {
+      "kind": "code"
+    },
+    "bfs_or_dfs": {
+      "kind": "radio",
+      "count": 3
+    },
+    "gen_code": {
+      "kind": "code"
+    },
+    "howmany": {
+      "kind": "select",
+      "options": [
+        {
+          "value": "-1",
+          "label": "--"
+        },
+        {
+          "value": "0",
+          "label": "0.  It's not a valid generator."
+        },
+        {
+          "value": "1",
+          "label": "0.  It is a valid generator but doesn't yield any values."
+        },
+        {
+          "value": "2",
+          "label": "1"
+        },
+        {
+          "value": "3",
+          "label": "5"
+        },
+        {
+          "value": "4",
+          "label": "10"
+        },
+        {
+          "value": "5",
+          "label": "50"
+        },
+        {
+          "value": "6",
+          "label": "100"
+        },
+        {
+          "value": "7",
+          "label": "more than 100, but finitely many"
+        },
+        {
+          "value": "8",
+          "label": "infinitely many"
+        }
+      ]
+    },
+    "q000000": {
+      "kind": "code"
+    }
+  }
+}

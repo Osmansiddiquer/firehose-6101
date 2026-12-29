@@ -1,0 +1,1313 @@
+<div>
+<center></center>
+
+<div class="callout callout-note"><div class="callout-title">Note</div>
+<p>All questions on this page are due at 10:00pm on Monday, 12 October.</p>
+</div>
+<h2>Table of Contents</h2><ul><li><a href="#_introduction">1) Introduction</a></li><li><a href="#_recursion_vs_iteration">2) Recursion vs. Iteration</a></li><ul><li><a href="#_last_week_sum_list">2.1) Last Week: sum_list</a></li></ul><li><a href="#_trees">3) Trees</a></li><ul><li><a href="#_example_tree_max">3.1) Example: <code>tree_max</code></a></li><ul><li><a href="#_a_first_attempt">3.1.1) A First Attempt</a></li><li><a href="#_a_recursive_attempt">3.1.2) A Recursive Attempt</a></li><li><a href="#_aside_refactoring">3.1.3) Aside: Refactoring</a></li><li><a href="#_an_iterative_alternative">3.1.4) An Iterative Alternative</a></li></ul><li><a href="#_additional_tree_traversal_functions">3.2) Additional Tree Traversal Functions</a></li><li><a href="#_trees_and_recursion">3.3) Trees and Recursion</a></li></ul><li><a href="#_when_to_use_recursion_and_when_to_use_iteration">4) When To Use Recursion and When To Use Iteration</a></li><li><a href="#_common_mistakes_in_recursion">5) Common Mistakes in Recursion</a></li><li><a href="#_generators">6) Generators</a></li><ul><li><a href="#_another_example">6.1) Another Example</a></li><li><a href="#_the_yield_from_keyword">6.2) The <code>yield from</code> Keyword</a></li><li><a href="#_generator_expressions">6.3) Generator Expressions</a></li><li><a href="#_questions">6.4) Questions</a></li></ul><li><a href="#_summary">7) Summary</a></li><li><a href="#_optional_extra_practice">8) Optional Extra Practice</a></li></ul>
+<p><a class="anchor"></a><a class="anchor"></a></p><h2 class="cs_section_title">1) Introduction<a class="cs_permalink" href="#_introduction">§</a></h2>
+<p>This reading examines recursion more closely by comparing and contrasting it with iteration.
+Both approaches create repeated patterns of computation.  Recursion produces repeated computation by calling the same function recursively, on simpler or smaller subproblems.  Iteration produces repeated computation using <code>for</code> loops or <code>while</code> loops.</p>
+<p>If we can come up with an iterative version, do we need recursion at all?
+In one sense, no, we don't need recursion -- any function we can write recursively could also be written iteratively.
+But, some problems lend themselves <em>naturally</em> to a recursive solution.
+When we try to solve those kinds of problems iteratively instead, we find ourselves <em>simulating</em> recursion anyway, using an explicit agenda to keep track of what we need to do next.
+For those kinds of problems, it's more straightforward to express the recursive algorithm directly, letting Python handle the agenda bookkeeping using its call stack.</p>
+<p>The converse is also true: any function we can write iteratively, with a loop, could also be written recursively.
+So, it's important to be able to think in <em>both</em> ways and choose the one that is most natural and appropriate to the problem we are trying to solve.</p>
+<p>This reading looks at the essential equivalence between these approaches and some of their tradeoffs in simplicity and performance.
+We'll return to some of the functions we've written in previous readings, both recursive and iterative, and show how to write each using the respective other techniques.</p>
+<p><a class="anchor"></a><a class="anchor"></a></p><h2 class="cs_section_title">2) Recursion vs. Iteration<a class="cs_permalink" href="#_recursion_vs_iteration">§</a></h2>
+<p>Let's start with the simple example we used in the last reading: factorial. Mathematically, we could have used either of the following definitions of factorial:</p>
+<p></p><div class="cs_displaymath cs_math_to_render"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>n</mi><mo>!</mo><mo>=</mo><mrow><mo stretchy="true" fence="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left"><mn>1</mn></mtd><mtd columnalign="left"><mtext>if </mtext><mi>n</mi><mo>=</mo><mn>0</mn></mtd></mtr><mtr><mtd columnalign="left"><mi>n</mi><mo>×</mo><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>!</mo></mtd><mtd columnalign="left"><mtext>otherwise</mtext></mtd></mtr></mtable></mrow></mrow></math></div>
+<p>or</p>
+<p></p><div class="cs_displaymath cs_math_to_render"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>n</mi><mo>!</mo><mo>=</mo><munderover><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi></mrow></munderover><mi>i</mi></mrow></math></div>
+<p>The first definition is recursive, but the second is actually iterative -- it doesn't mention <span class="cs_math_to_render"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>!</mo></mrow></math></span> on the right-hand side of the definition, and the right-hand side effectively describes a loop.</p>
+<p>In terms of code, these definitions translate directly to either a recursive or iterative implementation:</p>
+<pre><code class="language-python">def factorial(n):
+    if n == 0:
+        return 1
+    else:
+        return n * factorial(n-1)
+</code></pre>
+<pre><code class="language-python">def factorial(n):
+    out = 1
+    for i in range(1, n+1):
+        out *= i
+    return out
+</code></pre>
+<div class="question"><b>Check Yourself:</b><p>Which of these implementations would you choose?  What are the benefits and drawbacks of each approach?</p><p><span id="queue_checkyourself_1"></span></p></div>
+<p>Here are some points of comparison:</p>
+<ul>
+<li>The iterative version might be more efficient because it doesn't need to create new frames for the recursive calls.</li>
+<li>The recursive version might feel simpler, a better match for the mathematical definition of factorial.</li>
+<li>The two versions might behave differently with <em>illegal</em> inputs, like <span class="cs_math_to_render"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi><mo>&lt;</mo><mn>0</mn></mrow></math></span>.</li>
+</ul>
+<p>
+<section>
+<div class="question question-multiplechoice" id="cs_qdiv_factorial_iterative_negative">
+<div id="factorial_iterative_negative_rendered_question">
+<div id="catsoop_preamble_factorial_iterative_negative"></div>
+<div id="catsoop_prompt_factorial_iterative_negative">What does <code>factorial(-1)</code> do for the <em>iterative</em> version of <code>factorial</code> above?</div><div>
+<div>the function returns the right value</div>
+<div>the function returns an undesirable value</div>
+<div>the function never returns</div>
+<div>the function causes an error</div>
+</div>
+
+</div><div>
+<span id="factorial_iterative_negative_buttons"></span>
+<span id="factorial_iterative_negative_loading_wrapper">
+<span id="factorial_iterative_negative_loading"><span class="screenreader-only-clip">Loading...</span></span>
+</span>
+<span id="factorial_iterative_negative_score_display"></span>
+</div>
+
+
+</div>
+</section>
+
+</p>
+<p>
+<section>
+<div class="question question-multiplechoice" id="cs_qdiv_factorial_recursive_negative">
+<div id="factorial_recursive_negative_rendered_question">
+<div id="catsoop_preamble_factorial_recursive_negative"></div>
+<div id="catsoop_prompt_factorial_recursive_negative">What does <code>factorial(-1)</code> do for the <em>recursive</em> version of <code>factorial</code> above?</div><div>
+<div>the function returns the right value</div>
+<div>the function returns an undesirable value</div>
+<div>the function never returns</div>
+<div>the function causes an error</div>
+</div>
+
+</div><div>
+<span id="factorial_recursive_negative_buttons"></span>
+<span id="factorial_recursive_negative_loading_wrapper">
+<span id="factorial_recursive_negative_loading"><span class="screenreader-only-clip">Loading...</span></span>
+</span>
+<span id="factorial_recursive_negative_score_display"></span>
+</div>
+
+
+</div>
+</section>
+
+</p>
+<p>For either version, it would be better if the function produced an error right away when it gets an illegal input:</p>
+<pre><code class="language-python">def factorial(n):
+    assert n &gt;= 0, "need a nonnegative integer"
+    if n == 0:
+        return 1
+    else:
+        return n * factorial(n-1)
+</code></pre>
+<p>The result of <code>factorial(-1)</code> for the recursive version points at an important difference between recursion and iteration in many programming languages (including Python): recursion is limited by a maximum call-stack depth.  In Python, this default limit is 1000 calls.  When a function tries to call deeper than that, Python produces <code>RecursionError</code>.  This limit can be increased using <a href="https://docs.python.org/3/library/sys.html#sys.setrecursionlimit" rel="noreferrer"><code>sys.setrecursionlimit()</code></a>, but it can't be made unbounded, because the operating system itself puts a limit on Python's call stack.</p>
+<p>
+<section>
+<div class="question question-multiplechoice" id="cs_qdiv_factorial_iterative_1001">
+<div id="factorial_iterative_1001_rendered_question">
+<div id="catsoop_preamble_factorial_iterative_1001"></div>
+<div id="catsoop_prompt_factorial_iterative_1001">What does <code>factorial(1001)</code> do for the <em>iterative</em> version of <code>factorial</code> above?</div><div>
+<div>the function returns the right value</div>
+<div>the function returns an undesirable value</div>
+<div>the function never returns</div>
+<div>the function causes an error</div>
+</div>
+
+</div><div>
+<span id="factorial_iterative_1001_buttons"></span>
+<span id="factorial_iterative_1001_loading_wrapper">
+<span id="factorial_iterative_1001_loading"><span class="screenreader-only-clip">Loading...</span></span>
+</span>
+<span id="factorial_iterative_1001_score_display"></span>
+</div>
+
+
+</div>
+</section>
+
+</p>
+<p>
+<section>
+<div class="question question-multiplechoice" id="cs_qdiv_factorial_recursive_1001">
+<div id="factorial_recursive_1001_rendered_question">
+<div id="catsoop_preamble_factorial_recursive_1001"></div>
+<div id="catsoop_prompt_factorial_recursive_1001">What does <code>factorial(1001)</code> do for the <em>recursive</em> version of <code>factorial</code> above (assuming default Python settings)?</div><div>
+<div>the function returns the right value</div>
+<div>the function returns an undesirable value</div>
+<div>the function never returns</div>
+<div>the function causes an error</div>
+</div>
+
+</div><div>
+<span id="factorial_recursive_1001_buttons"></span>
+<span id="factorial_recursive_1001_loading_wrapper">
+<span id="factorial_recursive_1001_loading"><span class="screenreader-only-clip">Loading...</span></span>
+</span>
+<span id="factorial_recursive_1001_score_display"></span>
+</div>
+
+
+</div>
+</section>
+
+</p>
+<p>We'll spend the rest of this reading looking at several different kinds of
+repeated computation and seeing what it looks like to implement them both
+recursively and iteratively, with the hopes of starting to develop some
+intuition for what kinds of problems/structures are best approached
+recursively, versus iteratively.  Of course, there's no definitive right answer
+here, but certain kinds of problems do kind of lend themselves to one approach
+or the other.</p>
+<p><a class="anchor"></a><a class="anchor"></a></p><h3 class="cs_section_title">2.1) Last Week: sum_list<a class="cs_permalink" href="#_last_week_sum_list">§</a></h3>
+<p>In last week's readings, we looked at a couple of examples of things that could
+be written recursively.  The first of these was <code>sum_list</code> (designed to sum up
+the numbers in a flat list); we wrote this recursively like so:</p>
+<pre><code class="language-python">def sum_list(x):
+    if not x:
+        return 0
+    else:
+        return x[0] + sum_list(x[1:])
+</code></pre>
+<p>But this could have been written iteratively as well, using a <code>for</code> loop:</p>
+<pre><code class="language-python">def sum_list(x):
+    sum_so_far = 0
+    for num in x:
+        sum_so_far += num
+    return sum_so_far
+</code></pre>
+<p>The iterative version naturally uses a <code>for</code> loop.</p>
+<p>The recursive version decomposes the list into its first element <code>x[0]</code> and the
+rest of the list <code>x[1:]</code>.  The rest-of-list part is the smaller recursive
+subproblem.  This <strong>first/rest</strong> decomposition is a very common way to deal
+with flat data recursively.</p>
+<div class="question"><b>Check Yourself:</b><p></p><p>What other recursive decompositions might be natural or plausible for list-like data?</p>
+<p>And thinking back to what you learned in 6.100:</p>
+<ul>
+<li>
+<p>what decomposition does <strong>binary search</strong> (also known as bisection search) use?</p>
+</li>
+<li>
+<p>what decomposition does <strong>merge sort</strong> use?</p>
+</li>
+</ul>
+<div class="response"><div>We might also imagine a decomposition that takes out the last element <code>x[-1]</code>
+and then recurses on the prefix of the list before it <code>x[:-1]</code>.  This might be
+the right decomposition for a linear search from the end of the list, for
+example.
+<p>Binary search examines the element in the middle of a sorted list, say <code>m =
+len(x)//2</code>, and then recurses on either the left part <code>x[:m]</code> or the right part
+<code>x[m+1:]</code>, depending on whether the target element is less than or greater than
+<code>x[m]</code>.  This decomposition might be called middle/left/right.</p>
+<p>Merge sort sorts a list by first dividing it into a left half and a right half,
+recursively sorting each half, and then recombining the sorted sublists by
+merging them together.</p></div></div>
+<p><span id="queue_checkyourself_2"></span></p></div>
+<p>Notice that, in each of these decompositions, the algorithm must be careful to
+make the recursive subproblems smaller.  The first/rest and middle/left/right
+decompositions do it by peeling off one element of the list (the first or the
+middle) and excluding it from the recursive subproblems, so that they are
+definitely smaller than the original problem.  This is how these decompositions
+guarantee that the subproblems are smaller than the original problem, so we
+will eventually terminate at the base case (which is often, but not always, the
+empty list).</p>
+<p>
+<section>
+<div class="question question-multiplechoice" id="cs_qdiv_sum_list_left_right_decomposition">
+<div id="sum_list_left_right_decomposition_rendered_question">
+<div id="catsoop_preamble_sum_list_left_right_decomposition"></div>
+<div id="catsoop_prompt_sum_list_left_right_decomposition">Here is a version of <code>sum_list</code> that uses a left/right recursive decomposition:
+<pre><code class="language-python">def sum_list(x):
+    if not x:
+        return 0
+    else:
+        m = len(x) // 2
+        return sum_list(x[0:m]) + sum_list(x[m:])
+</code></pre>
+<p>What does <code>sum_list([1,2,3])</code> do for this version of <code>sum_list</code>?</p></div><div>
+<div>the function returns the right value</div>
+<div>the function returns an undesirable value</div>
+<div>the function never returns</div>
+<div>the function causes an error</div>
+</div>
+
+</div><div>
+<span id="sum_list_left_right_decomposition_buttons"></span>
+<span id="sum_list_left_right_decomposition_loading_wrapper">
+<span id="sum_list_left_right_decomposition_loading"><span class="screenreader-only-clip">Loading...</span></span>
+</span>
+<span id="sum_list_left_right_decomposition_score_display"></span>
+</div>
+
+
+</div>
+</section>
+
+</p>
+<p>One thing to note, though, is that, no matter how we break this one down,
+one could make an argument that the iterative version is just <em>better</em>.  I
+would probably make that argument, too.  Different people might feel
+differently about it, but to me the iterative version is cleaner and easier to
+understand (and it's also likely to be more efficient as well).</p>
+<p>This does raise the question, though, about what kinds of things are <em>more
+easily</em> expressed via recursion.  In the next few sections, we'll take a look
+at some examples and hopefully start to notice some patterns that indicate that
+something can be solved more easily with recursion versus iteration (as well as
+the opposite).</p>
+<p><a class="anchor"></a><a class="anchor"></a></p><h2 class="cs_section_title">3) Trees<a class="cs_permalink" href="#_trees">§</a></h2>
+<p>One of the things that sort of made the last example problem unsuitable for
+recursion (or at least not an ideal match for recursion) was the fact that we
+were dealing with a flat structure that needed only a single loop to traverse.
+Certain other kinds of structures are more difficult to traverse iteratively,
+and one such example is a specific type of graph called a "tree."</p>
+<p>A <a href="https://en.wikipedia.org/wiki/Tree_(data_structure)" rel="noreferrer"><em>tree</em></a> is a
+recursively-defined data structure that starts with a "root" node, which has
+zero or more <em>children</em> that are themselves trees.  At the other end of the
+tree are one or more nodes with no children, which we call "leaf"
+nodes.  There are many different kinds of tree-like structures, but
+for now we'll assume that each of the tree's nodes also has a label.</p>
+<p>Computer scientists normally draw trees growing downward from the
+root, as shown in the following example tree (whose nodes have
+numerical labels):</p>
+<center>
+<img src="https://py.mit.edu/_static/fall26/readings/recursion2/tree_example.png" loading="lazy" referrerpolicy="no-referrer">
+</center>
+<div class="question"><b>Check Yourself:</b><p></p><p>What is the value of the root of this tree?  What are the values of all of the leaf nodes?</p>
+<div class="response"><div>The root node, drawn at the top of the tree, has a value of <code>9</code>.
+<p>The leaf nodes are all of the nodes with no children.  Their values are <code>2</code>, <code>99</code>, <code>7</code>, and <code>42</code>.
+</p></div></div>
+<p><span id="queue_checkyourself_3"></span></p></div>
+<p>There are a bunch of different ways we could represent this tree
+structure in Python, but for this set of readings, we'll represent
+each tree as a list where:</p>
+<ul>
+<li>the first element (at index 0) represents the label of the node, and</li>
+<li>the other elements (at indices 1, 2, ...) are trees representing the node's children.</li>
+</ul>
+<p>For example, the tree shown above would be represented like so:</p>
+<pre><code class="language-py">t = [9,
+        [2],
+        [3,
+            [99],
+            [16,
+                [7]],
+            [42],
+        ],
+]
+</code></pre>
+<p>Before we go too far, let's write a couple of helper functions, which we'll be
+able to make good use of when working on code involving trees further down the
+page:</p>
+<pre><code class="language-python">def value(tree):
+    """
+    Given a tree node, return its label
+    """
+    return tree[0]
+
+def children(tree):
+    """
+    Given a tree node, return a list containing its children (each of which is
+    itself a tree)
+    """
+    return tree[1:]
+</code></pre>
+<p><a class="anchor"></a><a class="anchor"></a></p><h3 class="cs_section_title">3.1) Example: <code>tree_max</code><a class="cs_permalink" href="#_example_tree_max">§</a></h3>
+<p>As a first example of a function that operates on trees, let's consider writing
+a function that takes in a tree (of the form described above) as its input and
+returns the maximum node label that appears anywhere in the tree.</p>
+<p><a class="anchor"></a><a class="anchor"></a></p><h4 class="cs_section_title">3.1.1) A First Attempt<a class="cs_permalink" href="#_a_first_attempt">§</a></h4>
+<p>If you're not already convinced that recursion is going to be a sensible
+approach here, there's a kind of pattern you can keep your eye open for that
+might be a hint that recursion will be helpful.  To see this pattern, let's
+start by trying to write things iteratively in sort of the most direct way
+possible.</p>
+<pre><code class="language-python">def tree_max(tree):
+    best = value(tree)
+    for child in children(tree):
+        child_val = value(child)
+        if child_val &gt; best:
+            best = child_val
+    return best
+</code></pre>
+<p>This code sort of has the right shape, but wait, oh no!  The code as written
+will only ever traverse two layers of the tree (the root node and its direct
+descendants).  What happens if our tree has more than two layers in it?  Well,
+sticking with our approach from above, we could tweak it to force looking not
+only at the root and its children, but at the children of each of <em>those</em>
+nodes, too!</p>
+<pre><code class="language-python">def tree_max(tree):
+    best = value(tree)
+    for child in children(tree):
+        child_val = value(child)
+        if child_val &gt; best:
+            best = child_val
+
+        for grandchild in children(child):
+            grandchild_val = value(grandchild)
+            if grandchild_val &gt; best:
+                best = grandchild_val
+    return best
+</code></pre>
+<p>OK, that's great!  Now we look one level deeper.  But wait, oh no!  What if our
+tree has more than <em>three</em> layers?  Well, sticking with our approach from above,
+we could go one layer deeper:</p>
+<pre><code class="language-python">def tree_max(tree):
+    best = value(tree)
+    for child in children(tree):
+        child_val = value(child)
+        if child_val &gt; best:
+            best = child_val
+
+        for grandchild in children(child):
+            grandchild_val = value(grandchild)
+            if grandchild_val &gt; best:
+                best = grandchild_val
+
+            for great_grandchild in children(grandchild):
+                great_grandchild_val = value(great_grandchild)
+                if great_grandchild_val &gt; best:
+                    best = great_grandchild_val
+    return best
+</code></pre>
+<p>And maybe we're starting to see a pattern.  We can always add one more loop to
+deal with one more layer of the tree, but in a general sense, the question will
+always remain: <em>"But wait, oh no!  What if my tree has N+1 layers instead of
+N?"</em></p>
+<p>So if we want this to work in a general sense, for arbitrary trees with
+arbitrary depths, it does not work to hard-code a fixed number of loops like
+this.</p>
+<p>This is a pattern to be on the lookout for when writing your own code; if you
+find yourself going down this particular kind of rabbit hole, it's possible
+that recursion might be a better approach.</p>
+<p><a class="anchor"></a><a class="anchor"></a></p><h4 class="cs_section_title">3.1.2) A Recursive Attempt<a class="cs_permalink" href="#_a_recursive_attempt">§</a></h4>
+<p>So let's talk through the process of developing a recursive solution to this
+problem.  As we've seen before, a recursive program will generally have the
+following two pieces:</p>
+<ul>
+<li>
+<p>one or more <strong>base cases</strong>, which are relatively small or simple versions of
+the problem that can be solved directly without recursion, and</p>
+</li>
+<li>
+<p>one or more <strong>recursive cases</strong>, each of which makes one or more recursive
+calls to solve <em>smaller or simpler</em> versions of the same problem, and then
+combines those answers together to produce the overall result.</p>
+</li>
+</ul>
+<p>Sometimes, the base case might be what jumps out at you.  Other times, it may
+be the recursive case instead.  But we will always need both in order to make
+our recursive programs work.</p>
+<p>Let's think about the <code>tree_max</code> problem, and for now, let's start with the
+base case.</p>
+<div class="question"><b>Check Yourself:</b><p></p><p>What is a kind of example tree for which the maximum value can be determined
+directly and without recursion?  This might make a nice base case!</p>
+<div class="response"><div>Any node that has no children will have exactly one value.  Thus, for trees of
+that form, we can simply return that single value, knowing that it is the
+maximum value in the tree.</div></div>
+<p><span id="queue_checkyourself_4"></span></p></div>
+<p>Using this idea, we can sketch things out a bit.  And, actually, in some sense,
+our very first approach from above might be useful as a starting point, so
+let's sketch that out (note that this won't work as written yet, but we'll fix
+that in a little bit).  For now we'll also not worry about efficiency at all.</p>
+<pre><code class="language-python">def tree_max(tree):
+    # BASE CASE
+    if len(children(tree)) == 0:
+        return value(tree)
+
+    # RECURSIVE CASE
+    best = value(tree)
+    for child in children(tree):
+        child_value = value(child)
+        if child_value &gt; best:
+            best = child_value
+    return best
+</code></pre>
+<p>OK, so this has our base case, but its recursive case doesn't quite work.
+Right now (as we saw when we first started), this only loops over one level of
+children.  What would be nice would be if we had a way, given a child, to find
+the maximum value in that subtree; if we had such a function, we could then
+call it on each child and then simply find the maximum of all of <em>those</em>
+values.  But we don't have such a function...yet (it's what we're in the
+process of writing right now!).</p>
+<p>And here is one of the trippiest parts of writing recursive functions, which
+will probably feel weird and surprising for quite a while (but trust me,
+eventually it will click if you keep practicing): while writing our recursive
+case(s), we're going to assume that we already have access to a perfectly
+working version of the function we're currently writing.  That is, we'll write
+our recursive case(s) under the assumption that our function already does the
+right thing.  Then, we only have to worry about how to combine the answers from
+those recursive calls.</p>
+<p>So in this case, when filling out the recursive case, we're going to assume we
+already have a working version of <code>tree_max</code> that, given a tree, will return
+the maximum value that appears anywhere in that tree, a very small change that
+has a very large impact on how the function behaves:</p>
+<pre><code class="language-python">def tree_max(tree):
+    # BASE CASE
+    if len(children(tree)) == 0:
+        return value(tree)
+
+    # RECURSIVE CASE
+    best = value(tree)
+    for child in children(tree):
+        child_best = tree_max(child)  # this was our change
+        if child_best &gt; best:
+            best = child_best
+    return best
+</code></pre>
+<p>This function works as written!  Let's take just a moment to think about how
+this ultimately explores the entire tree despite the fact that we've kind of
+only written code to handle a single layer of the tree.  In particular, let's
+consider the example tree from above:</p>
+<pre><code class="language-py">t = [9,
+        [2],
+        [3,
+            [99],
+            [16,
+                [7]],
+            [42],
+        ],
+]
+</code></pre>
+<center>
+<img src="https://py.mit.edu/_static/fall26/readings/recursion2/tree_example.png" loading="lazy" referrerpolicy="no-referrer">
+</center>
+<ul>
+<li>
+<p>Here, imagine we start by calling <code>tree_max</code> on the root node (labeled <code>9</code>).  Since this is not a leaf node, we make some recursive calls:</p>
+<ul>
+<li>
+<p>We call <code>tree_max</code> on the node labeled <code>2</code>.  This is a leaf node, so it immediately returns <code>2</code></p>
+</li>
+<li>
+<p>We call <code>tree_max</code> on the node labeled <code>3</code>.  This is not a leaf node, so we make recursive calls:</p>
+<ul>
+<li>
+<p>We call <code>tree_max</code> on the node labeled <code>99</code>.  This is a leaf node, so it immediately returns <code>99</code>.</p>
+</li>
+<li>
+<p>We call <code>tree_max</code> on the node labeled <code>16</code>.  This is not a leaf node, so we make recursive calls:</p>
+<ul>
+<li>We call <code>tree_max</code> on the node labeled <code>7</code>.  This is a leaf node, so it immediately returns <code>7</code>.</li>
+</ul>
+<p>We then take the <code>7</code> from our recursive results and compare against the value of <code>16</code>, returning the highest value (<code>16</code>).</p>
+</li>
+<li>
+<p>We call <code>tree_max</code> on the node labeled <code>42</code>.  This is a leaf node, so it immediately returns <code>42</code>.</p>
+</li>
+</ul>
+<p>We then take the <code>42</code>, <code>16</code>, and <code>99</code> from the recursive calls and compare against the node's value of <code>3</code>, returning the highest value (<code>99</code>).</p>
+</li>
+</ul>
+<p>We then take the <code>2</code> and <code>99</code> returned from the recursive calls and compare against the node's value of <code>9</code>, returning the highest value (<code>99</code>).</p>
+</li>
+</ul>
+<p>So even though each call is only handling one "layer" of this process (one node
+and its direct children), the recursive calls made on each child mean that we
+ultimately end up exploring the entire tree structure.</p>
+<div class="question"><b>Check Yourself:</b><p></p><p>As we mentioned above, in order for this to work, it is important that our
+recursive calls are somehow making the problem <em>smaller</em> or <em>simpler</em>, i.e.,
+that they're working their way down toward a base case.  In what sense are
+these recursive calls smaller or simpler?</p>
+<div class="response"><div>The trees passed into each recursive call are strictly smaller than the
+original input; these are working their way down toward the bottom of the tree
+(the leaf nodes, which is our base case).</div></div>
+<p><span id="queue_checkyourself_5"></span></p></div>
+<p><a class="anchor"></a><a class="anchor"></a></p><h4 class="cs_section_title">3.1.3) Aside: Refactoring<a class="cs_permalink" href="#_aside_refactoring">§</a></h4>
+<p>Here's the code we ended up with from the previous section:</p>
+<pre><code class="language-python">def tree_max(tree):
+    # BASE CASE
+    if len(children(tree)) == 0:
+        return value(tree)
+
+    # RECURSIVE CASE
+    best = value(tree)
+    for child in children(tree):
+        child_best = tree_max(child)  # this was our change
+        if child_best &gt; best:
+            best = child_best
+    return best
+</code></pre>
+<p>This code does work as written, but it can be cleaned up quite a bit.
+For one, this example has a similar property to one of the examples we saw from
+the previous set of readings.  If we consider the case of a node with no children,
+right now that's being handled by the top section of code labeled <code>BASE CASE</code>.
+But let's imagine that section didn't exist and we only had the section we had
+previously labeled as a recursive case:</p>
+<pre><code class="language-python">def tree_max(tree):
+    best = value(tree)
+    for child in children(tree):
+        child_best = tree_max(child)
+        if child_best &gt; best:
+            best = child_best
+    return best
+</code></pre>
+<div class="question"><b>Check Yourself:</b><p>How would this code handle the case where its input has no children?
+</p><div class="response"><div>No matter what, we always initialize <code>best = value(tree)</code>.  Then if the given
+node has no children, we won't enter the <code>for</code> loop at all, and we'll
+immediately return <code>best</code>.  Thus, this code as written handles the base case
+just fine (since if its input is a leaf node, it will correctly return that
+node's value).
+</div></div><p><span id="queue_checkyourself_6"></span></p></div>
+<p>That's a nice improvement, cutting down our line count without affecting the
+output.  But we can go further.  What our looping structure boils down to here
+is a very common pattern: finding the maximum of a bunch of values.  This
+operation is so common that Python has a built-in function for it:
+<a href="https://docs.python.org/library/functions.html#max" rel="noreferrer"><code>max</code></a>.  Thus, we could approach this slightly
+differently, adding things to a list and then finding the maximum value in that
+list:</p>
+<pre><code class="language-python">def tree_max(tree):
+    values_to_consider = [value(tree)]
+    for child in children(tree):
+        values_to_consider.append(tree_max(child))
+    return max(values_to_consider)
+</code></pre>
+<p>And if you feel so inclined, we can go one step further, building the list of
+values in one go using unpacking:</p>
+<pre><code class="language-python">def tree_max(tree):
+    return max([value(tree), *(tree_max(child) for child in children(tree))])
+</code></pre>
+<p>Regardless of the form our code takes, though, note that the logical base case
+and recursive case are still the same: regardless of how we expressed it in
+code, the fact remains that if our input <code>tree</code> has no children, we make no
+recursive calls (and, thus, are in our base case).</p>
+<p><a class="anchor"></a><a class="anchor"></a></p><h4 class="cs_section_title">3.1.4) An Iterative Alternative<a class="cs_permalink" href="#_an_iterative_alternative">§</a></h4>
+<p>OK, so we started with an iterative version of the code that ultimately didn't
+work, and then we tweaked it a bit into a recursive version of the code that
+did work.  You might be asking yourself, then, how <em>could</em> we do this
+iteratively?  There's no obvious single loop we could write to handle this
+issue.</p>
+<p>One approach we could take is kind of a throwback to our earlier course
+material.  The trees we've been working with are a special kind of graph, and
+we've seen other ways of exploring graphs using an agenda.</p>
+<p>So in this version of the code, we set up an agenda containing all of the tree
+nodes we have yet to consider.  Then, repeatedly, we remove one such node from
+the agenda, check its value against the best thing we've seen so far, and add
+its children back onto the agenda (to be considered later in the process).
+Once the agenda is empty (once we've considered all nodes), we can return the
+maximum value we found during the whole process:</p>
+<pre><code class="language-python">def tree_max(tree):
+    best = value(tree)
+    agenda = children(tree)
+    while agenda:
+        node = agenda.pop()
+        node_value = value(node)
+        if node_value &gt; best:
+            best = node_value
+        agenda.extend(children(node))
+    return best
+</code></pre>
+<div class="question"><b>Check Yourself:</b><p></p><p>What are some benefits and drawbacks of this iterative approach, compared to
+the recursive version?</p>
+<div class="response"><div>Different people might have different opinions, but I think a strong argument
+could be made that the recursive code is clearer and more direct.  The
+iterative version has a whole bunch of code in it that isn't really <em>about</em> the
+problem at all, but rather about bookkeeping and managing the agenda for the
+tree traversal.  By contrast, the recursive version of the code lets Python
+handle that (in some sense, the agenda of what subtrees to be considered is
+handled by the fact that Python makes a new stack frame for each recursive
+call, each of which has the name <code>tree</code> bound to a different node).
+<p>It's also the case that these two versions of the code will consider exactly
+the same tree nodes, <em>but</em> it's likely that the iterative version (even though
+it's more complex and, arguably, uglier) will be faster than the recursive
+version, particularly on big trees, since the recursive version needs to set up
+and keep track of a new frame for each recursive call.</p>
+<p>In 6.101, we advocate for preferring correctness and readability over
+efficiency, so this is an example of a problem where we would probably
+recommend the recursive solution.</p></div></div>
+<p><span id="queue_checkyourself_7"></span></p></div>
+<p><a class="anchor"></a><a class="anchor"></a></p><h3 class="cs_section_title">3.2) Additional Tree Traversal Functions<a class="cs_permalink" href="#_additional_tree_traversal_functions">§</a></h3>
+<p>
+<section>
+<div class="question question-pythoncode" id="cs_qdiv_tree_sum">
+<div id="tree_sum_rendered_question">
+<div id="catsoop_preamble_tree_sum"></div>
+<div id="catsoop_prompt_tree_sum">Write a function called <code>tree_sum</code> that, instead of returning
+the maximum value in the whole tree, returns the <em>sum</em> of all of the values in
+the whole tree.
+<p><strong>HINT:</strong> The process by which we explore the tree is largely unchanged from
+<code>tree_max</code>.  What will be different is the return value for our base case, the
+name and return value of our recursive calls, and how we combine those results
+to compute the overall answer.</p>
+<p>You may assume that <code>value</code> and <code>children</code> are defined for you.</p>
+<p>You may implement your function iteratively or recursively (in fact, it would
+probably be good practice to try both ways!).</p></div>
+<div class="ace_editor_wrapper" id="containertree_sum">
+<div class="embedded_ace_code" id="editortree_sum">def tree_sum(tree):
+    raise NotImplementedError  # your code here
+</div></div>
+
+
+
+</div><div>
+<span id="tree_sum_buttons"></span>
+<span id="tree_sum_loading_wrapper">
+<span id="tree_sum_loading"><span class="screenreader-only-clip">Loading...</span></span>
+</span>
+<span id="tree_sum_score_display"></span>
+</div>
+
+
+</div>
+</section>
+
+</p>
+<p>
+<section>
+<div class="question question-pythoncode" id="cs_qdiv_tree_values">
+<div id="tree_values_rendered_question">
+<div id="catsoop_preamble_tree_values"></div>
+<div id="catsoop_prompt_tree_values">Write a function called <code>tree_values</code> that returns a set
+of all of the values in the tree.
+<p>You may assume that <code>value</code> and <code>children</code> are defined for you.</p>
+<p>You may implement your function iteratively or recursively (in fact, it would
+probably be good practice to try both ways!).</p></div>
+<div class="ace_editor_wrapper" id="containertree_values">
+<div class="embedded_ace_code" id="editortree_values">def tree_values(tree):
+    raise NotImplementedError  # your code here
+</div></div>
+
+
+
+</div><div>
+<span id="tree_values_buttons"></span>
+<span id="tree_values_loading_wrapper">
+<span id="tree_values_loading"><span class="screenreader-only-clip">Loading...</span></span>
+</span>
+<span id="tree_values_score_display"></span>
+</div>
+
+
+</div>
+</section>
+
+</p>
+<p>
+<section>
+<div class="question question-pythoncode" id="cs_qdiv_tree_depth">
+<div id="tree_depth_rendered_question">
+<div id="catsoop_preamble_tree_depth"></div>
+<div id="catsoop_prompt_tree_depth">Write a function called <code>tree_depth</code> that returns an integer
+representing the <em>depth</em> of the tree (i.e., the length of the longest path
+from the node to any leaf node).  For example, a leaf node has a depth of 1.
+A node with a single child (that has no children of its own) has a depth
+of 2.
+<p>You may assume that <code>value</code> and <code>children</code> are defined for you.</p>
+<p>You may implement your function iteratively or recursively (in fact, it would
+probably be good practice to try both ways!).</p></div>
+<div class="ace_editor_wrapper" id="containertree_depth">
+<div class="embedded_ace_code" id="editortree_depth">def tree_depth(tree):
+    raise NotImplementedError  # your code here
+</div></div>
+
+
+
+</div><div>
+<span id="tree_depth_buttons"></span>
+<span id="tree_depth_loading_wrapper">
+<span id="tree_depth_loading"><span class="screenreader-only-clip">Loading...</span></span>
+</span>
+<span id="tree_depth_score_display"></span>
+</div>
+
+
+</div>
+</section>
+
+</p>
+<p><a class="anchor"></a><a class="anchor"></a></p><h3 class="cs_section_title">3.3) Trees and Recursion<a class="cs_permalink" href="#_trees_and_recursion">§</a></h3>
+<p>In this past section, we've gotten some experience with writing functions that
+operate on trees.  While we've been working with trees represented in a
+particular format, it turns out that lots of problems in the 'real world' are
+<em>tree-like</em> in some way despite not sharing the exact format we've used above.</p>
+<p>For example, your computer's filesystem is a great example of a tree, where
+each folder/directory represents a non-leaf node, and each file represents a
+leaf node.  Can you imagine how you might use this idea to, say, write a
+function that returns a list of the names of all of the files in a given folder
+(including arbitrarily-nested subdirectories)?</p>
+<p>Trees are recursive by their very nature, and so recursion is often a natural
+way to express operations on them.</p>
+<p>As one more example, let's think back to the <a href="/readings/flood_fill#_finding_a_path_through_a_maze">flood-fill function</a> we wrote very early on:</p>
+<pre><code class="language-python">def flood_fill(image, starting_location, new_color):
+    # recall that "*location" is equivalent to "location[0], location[1]"
+    original_color = get_pixel(image, *starting_location)
+
+    agenda = [starting_location]  # agenda: all of the cells we need to color in
+    visited = {starting_location}  # visited set: all pixels ever added to the agenda
+    while agenda:
+        location = agenda.pop(0)
+        set_pixel(image, *location, new_color)
+        for neighbor in get_neighbors(location):
+            if (neighbor not in visited
+                    and get_pixel(image, *neighbor) == original_color):
+                visited.add(neighbor)
+                agenda.append(neighbor)
+</code></pre>
+<p>Now that we know we can use the recursive call stack as an agenda, how can
+we write this recursively?  Everywhere we would put a work item on the agenda,
+let's make a call to a recursive helper function instead, using the work item
+as its parameter.  This recursive helper function replaces the <code>while</code> loop:</p>
+<pre><code class="language-python">def flood_fill(image, starting_location, new_color):
+    original_color = get_pixel(image, *starting_location)
+    visited = {starting_location}  # visited set: all pixels ever added to the agenda
+    def fill_from(location):
+        set_pixel(image, *location, new_color)
+        for neighbor in get_neighbors(location):
+            if (neighbor not in visited
+                    and get_pixel(image, *neighbor) == original_color):
+                visited.add(neighbor)
+                fill_from(neighbor)
+    fill_from(starting_location)
+</code></pre>
+<div class="question"><b>Check Yourself:</b><p></p><p>Let's reflect on how we're using recursion here and think carefully about
+whether the recursion would actually stop.</p>
+<p>What makes the recursive call <code>fill_from(neighbor)</code> a <em>smaller or simpler</em> subproblem?</p>
+<p>And what is the base case of the recursion?</p>
+<div class="response"><div><br>
+<p>Before we make the recursive call to <code>fill_from(neighbor)</code>, we first add
+<code>neighbor</code> to the <code>visited</code> set, so that we won't visit that pixel again.  The
+graph of pixels we're trying to fill has effectively become one pixel smaller.</p>
+<p>The base case happens when we have no recursive calls to make -- when we reach
+a pixel which is a dead end, because all its neighbor pixels are either not
+<code>original_color</code> or already <code>visited</code>.
+</p>
+</div></div>
+<p><span id="queue_checkyourself_8"></span></p></div>
+<p>
+<section>
+<div class="question question-multiplechoice" id="cs_qdiv_bfs_or_dfs">
+<div id="bfs_or_dfs_rendered_question">
+<div id="catsoop_preamble_bfs_or_dfs"></div>
+<div id="catsoop_prompt_bfs_or_dfs">So far we've looked at code for traversing trees using
+recursion.  Are these recursive functions performing a <em>breadth-first</em>
+traversal, a <em>depth-first</em> traversal, or something else?</div><div>
+<div>Breadth-first</div>
+<div>Depth-first</div>
+<div>Something Else</div>
+</div>
+
+</div><div>
+<span id="bfs_or_dfs_buttons"></span>
+<span id="bfs_or_dfs_loading_wrapper">
+<span id="bfs_or_dfs_loading"><span class="screenreader-only-clip">Loading...</span></span>
+</span>
+<span id="bfs_or_dfs_score_display"></span>
+</div>
+
+
+</div>
+</section>
+
+</p>
+<p><a class="anchor"></a><a class="anchor"></a></p><h2 class="cs_section_title">4) When To Use Recursion and When To Use Iteration<a class="cs_permalink" href="#_when_to_use_recursion_and_when_to_use_iteration">§</a></h2>
+<p>OK, so we've seen a few examples of pieces of code that can be written
+iteratively or recursively, and seen at least one situation where iteration is
+probably better and at least one where recursion is probably better.  Again,
+there's no actual 'right' answer here, and different people will have different
+opinions, but every time you write a function that involves repeated
+computation, you have a choice of implementing it either recursively or
+iteratively.  We hope that, even if recursion is scary now, that by the end
+of 6.101, you'll be able to make these decisions carefully and intentionally,
+and not from a place of fear of recursion.</p>
+<p>Given this, how might you decide to use recursion?  Recursion might be a good
+fit when:</p>
+<ul>
+<li>the problem is easy to express recursively (as in factorial), or</li>
+<li>the data itself is defined recursively (like a tree often is), and we want to
+explore more than one branch of those data, and depth-first traversal is
+fine, and the recursion won't get too deep (this constraint may be relaxed
+for programming languages other than Python)</li>
+</ul>
+<p>For these kinds of programs, recursive solutions are often shorter and simpler,
+by moving agenda bookkeeping into the programming language rather than
+representing it explicitly.</p>
+<p>As you gain comfort with recursion, you may find that a recursive solution is
+easier to express at first, because of natural decompositions (like first/rest,
+or left-half/right-half, or recursing into children or graph neighbors).  So,
+it may be good to <em>start</em> with a recursive approach and then convert it to an
+iterative algorithm (using one of the strategies here) if and only if you run
+into problems like recursion depth limits or efficiency concerns.</p>
+<p>For some other kinds of problems, iteration may just be simpler and cleaner.
+With practice, you'll begin to develop a sense of when one approach is going to
+be easier for you, and when the other approach will be easier for you.  The best
+way to develop that intuition / personal style is to try to implement a bunch of
+stuff <em>both ways</em> to get a feel for what works well and what's harder.</p>
+<p><a class="anchor"></a><a class="anchor"></a></p><h2 class="cs_section_title">5) Common Mistakes in Recursion<a class="cs_permalink" href="#_common_mistakes_in_recursion">§</a></h2>
+<p>While we're talking about recursion, let's briefly touch on some common things
+that can go wrong.  Here are some of the most common errors that can show up in
+recursive code:</p>
+<ul>
+<li>The base case may be missing entirely, or the problem needs more than one base case, but not all the base cases are covered.</li>
+<li>The recursive step doesn't reduce to a smaller subproblem, so the recursion doesn't converge.</li>
+<li>Aliases to a mutable data structure are inadvertently shared, and mutated, among the recursive calls.</li>
+</ul>
+<p>We saw the first two issues in an exercise above, when we tried to convert
+<code>sum_list</code> to use a left/right decomposition.  When the subdivided list reached
+length 1, the decomposition was no longer able to make two smaller subproblems,
+so we needed to make that into a new base case.</p>
+<p>Aliases to mutable data are sometimes <em>necessary</em> in recursion, as we saw above
+when we shared the <code>visited</code> set across all calls in a recursive traversal of a
+graph.  For flood fill, of course, sharing the mutable <code>image</code> is necessary
+because the whole point of the recursion is to fill in more pixels.  But, when
+you are doing a recursive depth-first search without a <code>visited</code> set, it can be
+tempting to keep the search state mutable.  This becomes tricky, because then
+multiple pending recursive calls have aliases to the same mutable state.  We
+will see an example of this in the next reading, when we use recursive search
+to solve Sudoku puzzles.</p>
+<p>Look for these mistakes when you're debugging.  A <code>RecursionError</code> is a sign of
+the first two.  The third bug can be harder to spot, because it's fundamentally
+an aliasing bug.</p>
+<p><a class="anchor"></a><a class="anchor"></a></p><h2 class="cs_section_title">6) Generators<a class="cs_permalink" href="#_generators">§</a></h2>
+
+<p>In the last part of this reading, we'll introduce a really useful feature of
+Python called a <em>generator</em>.  Like ordinary functions, generators can be
+recursive or iterative.  Generators will be very important for a future lab, so
+we will start discussing them now in order to give time to practice using them
+in class.</p>
+<p>So far in 6.101, we've talked a lot about functions, and we know by now what
+happens when we call a function: Python sets up a new frame to keep track of
+local variables for the function; and, when the function finishes, we get rid
+of those local variables (if they're not needed within a closure) and return a
+value to whomever had called the function.</p>
+<p>Generators are a special kind of function that work in a similar way, except
+that they give us a way to <em>pause</em> their execution such that they produce a
+value, but we keep their local variables around and have the ability to resume
+their execution if and when we want to.</p>
+<p>Before we get too much further, let's look at an example of a regular function,
+and we'll see how using generators can help us out.  Here's the first example
+we'll look at today, a basic reimplementation of Python's <code>range</code> function:</p>
+<pre><code class="language-python"># this is just a regular function, NOT a generator
+def list_range(start, stop, step=1):
+    assert step &gt;= 1
+    out = []
+    current = start
+    while current &lt; stop:
+        out.append(current)
+        current += step
+    return out
+</code></pre>
+<p>Perhaps surprisingly, when we try to run the following code (which makes use of
+this function), we don't see values printed to the screen immediately; rather,
+the program seems to hang:</p>
+<pre><code class="language-python">for i in list_range(0, 1_000_000_000_000_000, 1):
+    if i &gt; 100:
+        break
+    print(i**2)
+</code></pre>
+<div class="question"><b>Check Yourself:</b><p></p><p>Why do we not see numbers printed to the screen right away?  What is going on?
+</p><p><span id="queue_checkyourself_9"></span></p></div>
+<p>Importantly, <strong>there is no infinite loop in this code</strong>.  But, why does our
+little program appear to do nothing?</p>
+<p>Well, it turns out that it <em>is</em> doing something; when we first start running
+this program, Python tried to evaluate <code>list_range(0, 1_000_000_000_000_000,
+1)</code>, in order to build a list that we can then loop over.  This process takes a
+<em>whole bunch</em> of time and consumes a <em>whole bunch</em> of memory in order to create
+that list, and only after we're done making the list will Python actually be
+able to loop over it and start printing values.  In fact, this process is
+going to take enough time and memory that it is not worth waiting for it to
+try to finish.</p>
+<p>So here, we're wasting a lot of time to build that list, and we're also wasting
+a whole bunch of memory making a list containing <em>lots</em> of numbers, just so
+that we can print one after the other (and only for the first 100!).  This
+function is a prime candidate for replacement by a generator; it would be great
+if, rather than building the whole list first, we could ask for the next number
+in our range, then pause the execution of the function until we're ready for
+another value.</p>
+<p>It turns out that we can do this by writing <em>almost</em> exactly the same code, but
+with a few tweaks:</p>
+<pre><code class="language-python"># this is a GENERATOR!
+def gen_range(start, stop, step=1):
+    assert step &gt;= 1
+    current = start
+    while current &lt; stop:
+        yield current
+        current += step
+</code></pre>
+<p>Let's note that the core logic here is precisely the same as our function above.
+We're looping until some condition is satisfied, adding <code>step</code> to a counter
+each time through the loop, etc.  But, rather than creating an empty list,
+adding elements of interest to that list, and then returning that list at the
+end, we use a special keyword called <code>yield</code> on the elements of interest.</p>
+<p>Whenever Python sees <code>yield</code> as part of the body of a function definition,
+Python will create a generator object when we call that function, rather than
+running our normal function-evaluation process.  We can try this out to
+discover some things:</p>
+<pre><code class="language-python">&gt;&gt;&gt; g = gen_range(0, 1_000_000_000_000_000, 1)  # this resolves _right away_, no wait
+&gt;&gt;&gt; g  # g is now a generator!
+&lt;generator object gen_range at 0x7f06be1a95f0&gt;
+</code></pre>
+<p>Importantly, when we run the above, Python has still set up a new local frame
+for this generator, but it has not yet run <em>any</em> of the code in the body of the
+generator.  There are multiple ways to get elements out of a generator, but
+the first we'll look at is the built-in <code>next</code> function.  Calling <code>next</code> with
+a generator passed in will cause Python to start running the body of the code,
+run until we see a <code>yield</code>, pause the execution again, and give us the value
+that was yielded from the generator.  As an example:</p>
+<pre><code class="language-python">&gt;&gt;&gt; next(g)
+0
+</code></pre>
+<p>If we then call <code>next</code> again on the same generator, execution picks up where we
+had left off, and we again run the generator until we hit the next <code>yield</code>
+statement, at which point <code>current</code> is equal to <code>1</code>, so we get a <code>1</code> out:</p>
+<pre><code class="language-python">&gt;&gt;&gt; next(g)
+1
+</code></pre>
+<p><code>next</code> is a good way to get individual elements from a generator, but generators
+really exist to be looped over.  So we can also write code like the following:</p>
+<pre><code class="language-python">for i in gen_range(0, 1_000_000_000_000_000, 1):  # loop over the generator
+    if i &gt; 100:
+        break
+    print(i**2)
+</code></pre>
+<div class="question"><b>Check Yourself:</b><p></p><p>Try running this code -- what happens?
+</p><p><span id="queue_checkyourself_10"></span></p></div>
+<p>In that code, whenever we reach the top of the loop, we need a new value for
+<code>i</code>; in order to get that value, Python will run our generator until we hit a
+<code>yield</code> statement and then set <code>i</code> to be the value that was yielded, before
+entering the body of the loop.</p>
+<p>One important thing to note is that the code above started to print values
+<em>right away</em> because, in contrast to our list example from earlier, we didn't
+need to gather all of the elements together before starting in on our <code>for</code>
+loop.  And, perhaps more importantly, we didn't need to waste memory building a
+list containing all of these numbers before considering any of them; we
+consider one of them at a time instead, saving ourselves a lot of memory
+overhead.</p>
+<p>The one-at-a-time nature of generators comes with an interesting caveat: unlike
+many of the other iterable objects we've worked with, we can only iterate over
+a generator object <em>once</em>.  Once we've exhausted the generator, it will no
+longer produce any values, so attempting to loop over it a second time can
+produce unexpected results.  For example, consider the following code:</p>
+<pre><code class="language-py">def test_generator():
+    yield 1
+    yield 2
+    yield 3
+
+g = test_generator()
+
+# this loop will print 1 and 2 and 3 as expected
+for i in g:
+    print(i)
+
+# this loop will print nothing; because we have already exhausted the
+# generator, it is now effectively empty
+for i in g:
+    print(i)
+
+# we can avoid this problem by calling test_generator again to make a new
+# generator object
+for i in test_generator():
+    print(i)
+</code></pre>
+<p>This is also the case for some of the built-in functions we've seen (like
+<a href="https://docs.python.org/library/functions.html#zip" rel="noreferrer"><code>zip</code></a> or <a href="https://docs.python.org/library/functions.html#enumerate" rel="noreferrer"><code>enumerate</code></a>
+or <a href="https://docs.python.org/library/functions.html#map" rel="noreferrer"><code>map</code></a>, for example):</p>
+<pre><code class="language-py">z = zip([1, 2, 3], [4, 5, 6])
+
+# this loop will print (1, 4) and (2, 5) and (3, 6)
+for i in z:
+    print(i)
+
+# because the zip object has already finished producing its values, looping
+# over it again is the same as looping over, say, an empty list
+for i in z:
+    print(i)
+</code></pre>
+<p>It's important to be aware of this behavior when using generators in your own
+code.  Unless you have a good reason to do so, it may be a good idea to avoid
+storing that generator in a variable at all (because you can easily introduce
+bugs by accidentally trying to loop over it more than once).  Instead, for
+situations like simple loops, it's usually a good idea to use a generator as
+soon as you create it:</p>
+<pre><code class="language-py"># don't do this:
+z = zip(x, y)
+for i in z:
+    print(i)
+
+# do this instead:
+for i in zip(x, y):
+    print(i)
+</code></pre>
+<p>Note, though, that in other situations, storing a generator in a variable may
+be a good idea (for example, a situation where we want to use
+<a href="https://docs.python.org/library/functions.html#next" rel="noreferrer"><code>next</code></a> to grab individual elements from a generator
+in order, it will be important to keep a reference to that generator around
+so that we can repeatedly pass it in to <code>next</code>.</p>
+<p><a class="anchor"></a><a class="anchor"></a></p><h3 class="cs_section_title">6.1) Another Example<a class="cs_permalink" href="#_another_example">§</a></h3>
+<p>The generator examples we've seen so far have been iterative, in the sense that the <code>yield</code> statement is inside a <code>while</code> loop.
+Let's consider an example where the generator is recursive instead.</p>
+<p>Consider the following code, which finds the set of words that can be made by combining a
+subset of letters from some starting word in an arbitrary order:</p>
+<pre><code class="language-python">def subwords(word):
+    """
+    Return all valid words that can be made from a subset of the letters in the
+    original given word (regardless of order).
+
+    &gt;&gt;&gt; result = subwords('cat')
+    &gt;&gt;&gt; expected = {'cat', 'act', 'at'}
+    &gt;&gt;&gt; result == expected
+    True
+    """
+    return {w for w in subwords_helper(word) if w in ALL_WORDS}
+
+
+def subwords_helper(word):
+    """
+    Helper function, returns all possible permutations of subsequences of x,
+    regardless of whether they are real words or not.
+
+    &gt;&gt;&gt; result = subwords_helper('cat')
+    &gt;&gt;&gt; expected = {'', 'c', 'a', 't',
+    ...             'ca', 'ac', 'ct', 'tc', 'ta', 'at',
+    ...             'cat', 'cta', 'tac', 'tca', 'act', 'atc'}
+    &gt;&gt;&gt; result == expected
+    True
+    """
+    if not word:
+        return {''}
+
+    first = word[0]
+    rest = word[1:]
+
+    out = set()
+    for w in subwords_helper(rest):
+        out.add(w)
+        for ix in range(len(w)+1):
+            out.add(w[:ix] + first + w[ix:])
+    return out
+</code></pre>
+<p>Notice that <code>subwords_helper</code> is a recursive helper function, using a list-like decomposition.
+(In this case, we chose to define <code>subwords_helper</code> at the top level, outside of <code>subwords</code>, because it has
+<a href="/readings/recursion#_aside_doctest">doctests</a>.  Using doctests for a function requires it to be defined at the top level.)</p>
+<p>This code works nicely, but it takes a really long time for some inputs.  For
+example, calling <code>subwords('artichokes')</code> takes more than 10 seconds on
+most machines.</p>
+<p>And we can think about why this takes so much time, too!  Well, one reason is
+just that this problem is hard and takes a lot of time.  But, we're also
+spending a lot of time (and memory!) building up a structure containing all of
+the possible combinations of those letters (9,864,100 possibilities in the case
+of <code>'artichokes'</code>), which we then filter down (to 517 results in the case of
+<code>'artichokes'</code>)!  So, perhaps, we could do better by not storing all of those
+possibilities in a big set, but rather using a generator for that part, so that
+we can consider the possible matches one-at-a-time instead.</p>
+<p>You may wish to try writing this code for yourself as a little self-exercise,
+but our implementation is given below:</p>
+<div class="response"><div><p>Note how similar the structure is to the code from above; only a few places
+differ (we don't accumulate possibilities in a set and return it in the end;
+rather, we <code>yield</code> possibilities as we notice them).</p>
+<p>Note also, though, that if we run the generator to completion, the values that
+we ultimately yield are exactly the same as the elements that we would have
+added to a set before returning it in our original version.</p>
+<pre><code class="language-python">def subwords(word):
+    """
+    Return all valid words that can be made from a subset of the letters in the
+    original given word (regardless of order).
+
+    &gt;&gt;&gt; result = subwords('cat')
+    &gt;&gt;&gt; expected = {'cat', 'act', 'at'}
+    &gt;&gt;&gt; result == expected
+    True
+    """
+    return {w for w in subwords_helper(word) if w in ALL_WORDS}
+
+
+# GENERATOR VERSION!
+def subwords_helper(word):
+    """
+    Helper function, returns all possible permutations of subsequences of x,
+    regardless of whether they are real words or not.
+
+    &gt;&gt;&gt; result = set(subwords_helper('cat'))
+    &gt;&gt;&gt; expected = {'', 'c', 'a', 't',
+    ...             'ca', 'ac', 'ct', 'tc', 'ta', 'at',
+    ...             'cat', 'cta', 'tac', 'tca', 'act', 'atc'}
+    &gt;&gt;&gt; result == expected
+    True
+    """
+    if not word:
+        yield ''
+        return  # return here means stop the generator entirely (no more values to yield)
+
+    first = word[0]
+    rest = word[1:]
+
+    for w in subwords_helper(rest):  # recursive call to a generator!
+        yield w
+
+        for ix in range(len(w)+1):
+            yield w[:ix] + first + w[ix:]
+</code></pre>
+</div></div>
+<p>(If you want to try this code yourself, you can get the <code>ALL_WORDS</code> set from the <a href="/readings/graph_search#_another_example_word_ladders">word-ladder example in the Graph Search reading</a>.)</p>
+<p>This new version takes about half as much time to run <code>subwords('artichokes')</code>!
+Importantly, generators are not <em>always</em> faster than using other structures
+like lists or sets; we need to be careful when deciding whether to use them or
+not, but we've just seen a couple of examples of cases where they can make a
+big difference!</p>
+<p><a class="anchor"></a><a class="anchor"></a></p><h3 class="cs_section_title">6.2) The <code>yield from</code> Keyword<a class="cs_permalink" href="#_the_yield_from_keyword">§</a></h3>
+<p>Often, we want a generator to take elements from another iterable object and
+yield them one after the other, something like the following:</p>
+<pre><code class="language-python">def gen1():
+    yield 1
+    yield 2
+
+def gen2():
+    yield 9
+    yield 8
+
+def gen3():
+    for val in gen1():
+        yield val
+
+    for val in gen2():
+        yield val
+</code></pre>
+<p>We can accomplish the same thing by using the <code>yield from</code> keyword, which
+yields each element from any iterable object in order:</p>
+<pre><code class="language-py">def gen3():
+    yield from gen1()
+    yield from gen2()
+</code></pre>
+<p>Effectively, <code>yield from</code> takes an iterable, steps through each of the elements
+of that iterable sequence, and does a <code>yield</code> on each of those elements to
+yield it back to the caller.</p>
+<p><a class="anchor"></a><a class="anchor"></a></p><h3 class="cs_section_title">6.3) Generator Expressions<a class="cs_permalink" href="#_generator_expressions">§</a></h3>
+<p>Python has another way to create a generator, whose syntax we have already seen: inside every <a href="/readings/flood_fill#_list_comprehensions">list comprehension</a> is an expression that creates a generator object!  All you have to do is remove the square brackets, and you have a <em>generator expression</em>.
+For example:</p>
+<pre><code class="language-py">L = [1, 2, 3, 4, 5]   # a starting list
+
+# sum the odd elements of L using a list comprehension
+sum([number for number in L if number % 2 == 1])
+
+# sum the odd elements of L using a generator expression
+sum(number for number in L if number % 2 == 1)
+</code></pre>
+<p>What is the difference between these two calls to <code>sum()</code>?</p>
+<ul>
+<li>The first one -- which is a list comprehension because it has square brackets around it -- first creates a list of the odd elements of <code>L</code> in memory, before passing it to <code>sum()</code>.</li>
+<li>The second one -- which is a generator expression because it <em>omits</em> the square brackets -- creates a generator object representing that same sequence of odd elements, but without explicitly listing them in memory.  That generator object is passed to <code>sum()</code>, which iterates over it and sums them up one by one.</li>
+</ul>
+<p>The difference in memory efficiency between a list comprehension and a generator expression can be substantial when lists get very big (millions or billions of elements).</p>
+<p>Combining <code>yield from</code> and generator expressions means we can write concise generator functions like this one:</p>
+<pre><code class="language-py">def odd_elements(iterable):
+    yield from (number for number in iterable if number % 2 == 1)
+</code></pre>
+<p>Note that Python sometimes requires us to parenthesize the generator expression for the sake of its parser (it would complain here if we didn't have parentheses around it).  This doesn't mean we're creating a "tuple comprehension," by the way.  <a href="/readings/environment_model#_tuples">Parentheses on their own do not make a tuple.</a>  Python doesn't have a notion of "tuple comprehension" built into it, but you can create a tuple from a generator expression by passing it to the <code>tuple()</code> constructor:</p>
+<pre><code class="language-py">tuple(number for number in L if number % 2 == 1)  # makes a tuple containing the odd elements in L
+</code></pre>
+<p><a class="anchor"></a><a class="anchor"></a></p><h3 class="cs_section_title">6.4) Questions<a class="cs_permalink" href="#_questions">§</a></h3>
+<p>
+<section>
+<div class="question question-pythoncode" id="cs_qdiv_gen_code">
+<div id="gen_code_rendered_question">
+<div id="catsoop_preamble_gen_code"></div>
+<div id="catsoop_prompt_gen_code">The following code box contains a function that takes a list of
+numbers as input and returns a list containing the negatives of those values.
+Rewrite the code so that <code>negate_elements</code> is a generator that yields those
+values instead.  You <strong>should not</strong> make a list containing all of the elements
+at any point in your code.</div>
+<div class="ace_editor_wrapper" id="containergen_code">
+<div class="embedded_ace_code" id="editorgen_code">def negate_elements(x):
+    out = []
+    for val in x:
+        out.append(-val)
+    return out
+</div></div>
+
+
+
+</div><div>
+<span id="gen_code_buttons"></span>
+<span id="gen_code_loading_wrapper">
+<span id="gen_code_loading"><span class="screenreader-only-clip">Loading...</span></span>
+</span>
+<span id="gen_code_score_display"></span>
+</div>
+
+
+</div>
+</section>
+
+</p>
+<p>
+<section>
+<div class="question question-multiplechoice" id="cs_qdiv_howmany">
+<div id="howmany_rendered_question">
+<div id="catsoop_preamble_howmany"></div>
+<div id="catsoop_prompt_howmany">Consider the following generator:
+<pre><code class="language-python">import math
+
+def sine(period):
+    n = 0
+    while True:
+        yield round(math.sin(n * 2 * math.pi / period), 6)
+        n = (n + 1) % period
+</code></pre>
+<p>How many elements will the generator <code>sine(5)</code> produce if we loop over it?</p></div>
+
+</div><div>
+<span id="howmany_buttons"></span>
+<span id="howmany_loading_wrapper">
+<span id="howmany_loading"><span class="screenreader-only-clip">Loading...</span></span>
+</span>
+<span id="howmany_score_display"></span>
+</div>
+
+
+</div>
+</section>
+
+</p>
+<p>
+<section>
+<div class="question question-pythoncode" id="cs_qdiv_q000000">
+<div id="q000000_rendered_question">
+<div id="catsoop_preamble_q000000"></div>
+<div id="catsoop_prompt_q000000">Write a generator that yields all of the elements from
+a given tree, in an arbitrary order, using the same representation we used
+earlier in this reading (where a node in the tree is represented as a list with
+the first element being the node value, and the rest of the list being the
+node's children (each of which is also a tree)).
+<p>Your generator should take in a tree in this format, and it should yield
+each of the node values in an arbitrary order (if there are duplicate values,
+they should be yielded multiple times, once for each node they appear in).</p></div>
+<div class="ace_editor_wrapper" id="containerq000000">
+<div class="embedded_ace_code" id="editorq000000">def tree_values_gen(tree):
+    pass  # your code here
+
+</div></div>
+
+
+
+</div><div>
+<span id="q000000_buttons"></span>
+<span id="q000000_loading_wrapper">
+<span id="q000000_loading"><span class="screenreader-only-clip">Loading...</span></span>
+</span>
+<span id="q000000_score_display"></span>
+</div>
+
+
+</div>
+</section>
+
+</p>
+<p><a class="anchor"></a><a class="anchor"></a></p><h2 class="cs_section_title">7) Summary<a class="cs_permalink" href="#_summary">§</a></h2>
+<p>We have explored several kinds of problems, based on the shape of the data or
+repeated computation that needs to be done, and have seen how to do the
+repeated computation both recursively and iteratively.</p>
+<p>Along the way, we've seen more strategies for thinking recursively, including:</p>
+<ul>
+<li>recursive decompositions that are commonly used for list-like data (first/rest, left-half/right-half), tree-like data (recursing into children), and graph-like data (recursing to neighbors);</li>
+<li>using recursion for a depth-first traversal of a tree or graph.</li>
+</ul>
+<p>We've also explored the idea of a generator, a kind of function that produces a
+sequence of values without having to hold the entire sequence in memory.  A
+generator pauses its computation whenever a value is produced (so that the
+caller can use it) and then resumes its computation when it's time to get the
+next value.  We'll return to this idea in recitation this week.</p>
+<p><a class="anchor"></a><a class="anchor"></a></p><h2 class="cs_section_title">8) Optional Extra Practice<a class="cs_permalink" href="#_optional_extra_practice">§</a></h2>
+<p>There are some optional practice questions related to recursion and iteration <a href="https://py.mit.edu/fall26/practice/nesting" rel="noreferrer">here</a>.
+
+</p>
+
+<div id="cs_footnotes"></div>
+</div>
