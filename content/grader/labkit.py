@@ -1,9 +1,10 @@
 """Loading, saving and showing pictures, so your lab can be plain Python.
 
 An image is a dictionary:
-    {"height": 2, "width": 3, "pixels": [0, 50, 100, 150, 200, 250]}
-Gray pixels are whole numbers from 0 (black) to 255 (white). Color pixels are
-(red, green, blue) tuples of such numbers.
+    {"mode": "greyscale", "height": 2, "width": 3,
+     "pixels": [0, 50, 100, 150, 200, 250]}
+Greyscale pixels are whole numbers from 0 (black) to 255 (white). If the mode is
+"color", pixels are (red, green, blue) tuples of such numbers.
 """
 import os
 import struct
@@ -53,30 +54,30 @@ def _read_png(data, name):
     return width, height, channels, b"".join(rows)
 
 
-def load_color(path):
-    """Read a PNG file as a color image."""
-    with open(path, "rb") as file:
-        width, height, channels, flat = _read_png(file.read(), path)
+def load_image(filename, mode="greyscale"):
+    """
+    Read a PNG file and return an image dictionary. The mode is "greyscale" or
+    "color". In greyscale mode, colors are turned into brightness.
+    """
+    if mode not in ("greyscale", "color"):
+        raise ValueError(f'The mode must be "greyscale" or "color", not {mode!r}.')
+    with open(filename, "rb") as file:
+        width, height, channels, flat = _read_png(file.read(), filename)
     if channels < 3:
         pixels = [(v, v, v) for v in flat[::channels]]
     else:
         pixels = list(zip(flat[::channels], flat[1::channels], flat[2::channels]))
-    return {"height": height, "width": width, "pixels": pixels}
-
-
-def load_gray(path):
-    """Read a PNG file as a gray image. Colors are turned into brightness."""
-    image = load_color(path)
-    image["pixels"] = [round(0.299 * r + 0.587 * g + 0.114 * b) for r, g, b in image["pixels"]]
-    return image
+    if mode == "greyscale":
+        pixels = [round(0.299 * r + 0.587 * g + 0.114 * b) for r, g, b in pixels]
+    return {"mode": mode, "height": height, "width": width, "pixels": pixels}
 
 
 def to_png(image):
-    """Return the bytes of a PNG file for a gray or color image."""
+    """Return the bytes of a PNG file for an image dictionary."""
     height, width, pixels = image["height"], image["width"], image["pixels"]
     if len(pixels) != height * width:
         raise ValueError(f"A {height} by {width} image needs {height * width} pixels, but this one has {len(pixels)}.")
-    color = bool(pixels) and isinstance(pixels[0], tuple)
+    color = image["mode"] == "color"
     flat = [v for pixel in pixels for v in pixel] if color else pixels
     for i, value in enumerate(flat):
         if not isinstance(value, int) or not 0 <= value <= 255:
@@ -91,10 +92,18 @@ def to_png(image):
     return SIGNATURE + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
 
 
-def save(image, path):
+def save_image(image, filename):
     """Write an image to a PNG file."""
-    with open(path, "wb") as file:
+    with open(filename, "wb") as file:
         file.write(to_png(image))
+
+
+def print_values(image):
+    """Print the pixels as a grid of numbers. Best for very small images."""
+    width = image["width"]
+    print(f"{image['mode']} image, {image['height']} rows and {width} columns:")
+    for row in range(image["height"]):
+        print("  ".join(f"{value!s:>5}" for value in image["pixels"][row * width:(row + 1) * width]))
 
 
 def show(image, label="picture"):

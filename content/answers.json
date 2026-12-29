@@ -950,40 +950,12 @@
   ],
   "explain": "Both dictionaries refer to the same list, so a change made through `second` is visible through `first`."
  },
- "image_processing/mirror_source": {
-  "type": "choice",
-  "values": [
-   "1"
-  ],
-  "explain": "Column 0 must come from the last column, which is `w - 1`. With `w - col`, column 0 would ask for column `w`, which does not exist."
- },
- "image_processing/kernel_shift": {
-  "type": "choice",
-  "values": [
-   "0"
-  ],
-  "explain": "Each new pixel takes the value of the old pixel to its right. So everything that was at column 5 is now at column 4: the picture moves left."
- },
- "image_processing/kernel_sum": {
-  "type": "text",
-  "answers": [
-   "40"
-  ],
-  "explain": "`5 * 40 - 4 * 40` is 40. The weights add up to 1, so flat areas keep their brightness."
- },
- "image_processing/nearest": {
-  "type": "text",
-  "answers": [
-   "150"
-  ],
-  "explain": "Row 7 is below the image, so use the last row, 1. Column -3 is to the left, so use column 0. The pixel at row 1, column 0 is 150."
- },
  "image_processing/blur_cost": {
   "type": "text",
   "answers": [
    "8820000"
   ],
-  "explain": "There are 20,000 pixels, and each needs `21 * 21` = 441 multiplications. With running totals, each pixel needs only four lookups, whatever the size."
+  "explain": "There are 20,000 pixels, and each one needs `21 * 21` = 441 lookups. With running totals, each pixel needs only four, whatever the size."
  },
  "image_processing/totals_rect": {
   "type": "text",
@@ -992,18 +964,25 @@
   ],
   "explain": "D is 750, B is 0, C is 150 and A is 0, so the sum is 600. Check: 50 + 100 + 200 + 250 is 600."
  },
- "image_processing/sharpen_value": {
+ "image_processing/invert_hand": {
   "type": "text",
   "answers": [
-   "255"
+   "[243, 155, 55, 0]"
   ],
-  "explain": "`2 * 200 - 120` is 280, which is brighter than white, so it is limited to 255."
+  "explain": "Subtract each number from 255."
  },
- "image_processing/edges_early": {
+ "image_processing/blur_hand": {
+  "type": "text",
+  "answers": [
+   "[30, 30, 20, 30, 35, 25, 20, 25, 25]"
+  ],
+  "explain": "Each entry is a sum divided by 9. The top left square holds 90, 180 and seven zeros: `270 / 9` is 30. Only the middle square holds all three numbers: `315 / 9` is 35."
+ },
+ "image_processing/dark_borders": {
   "type": "choice",
   "values": [
    "1"
   ],
-  "explain": "`tidy` turns negative numbers into 0. A negative result means that brightness goes down in that direction, and squaring would have made it count. Tidying first throws those edges away."
+  "explain": "The squares at the borders include places that count as 0, which is black. That pulls the average down, so blurring adds a dark frame."
  }
 }

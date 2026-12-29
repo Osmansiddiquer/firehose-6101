@@ -1,7 +1,8 @@
 """
 Lab: Image Processing
 
-An image is a dictionary with three keys:
+An image is a dictionary with four keys:
+    "mode"    always "greyscale" in this lab
     "height"  the number of rows
     "width"   the number of columns
     "pixels"  a list of brightness values in row-major order: the top row from
@@ -9,134 +10,67 @@ An image is a dictionary with three keys:
 
 Brightness runs from 0 (black) to 255 (white).
 """
-import math
-
-from labkit import load_gray, save, show
+from labkit import load_image, print_values, save_image, show
 
 
-# Part 1: Repair the negative. The code in this part has four bugs.
+# Part 1: Repair the inversion filter. This part has five bugs.
 
 
-def index_of(image, row, col):
-    """Return the position of the pixel at (row, col) in image["pixels"]."""
-    return row * image["height"] + col
-
-
-def pixel_at(image, row, col):
-    """Return the brightness at (row, col), which must be inside the image."""
-    return image["pixels"][index_of(image, row, col)]
-
-
-def map_pixels(image, func):
+def get_pixel(image, row, col):
     """
-    Return a new image in which every brightness v is replaced by func(v).
-    The original image is not changed.
+    Return the brightness of the pixel at the given row and column.
+
+    In Part 1, the place must be inside the image. In Part 2 you will change
+    this function so that every place outside the image has brightness 0.
+    """
+    assert 0 <= row < image["height"]
+    assert 0 <= col < image["width"]
+    return image["pixels"][row * image["height"] + col]
+
+
+def set_pixel(image, row, col, color):
+    """
+    Change the pixel at the given row and column to the given brightness. This
+    changes the image itself. The place must be inside the image.
+    """
+    assert 0 <= row < image["height"]
+    assert 0 <= col < image["width"]
+    image["pixels"][col * image["width"] + row] = color
+
+
+def inverted(image):
+    """
+    Return a new image with light and dark swapped: 0 becomes 255, 1 becomes
+    254, and so on. The original image is not changed.
     """
     result = {
+        "mode": "greyscale",
         "height": image["height"],
         "width": image["width"],
         "pixels": image["pixels"],
     }
     for row in range(image["height"]):
         for col in range(image["width"] - 1):
-            value = pixel_at(image, row, col)
-            result["pixels"][index_of(image, row, col)] = func(value)
+            color = get_pixel(image, row, col)
+            set_pixel(result, row, col, 256 - color)
     return result
 
 
-def negative(image):
-    """Return a new image with dark and light swapped: 0 becomes 255."""
-    return map_pixels(image, lambda value: 256 - value)
+# Part 2: Box blur
 
 
-# Part 2: Mirror
-
-
-def mirror(image):
-    """Return a new image that is flipped left to right."""
-    raise NotImplementedError
-
-
-# Part 3: Kernels
-
-
-def nearest_pixel(image, row, col):
+def blurred(image, blur_size):
     """
-    Return the brightness at (row, col). If that place is outside the image,
-    return the brightness of the closest pixel that is inside.
-    """
-    raise NotImplementedError
-
-
-def apply_kernel(image, kernel):
-    """
-    Return a new image in which each pixel is the weighted sum of the pixels
-    around it.
+    Return a new image in which each pixel is the average of the square around
+    it, rounded with round(). The original image is not changed.
 
     Parameters:
-        * image (dict): the image to filter
-        * kernel (list): a square list of rows of numbers, with an odd size.
-          Its middle entry is the weight of the pixel being computed.
+        * image (dict): a greyscale image
+        * blur_size (int): the number of rows and columns in the square, a
+          positive odd number
 
-    The results are not rounded or limited to 0 through 255, so the output may
-    not be a picture that can be saved.
-    """
-    raise NotImplementedError
-
-
-def tidy(image):
-    """
-    Return a new image that can be saved: each value is rounded to the nearest
-    whole number, and then limited to the range 0 through 255.
-    """
-    raise NotImplementedError
-
-
-# Part 4: Blur, at any size
-
-
-def running_totals(image):
-    """
-    Return a list of height + 1 rows, each with width + 1 numbers. The entry
-    at [r][c] is the sum of all pixels above row r and left of column c.
-    """
-    raise NotImplementedError
-
-
-def local_averages(image, size):
-    """
-    Return a new image in which each pixel is the exact average of the
-    size-by-size square around it. The size is odd. Results are not rounded.
-
-    The work must not depend much on the size: a 21-by-21 blur should cost
-    about as much as a 3-by-3 blur.
-    """
-    raise NotImplementedError
-
-
-def blur(image, size):
-    """Return a new image, ready to save, blurred with a size-by-size square."""
-    raise NotImplementedError
-
-
-# Part 5: Sharpen
-
-
-def sharpen(image, size):
-    """
-    Return a new image, ready to save, in which each pixel is twice the
-    original minus the exact average of the size-by-size square around it.
-    """
-    raise NotImplementedError
-
-
-# Part 6: Edges
-
-
-def edges(image):
-    """
-    Return a new image, ready to save, that is bright where the original
-    changes quickly and dark where it is flat.
+    Places outside the image count as 0. A large blur should not cost much
+    more work than a small one.
     """
     raise NotImplementedError
 
@@ -144,6 +78,6 @@ def edges(image):
 if __name__ == "__main__":
     # "Run lab.py" on the site runs this part. The tests skip it.
     # Try your filters here.
-    lighthouse = load_gray("images/lighthouse.png")
+    lighthouse = load_image("images/lighthouse.png")
     show(lighthouse, "original")
-    # show(negative(lighthouse), "negative")
+    # show(inverted(lighthouse), "inverted")

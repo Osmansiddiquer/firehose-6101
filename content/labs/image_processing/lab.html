@@ -1,8 +1,8 @@
 <h1 class="cs_content_header">Image Processing</h1>
 
-<p>A gray photograph is a grid of numbers. Once you see it that way, darkening it, blurring it or finding the outlines in it becomes ordinary work with lists and loops. In this lab you will repair a broken filter, write several of your own, and then make one of them fast enough to use at any size.</p>
+<p>A black-and-white photograph is a grid of numbers. Once you see it that way, changing the picture becomes ordinary work with lists and loops. In this first lab you will repair a broken filter that swaps light and dark, and then write a filter that blurs. It is shorter than the labs that follow, so that you have time to get used to the tools.</p>
 
-<figure class="lab-figure"><div class="lab-row"><img src="/media/image_processing/original.png" width="180" height="120" alt="A striped lighthouse at night, with a beam of light over the sea"><img src="/media/image_processing/negative.png" width="180" height="120" alt="The same picture with dark and light swapped"><img src="/media/image_processing/blur_9.png" width="180" height="120" alt="The same picture, blurred"><img src="/media/image_processing/edges.png" width="180" height="120" alt="Thin bright outlines on black"></div><figcaption>The original, its negative, a blur, and its edges. You will write all three filters.</figcaption></figure>
+<figure class="lab-figure"><div class="lab-row"><img src="/media/image_processing/original.png" width="270" height="180" alt="A striped lighthouse at night, with a beam of light over the sea"><img src="/media/image_processing/inverted.png" width="270" height="180" alt="The same picture with light and dark swapped"><img src="/media/image_processing/blurred_9.png" width="270" height="180" alt="The same picture, blurred, with darker borders"></div><figcaption>The original, inverted, and blurred. You will finish both filters.</figcaption></figure>
 
 <h2>1) Getting started</h2>
 <p>Write your code in <code>lab.py</code>. You can work in either place, or move between them:</p>
@@ -10,31 +10,42 @@
 <li><strong>On this page.</strong> Use the <a href="#workspace">editor at the bottom</a>. Your code is saved in this browser as you type.</li>
 <li><strong>On your computer.</strong> <a href="/lab-files/image_processing.zip" download>Download the lab files</a>, edit <code>lab.py</code>, and run <code>python3 tests.py</code>. The tests are the same.</li>
 </ul>
-<p>This lab uses ideas from the readings on <a href="/fall26/readings/environment_model">the environment model</a> and <a href="/fall26/readings/functions">functions</a>. Do not import anything beyond what is already at the top of <code>lab.py</code>. The point is to do the work yourself.</p>
+<p>This lab uses ideas from the readings on <a href="/fall26/readings/environment_model">the environment model</a> and <a href="/fall26/readings/functions">functions</a>. Do not import anything beyond what is already at the top of <code>lab.py</code>. The functions there are only for loading, saving and looking at pictures.</p>
 <p>Some tests check speed. They count the steps your program takes instead of timing it, so the result does not depend on your computer. An answer that is right but does far more work than it needs to will fail those tests, with a message that says so.</p>
 
 <h2>2) Pictures as dictionaries</h2>
-<p>We store an image as a dictionary with three keys:</p>
+<p>We store an image as a dictionary with four keys:</p>
 <pre><code class="language-py">image = {
+    "mode": "greyscale",
     "height": 2,
     "width": 3,
     "pixels": [0, 50, 100, 150, 200, 250],
 }</code></pre>
-<p>Each number in <code>"pixels"</code> is a brightness: 0 is black, 255 is white, and the numbers between are shades of gray. The list holds the whole top row from left to right, then the whole next row, and so on. This is called <em>row-major order</em>.</p>
+<p>In this lab the mode is always <code>"greyscale"</code>. Color comes next week. Each number in <code>"pixels"</code> is a brightness: 0 is black, 255 is white, and the numbers between are shades of grey. The list holds the whole top row from left to right, then the whole next row, and so on. This is called <em>row-major order</em>.</p>
 <figure class="lab-figure"><img src="/media/image_processing/row_major.svg" width="640" height="250" alt="A grid with 2 rows and 3 columns. Row 0 holds 0, 50, 100 and becomes list entries 0 to 2. Row 1 holds 150, 200, 250 and becomes entries 3 to 5."></figure>
 <p>We name places by row first and then column, both counted from 0. So the pixel at row 0, column 2 has brightness 100.</p>
 
 <question id="index_general" kind="text"><p>An image has <code>height</code> 4 and <code>width</code> 7. At what position in the <code>"pixels"</code> list is the pixel at row 2, column 3?</p></question>
 <question id="index_back" kind="text"><p>In the same image (4 rows, 7 columns), which place does position 20 belong to? Write a tuple <code>(row, col)</code>.</p></question>
 
-<h2>3) Part 1: Repair the negative</h2>
-<p>Before digital cameras, film recorded a scene with its brightness reversed. A <em>negative</em> turns black into white, white into black, and every shade between into its opposite. A pixel with brightness 0 becomes 255, and one with brightness 200 becomes 55.</p>
-<p>The code for this is already in <code>lab.py</code>. Someone wrote it in a hurry, and it has <strong>four bugs</strong>. It is split into small functions, which is good news: you can test each one alone.</p>
+<h3>2.1) Loading, saving and looking</h3>
+<p>These functions are already imported in <code>lab.py</code>:</p>
 <ul>
-<li><code>index_of(image, row, col)</code> finds a pixel's position in the list.</li>
-<li><code>pixel_at(image, row, col)</code> looks up its brightness.</li>
-<li><code>map_pixels(image, func)</code> builds a new image by calling <code>func</code> on every brightness.</li>
-<li><code>negative(image)</code> uses <code>map_pixels</code> with the right function.</li>
+<li><code>load_image(filename)</code> reads a PNG file and returns an image dictionary.</li>
+<li><code>save_image(image, filename)</code> writes an image dictionary to a PNG file.</li>
+<li><code>print_values(image)</code> prints the numbers in a grid. Use it on very small images.</li>
+<li><code>show(image, label)</code> displays the picture on this page. On your computer it saves the picture in a folder named <code>output</code>.</li>
+</ul>
+<p>Try them in the block at the bottom of <code>lab.py</code> that starts with <code>if __name__ == "__main__":</code>. That block runs when you run <code>lab.py</code> itself, but not when the tests load it, so it is the right place for your own experiments.</p>
+
+<h2>3) Part 1: Repair the inversion filter</h2>
+<p>Inverting a picture swaps light and dark. Black (0) becomes white (255), 1 becomes 254, 200 becomes 55, and so on. Film negatives look like this.</p>
+<question id="invert_hand" kind="text"><p>An image has height 1, width 4 and pixels <code>[12, 100, 200, 255]</code>. What is the list of pixels after inverting it? Work it out by hand.</p></question>
+<p>The code for this filter is already in <code>lab.py</code>, but someone wrote it in a hurry, and it has <strong>five bugs</strong>. They are spread over three functions:</p>
+<ul>
+<li><code>get_pixel(image, row, col)</code> returns the brightness at one place.</li>
+<li><code>set_pixel(image, row, col, color)</code> changes the brightness at one place. It is meant to change the image it is given.</li>
+<li><code>inverted(image)</code> builds a new image with the help of the other two.</li>
 </ul>
 
 <h3>3.1) Finding a bug on purpose</h3>
@@ -47,67 +58,52 @@
 </ol>
 <p>Choose the shape of your example with care. Here is what happens if you only try square images:</p>
 
-<question id="square_hides" kind="radio"><p>The starter code for <code>index_of</code> returns <code>row * image["height"] + col</code>. For which images does it give the right answer at every place?</p>
+<question id="square_hides" kind="radio"><p>The starter code for <code>get_pixel</code> looks up position <code>row * image["height"] + col</code>. For which images does it give the right answer at every place?</p>
 <option>None of them</option>
 <option>Images that are wider than they are tall</option>
 <option>Square images, and images with only one row</option>
 <option>All of them</option></question>
 
 <h3>3.2) Whose list is it?</h3>
-<p>One of the four bugs does not make the result wrong. It damages the image that was passed in. Look at this program, and draw its environment diagram if you are unsure:</p>
-<pre><code class="language-py">first = {"height": 1, "width": 2, "pixels": [10, 20]}
-second = {"height": 1, "width": 2, "pixels": first["pixels"]}
+<p>One of the bugs damages the image that was passed in. Look at this program, and draw its environment diagram if you are unsure:</p>
+<pre><code class="language-py">first = {"mode": "greyscale", "height": 1, "width": 2, "pixels": [10, 20]}
+second = {"mode": "greyscale", "height": 1, "width": 2, "pixels": first["pixels"]}
 second["pixels"][0] = 99
 print(first["pixels"])</code></pre>
 <question id="alias" kind="text"><p>What does this program print?</p></question>
-<p>There are two dictionaries but only one list, and both dictionaries refer to it. Every function in this lab must return a <strong>new</strong> image and leave its input alone. The tests check for this.</p>
-<p>When all of Part 1 passes, look at your work on a real picture. At the bottom of <code>lab.py</code>, remove the <code>#</code> from the line that shows the negative, and press <strong>Run lab.py</strong>.</p>
+<p>There are two dictionaries but only one list, and both dictionaries refer to it. A filter must return a <strong>new</strong> image and leave its input alone. The tests check for this.</p>
+
+<h3>3.3) Fix it</h3>
+<p>Find and fix the bugs. Next to each fix, leave a short comment that says what was wrong. You will want those notes when you explain your work to someone.</p>
+<p>When Part 1 passes, look at the result on a real picture. At the bottom of <code>lab.py</code>, remove the <code>#</code> from the line that shows the inverted lighthouse, and press <strong>Run lab.py</strong>.</p>
 <p class="lab-go"><a href="#workspace" data-run-part="Part 1">Go to the editor for Part 1</a></p>
 
-<h2>4) Part 2: Mirror</h2>
-<p>Write <code>mirror(image)</code>, which flips a picture left to right. The first column becomes the last one, and the rows stay where they are.</p>
-<p><code>map_pixels</code> cannot do this. The function it calls receives a brightness and nothing else, so it cannot know where the pixel is. You will need to decide, for each place in the <em>new</em> image, which place in the <em>old</em> image it comes from.</p>
-<question id="mirror_source" kind="radio"><p>In an image with width <code>w</code>, which old column supplies column <code>col</code> of the mirrored image?</p>
-<option><code>w - col</code></option>
-<option><code>w - 1 - col</code></option>
-<option><code>w + 1 - col</code></option>
-<option><code>-col</code></option></question>
-<p class="lab-go"><a href="#workspace" data-run-part="Part 2">Go to the editor for Part 2</a></p>
+<h2>4) Part 2: Box blur</h2>
+<p>So far, each new pixel came from one old pixel. A blur mixes each pixel with its neighbors, so small details disappear into their surroundings. In a <em>box blur</em> of size 3, each new pixel is the average of the 3-by-3 square of old pixels centered on it. Size 5 uses a 5-by-5 square, and so on. The size is always a positive odd number, so that the square has a middle.</p>
+<p>You will write this as <code>blurred(image, blur_size)</code>. Two details need a decision first.</p>
 
-<h2>5) Part 3: Kernels</h2>
-<p>So far each new pixel came from one old pixel. More interesting filters look at a pixel <em>and its neighbors</em>. A <em>kernel</em> describes how: it is a small square grid of weights with an odd size, such as 3 by 3 or 5 by 5.</p>
-<p>To compute one new pixel, lay the kernel over the image with its middle on that pixel. Multiply each weight by the brightness underneath it, and add up the products.</p>
-<figure class="lab-figure"><img src="/media/image_processing/kernel.svg" width="700" height="300" alt="A 3 by 3 kernel with 5 in the middle, -1 on each side and 0 in the corners, placed over an image with its middle on a pixel of brightness 50. The products add up to 30."></figure>
-<p>Then move the kernel one step and do it again, until every pixel is done. In code, a kernel is a list of rows. The one in the figure is <code>[[0, -1, 0], [-1, 5, -1], [0, -1, 0]]</code>.</p>
-<question id="kernel_shift" kind="radio"><p>What does the kernel <code>[[0, 0, 0], [0, 0, 1], [0, 0, 0]]</code> do to a picture?</p>
-<option>It moves the picture one pixel to the left.</option>
-<option>It moves the picture one pixel to the right.</option>
-<option>It makes the picture brighter.</option>
-<option>Nothing. The output equals the input.</option></question>
-<question id="kernel_sum" kind="text"><p>Every pixel of an image has brightness 40. What is each result of applying the kernel <code>[[0, -1, 0], [-1, 5, -1], [0, -1, 0]]</code>?</p></question>
+<h3>4.1) Rounding</h3>
+<p>An average is often not a whole number, but pixels must be. Use Python's built-in <code>round</code> on each average, and only once, at the very end. Rounding each piece before you add them up gives a different answer.</p>
 
-<h3>5.1) Falling off the edge</h3>
-<p>When the middle of the kernel is on a border pixel, part of the kernel hangs outside the picture, where there are no pixels. We have to choose what to use there. In this lab, a place outside the image has the brightness of <strong>the closest pixel inside</strong>. It is as if the border pixels were stretched outward forever.</p>
-<figure class="lab-figure"><img src="/media/image_processing/borders.svg" width="420" height="330" alt="The 2 by 3 image in the middle, surrounded by copies of its closest border pixels. Every place above and left of the top left corner holds 0."><figcaption>The image is inside the red box. Dashed cells are outside it.</figcaption></figure>
-<p>Write <code>nearest_pixel(image, row, col)</code> to do this lookup for any row and column, including negative ones. Watch out: Python accepts negative positions in lists, so a mistake here may give a wrong pixel instead of an error.</p>
-<question id="nearest" kind="text"><p>In the figure, what is the brightness at row 7, column −3?</p></question>
+<h3>4.2) Falling off the edge</h3>
+<p>The square around a border pixel hangs outside the picture, where there are no pixels. In this lab, <strong>every place outside the image counts as 0</strong>. Next week you will compare this with other choices.</p>
+<figure class="lab-figure"><img src="/media/image_processing/borders.svg" width="420" height="330" alt="The 2 by 3 image in the middle, surrounded by dashed cells that all hold 0."><figcaption>The image is inside the red box. Dashed cells are outside it, and count as 0.</figcaption></figure>
+<p>A good place for this rule is <code>get_pixel</code>. Change it so that it returns 0 for any place outside the image, instead of stopping with an error. Watch out: Python accepts negative positions in lists, so a mistake here may quietly give you the wrong pixel. Leave <code>set_pixel</code> strict. Changing a pixel that does not exist is still a mistake.</p>
+<question id="blur_hand" kind="text"><p>A 3-by-3 image has pixels <code>[90, 0, 0, 0, 180, 0, 0, 0, 45]</code>. What is the list of pixels after a box blur of size 3?</p></question>
+<question id="dark_borders" kind="radio"><p>You blur a picture of a bright, cloudy sky. What does the rule about 0 do to it?</p>
+<option>Nothing you would notice</option>
+<option>The borders become darker than the middle</option>
+<option>The borders become brighter than the middle</option>
+<option>The whole picture becomes darker by the same amount</option></question>
 
-<h3>5.2) Applying the kernel</h3>
-<p>Now write <code>apply_kernel(image, kernel)</code>. It should work for any odd size. Two details matter:</p>
-<ul>
-<li><strong>Do not round or limit the results.</strong> Weighted sums can be negative, larger than 255, or not whole numbers. The result is an image-shaped dictionary but not yet a picture, and later filters need the exact values.</li>
-<li><strong>Do not flip the kernel.</strong> The top left weight goes with the pixel above and to the left.</li>
-</ul>
-<p>Then write <code>tidy(image)</code>, which turns such a result back into a picture. It rounds each value to a whole number with <code>round</code>, and then replaces anything below 0 with 0 and anything above 255 with 255. One of the functions from Part 1 makes this short.</p>
-<p class="lab-go"><a href="#workspace" data-run-part="Part 3">Go to the editor for Part 3</a></p>
+<h3>4.3) A first version</h3>
+<p>Write a simple version first. For each pixel, add up its square with <code>get_pixel</code>, divide by the number of cells in the square, and round. Remember to divide by the full number of cells even at the borders, because the places outside count as pixels of brightness 0.</p>
+<p>Run the tests for Part 2. If your version is right, every test passes except the last one, which checks speed.</p>
 
-<h2>6) Part 4: Blur, at any size</h2>
-<p>To blur a picture, replace each pixel with the average of the square around it. Small details disappear into their surroundings. The larger the square, the stronger the blur.</p>
-<p>You could do this with a kernel: for size 3, use nine weights of 1/9. That is correct, and it is a good way to check your work on small images. But think about what it costs.</p>
-<question id="blur_cost" kind="text"><p>A picture has 100 rows and 200 columns. With a kernel, how many multiplications does a blur with size 21 need? Write a whole number, without commas.</p></question>
-<p>Almost all of that work is repeated. Two neighboring pixels have squares that overlap nearly everywhere, yet the kernel adds up each square from the beginning. We can do much better by adding things up <em>once</em> and reusing the sums.</p>
-
-<h3>6.1) Running totals</h3>
+<h3>4.4) A version that is fast at any size</h3>
+<p>Think about what the simple version costs.</p>
+<question id="blur_cost" kind="text"><p>A picture has 100 rows and 200 columns. How many pixels does the simple version look up, in total, for a blur of size 21? Write a whole number, without commas.</p></question>
+<p>Almost all of that work is repeated. The squares of two neighboring pixels overlap nearly everywhere, yet each square is added up from the beginning. We can do much better by adding things up <em>once</em> and reusing the sums.</p>
 <p>Start with one row of numbers: 3, 1, 4, 1, 5. Write down the total so far before each number, and once more at the end:</p>
 <table class="fh-table"><tr><th>position</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr><tr><th>total before it</th><td>0</td><td>3</td><td>4</td><td>8</td><td>9</td><td>14</td></tr></table>
 <p>Now the sum of any stretch takes one subtraction. The numbers at positions 1, 2 and 3 add up to 9 − 3 = 6, and a stretch of a million numbers would be no harder.</p>
@@ -118,47 +114,21 @@ print(first["pixels"])</code></pre>
  [0,   0,  50, 150],
  [0, 150, 400, 750]]</code></pre>
 <question id="totals_rect" kind="text"><p>Use this table to find the sum of the four pixels in columns 1 and 2 (both rows). Write a number.</p></question>
-<p>Write <code>running_totals(image)</code>. You should look at each pixel only once. If you find yourself adding up a whole rectangle for each entry, look for an entry you have already computed that contains most of the answer.</p>
+<p>Write a helper function that builds this table. It should look at each pixel only once. If you find yourself adding up a whole rectangle for each entry, look for an entry you have already computed that contains most of the answer.</p>
+<p>Then change <code>blurred</code> to use the table. Squares that hang outside the image are easy this time: places outside add nothing to the sum, so you can cut the square down to the part that is inside. The number you divide by does not change.</p>
+<p>Keep your simple version until you are done, and compare the two on small random images. Checking a clever solution against a simple one is one of the best tests there is.</p>
+<p class="lab-go"><a href="#workspace" data-run-part="Part 2">Go to the editor for Part 2</a></p>
 
-<h3>6.2) Putting it together</h3>
-<p>Next, write <code>local_averages(image, size)</code>, which returns the exact averages, not rounded, for any odd size. Then <code>blur(image, size)</code> is one short line.</p>
-<p>The borders need some thought. The squares around border pixels reach outside the image, and the running totals only cover what is inside. One good approach is to build a larger image first, with the stretched border already filled in, and compute the running totals of that.</p>
-<p>Check your fast version against the slow one. On a small image, <code>local_averages(image, 5)</code> should agree with a kernel of twenty-five weights of 1/25, apart from tiny differences in the last decimal places. Comparing a clever solution with a simple one is one of the best tests there is.</p>
-<p class="lab-go"><a href="#workspace" data-run-part="Part 4">Go to the editor for Part 4</a></p>
-
-<h2>7) Part 5: Sharpen</h2>
-<p>It may sound odd, but a blur can make a picture look <em>sharper</em>. The difference between a picture and its blurred copy is exactly the fine detail that the blur removed. Add that difference to the original, and the detail stands out more:</p>
-<p style="text-align:center">sharpened = original + (original − blurred) = 2 · original − blurred</p>
-<figure class="lab-figure"><div class="lab-row"><img src="/media/image_processing/original.png" width="270" height="180" alt="The original lighthouse"><img src="/media/image_processing/sharpen_9.png" width="270" height="180" alt="The lighthouse with stronger outlines and more visible grain"></div><figcaption>Before and after sharpening with size 9. The grain in the sky gets stronger too, because it is also fine detail.</figcaption></figure>
-<p>Write <code>sharpen(image, size)</code>. The result must be a picture that can be saved.</p>
-<question id="sharpen_value" kind="text"><p>A pixel has brightness 200, and the average of the square around it is 120. What is its brightness after sharpening?</p></question>
-<p class="lab-go"><a href="#workspace" data-run-part="Part 5">Go to the editor for Part 5</a></p>
-
-<h2>8) Part 6: Edges</h2>
-<p>An edge is a place where brightness changes quickly. These two kernels, known as the <em>Sobel operator</em>, measure change in two directions:</p>
-<pre><code class="language-py">across = [[-1, 0, 1],      down = [[-1, -2, -1],
-          [-2, 0, 2],              [ 0,  0,  0],
-          [-1, 0, 1]]              [ 1,  2,  1]]</code></pre>
-<p>On a flat area, the negative and positive weights cancel out and both results are 0. Where the right side is brighter than the left, <code>across</code> gives a large positive number. Where it is darker, the number is large and negative.</p>
-<p>Each kernel sees only one direction, so we combine them. If they give <em>a</em> and <em>d</em> at some pixel, the strength of the edge there is √(<em>a</em>² + <em>d</em>²).</p>
-<p>Write <code>edges(image)</code>. Apply both kernels to the original image, combine the results for each pixel, and tidy up at the very end.</p>
-<question id="edges_early" kind="radio"><p>Suppose you call <code>tidy</code> on the two results <em>before</em> you combine them. What goes wrong?</p>
-<option>Nothing. The picture is the same.</option>
-<option>Edges where brightness goes down (to the right, or toward the bottom) are lost.</option>
-<option>Flat areas turn white.</option>
-<option>The picture is shifted by one pixel.</option></question>
-<p class="lab-go"><a href="#workspace" data-run-part="Part 6">Go to the editor for Part 6</a></p>
-
-<h2>9) Your code</h2>
+<h2>5) Your code</h2>
 <p><strong>Run tests</strong> checks your functions. <strong>Run lab.py</strong> runs the block at the end of the file and displays any image you pass to <code>show</code>.</p>
 <lab-workspace></lab-workspace>
 
-<h2>10) When everything passes</h2>
-<p>Working code is the main goal, but not the only one. Read your file once more and ask:</p>
+<h2>6) Talk about it</h2>
+<p>Passing tests is only part of the work. Go through your code with a classmate or a member of the course staff, and be ready to explain:</p>
 <ul>
-<li>Did you write the same double loop many times? Could a helper function hold it?</li>
-<li>Do your functions use each other? <code>blur</code>, <code>sharpen</code> and <code>edges</code> should each be only a few lines.</li>
-<li>Would the names make sense to someone who has not read this page?</li>
+<li>What each of the bugs was, and which small example shows it.</li>
+<li>How your blur works, and why a large size costs about as much as a small one.</li>
+<li>Where you avoided writing the same code twice. The reading on <a href="/fall26/readings/style">style</a> has good questions to ask yourself.</li>
 </ul>
-<p>If you want to go further, here are two ideas without tests. Load your own picture (save it as a PNG in the <code>images</code> folder on your computer). Or find out what happens when you blur with size 3 many times in a row, and compare it with one large blur. The corners of bright spots are a good place to look.</p>
-<footer class="fh-credit"><p>This lab, its pictures and its tests were written for Firehose. The topic follows MIT's 6.101, but the material is not MIT's, and Firehose is not affiliated with MIT.</p></footer>
+<p>Keep your <code>lab.py</code>. Next week's lab builds on it, with more filters, other ways to treat the borders, and color.</p>
+<footer class="fh-credit"><p>This lab, its pictures and its tests were written for Firehose. It asks for the same functions as MIT's 6.101 lab of the same name, but the text, code and tests are not MIT's, and Firehose is not affiliated with MIT.</p></footer>

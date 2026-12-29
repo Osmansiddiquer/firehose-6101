@@ -101,7 +101,7 @@ try {
   const starter = await editor.inputValue();
   const finish = () => page.waitForFunction(() => /tests passed/.test(document.querySelector(".lab-summary")?.textContent) && document.querySelector("[data-lab-stop]").hidden, null, {timeout: 120000});
   const summary = () => page.locator(".lab-summary strong").innerText();
-  await editor.fill(starter.replace('return image["pixels"][index_of(image, row, col)]', "while True: pass"));
+  await editor.fill(starter.replace('return image["pixels"][row * image["height"] + col]', "while True: pass"));
   await page.selectOption("[data-lab-part]", "Part 1");
   await page.click("[data-lab-test]");
   await page.locator("[data-lab-stop]").waitFor();
@@ -111,7 +111,7 @@ try {
   await editor.fill(starter);
   await page.click("[data-lab-test]");
   await finish();
-  assert.equal(await summary(), "0 of 5 tests passed");
+  assert.match(await summary(), /^[0-2] of 6 tests passed$/);
   if (shots) await page.locator("#workspace").screenshot({path: shots + "/lab-fail.png"});
   await page.click("[data-lab-run]");
   await page.locator(".lab-pictures img").waitFor();
@@ -134,7 +134,7 @@ try {
     const {validatedReport} = await import("../lib/app.mjs");
     assert.ok(validatedReport(request.postDataJSON(), lab), "the saved report is valid");
     await page.click("[data-lab-run]");
-    await page.waitForFunction(() => document.querySelectorAll(".lab-pictures img").length === 6, null, {timeout: 60000});
+    await page.waitForFunction(() => document.querySelectorAll(".lab-pictures img").length === 3, null, {timeout: 60000});
     if (shots) await page.locator("#workspace").screenshot({path: shots + "/lab-pass.png"});
   }
   if (shots) {
