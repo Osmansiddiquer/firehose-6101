@@ -1,0 +1,12 @@
+(7 8)  ; => SchemeEvaluationError
+((lambda (n) n))  ; => SchemeEvaluationError
+((lambda (n) n) 1 2)  ; => SchemeEvaluationError
+(define (add3 a b c) (+ a b c))  ; => something
+(add3 1 2)  ; => SchemeEvaluationError
+(add3 1 2 3)  ; => 6
+(add3 1 2 3 4)  ; => SchemeEvaluationError
+((add3 1 2 3))  ; => SchemeEvaluationError
+(2.5)  ; => SchemeEvaluationError
+(nothing 1 2)  ; => SchemeNameError
+(5 nothing)  ; => SchemeNameError
+(add3 1 nothing)  ; => SchemeNameError

@@ -1,0 +1,329 @@
+<h1 class="cs_content_header">LISP Interpreter, Part 2</h1>
+
+<h2>1) Getting started</h2>
+<p>This lab goes on where <a href="/fall26/labs/lisp_1">Part 1</a> ended. If you have not finished it yet, do that first.</p>
+<lab-start></lab-start>
+<h3>1.1) Rules</h3>
+<ul>
+<li>Do not use Python's <code>eval</code> or <code>exec</code>.</li>
+<li>All the code in the lab should be your own.</li>
+<li>Each test may take up to 30 seconds in the browser.</li>
+</ul>
+
+<h2>2) Introduction</h2>
+<p>In Part 1, you wrote an interpreter for a small version of Scheme. Now we add some new features to it. You will also write a few small programs in Scheme yourself.</p>
+<p>Your code from Part 1 is the beginning of this lab. Put it into the new <code>lab.py</code>, at the place that is marked there. If you did Part 1 in this browser, press <strong>Bring in my earlier code</strong> above the <a href="#workspace">editor</a>.</p>
+<p>Then run the tests for Part 1, before you change anything. Most of them are the tests that you already know. The last one, <em>each initial frame is new</em>, looks for a common mistake: it runs a few programs at the same time, and they must not disturb each other.</p>
+<p class="lab-go"><a href="#workspace" data-run-part="Part 1">Go to the editor for the tests from Part 1</a></p>
+
+<h2>3) Syntax errors</h2>
+<p>So far, we assumed that all the expressions are written correctly. But sooner or later, everybody forgets a <code>)</code>. Then the REPL should not crash.</p>
+<p>So change <code>parse</code>. If the tokens are not exactly one correct expression, it should raise a <code>SchemeSyntaxError</code>. You have to import this exception from <code>scheme_utils</code>, like the others.</p>
+<p>Here are some examples. Each of these should raise a <code>SchemeSyntaxError</code> in <code>parse</code>:</p>
+<pre><code class="nohighlight">in&gt; (- a 4))
+  SchemeSyntaxError
+in&gt; (- a 4) (- a 5)
+  SchemeSyntaxError
+in&gt; )(upside-down)(
+  SchemeSyntaxError</code></pre>
+<p class="lab-go"><a href="#workspace" data-run-part="Syntax errors">Go to the editor for syntax errors</a></p>
+
+<h2>4) Conditions</h2>
+<p>Our language is already quite nice, but there is a lot that we cannot do with it. The biggest problem is that a program cannot make decisions. So we add booleans, conditional expressions, and operators for booleans.</p>
+<p>Read all of section 4, and write the two programs in it, before you change your interpreter.</p>
+
+<h3>4.1) Booleans: #t and #f</h3>
+<p>First, we need true and false. In Scheme, they are written <code>#t</code> and <code>#f</code>. How you represent them in Python is up to you, but a Scheme program should be able to use these two names.</p>
+<p>As in Python, nobody can give a new value to them. The tests do not try this, so you do not have to check for it.</p>
+
+<h3>4.2) Conditional expressions: if</h3>
+<p><code>if</code> is a special form:</p>
+<pre><code class="nohighlight">(if PRED TRUE_EXP FALSE_EXP)</code></pre>
+<p>First, evaluate <code>PRED</code> (the <em>predicate</em>). If the result is true, which means that it is your value for <code>#t</code>, the value of the whole expression is the value of <code>TRUE_EXP</code>. If not, it is the value of <code>FALSE_EXP</code>.</p>
+<p>Never evaluate both <code>TRUE_EXP</code> and <code>FALSE_EXP</code>. That is why <code>if</code> cannot be a built-in function, and has to be a special form.</p>
+<p>Why is it so important to evaluate only one of them? Can you think of a program that would go wrong if we evaluated both?</p>
+
+<h3>4.3) Comparisons: equal?, &gt;, &gt;=, &lt; and &lt;=</h3>
+<p>We also need some more built-in functions. Each of them takes two or more arguments:</p>
+<ul>
+<li><code>equal?</code> is true if all the arguments are equal.</li>
+<li><code>&gt;</code> is true if every argument is bigger than the next one.</li>
+<li><code>&gt;=</code> is true if every argument is bigger than the next one, or equal to it.</li>
+<li><code>&lt;</code> is true if every argument is smaller than the next one.</li>
+<li><code>&lt;=</code> is true if every argument is smaller than the next one, or equal to it.</li>
+</ul>
+<p>These five are very similar. How can you write them without repeating yourself?</p>
+
+<h3>4.4) Boolean operators: and, or and not</h3>
+<ul>
+<li><code>and</code> is a special form with any number of arguments. It is false if any of them is false. If not, it is true. For example, <code>(and (&lt; 1 6) #f (&gt; 9 5))</code> is false.</li>
+<li><code>or</code> is a special form with any number of arguments. It is true if any of them is true. If not, it is false. For example, <code>(or (&gt; 1 6) #t (&gt; 5 9))</code> is true.</li>
+<li><code>not</code> is a built-in function with one argument. If the argument is <code>#f</code>, the result is <code>#t</code>. For everything else, the result is <code>#f</code>. For example, <code>(not (equal? 1 6))</code> is true. If the number of arguments is wrong, raise a <code>SchemeEvaluationError</code>. A program may give a new value to <code>not</code> with <code>define</code>.</li>
+</ul>
+<p><code>and</code> and <code>or</code> go through their arguments from left to right, and evaluate only as many as they need. As soon as the result is clear, they stop. This is called <em>short-circuiting</em>, and Python does it, too. It is the reason why these two are not functions.</p>
+<p>When can <code>and</code> stop? And when can <code>or</code> stop?</p>
+
+<h3>4.5) Example programs</h3>
+<p>An interpreter is only useful if there are programs to run. So it is a good time to write two small ones in Scheme. The boxes on this page check them with an interpreter of their own, so you can do this before yours is ready. But you can also use them later, to test your interpreter.</p>
+<p>In these boxes, you can write on more than one line.</p>
+<h4>Absolute value</h4>
+<question id="abs" kind="program"><p>Define the function <code>abs</code>. It takes a number <code>n</code>, and returns its absolute value.</p><starter>(define (abs n)
+
+)</starter></question>
+<h4>Factorial</h4>
+<question id="factorial" kind="program"><p>Define the function <code>factorial</code>. It takes a whole number <code>n</code>, which is never negative, and returns <code>n!</code>.</p><starter>(define (factorial n)
+
+)</starter></question>
+
+<h3>4.6) What to do</h3>
+<p>Now add all of this to your interpreter: the values <code>#t</code> and <code>#f</code>, the special form <code>if</code>, the comparisons <code>equal?</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>&lt;</code> and <code>&lt;=</code>, and the operators <code>and</code>, <code>or</code> and <code>not</code>.</p>
+<p>As before, try everything in the REPL:</p>
+<lab-gui></lab-gui>
+<p>With <code>if</code>, your interpreter can also run recursive functions! For example:</p>
+<pre><code class="nohighlight">in&gt; (define (fib n) (if (&lt;= n 1) n (+ (fib (- n 1)) (fib (- n 2)))))
+  out&gt; function object
+in&gt; (fib 7)
+  out&gt; 13</code></pre>
+<p class="lab-go"><a href="#workspace" data-run-part="Conditions">Go to the editor for conditions</a></p>
+
+<h2>5) Pairs</h2>
+<p>Next, we add a built-in function called <code>cons</code>. The name comes from the word "construct", because it makes new objects. These objects are ordered pairs, and they are often called <em>cons cells</em>. A cons cell has two values. For historical reasons, the first is called the <em>car</em>, and the second is called the <em>cdr</em> (say "could-er").</p>
+<p>First, write a class <code>Pair</code> for cons cells. Every instance has exactly two attributes:</p>
+<ul>
+<li><code>car</code> is the first element of the pair</li>
+<li><code>cdr</code> is the second element of the pair</li>
+</ul>
+<p>Then add <code>cons</code> to your interpreter. For example, <code>(cons 8 3)</code> makes a new <code>Pair</code> with 8 as its <code>car</code> and 3 as its <code>cdr</code>. If the number of arguments is wrong, raise a <code>SchemeEvaluationError</code>.</p>
+
+<h3>5.1) car and cdr</h3>
+<p>We also need two built-in functions to get the values out of a cons cell again:</p>
+<ul>
+<li><code>(car X)</code> takes a cons cell, and returns its first element.</li>
+<li><code>(cdr X)</code> takes a cons cell, and returns its second element.</li>
+</ul>
+<p>Both raise a <code>SchemeEvaluationError</code> if the argument is not a cons cell, or if the number of arguments is wrong.</p>
+<p>A program may give new values to all three names, <code>cons</code>, <code>car</code> and <code>cdr</code>. The tests also call built-in functions with arguments that do not fit, as in <code>(+ 1 cdr)</code>. This should be a <code>SchemeEvaluationError</code>, too, and not a Python exception.</p>
+<p>The REPL shows a cons cell with the <code>__str__</code> method of your class. So it is a good idea to write one. The tests do not need it. In their messages, <code>(8 . 3)</code> is a cons cell with 8 and 3.</p>
+<p class="lab-go"><a href="#workspace" data-run-part="Pairs">Go to the editor for pairs</a></p>
+
+<h2>6) Lists</h2>
+<p><code>cons</code> looks very simple, but it can do a lot. For example, we can make linked lists with it. And we really should have lists: the name LISP is short for "list processor"!</p>
+<p>Read all of section 6, and write the two programs in it, before you change your interpreter.</p>
+
+<h3>6.1) The empty list</h3>
+<p>In Scheme, the empty list is written <code>()</code>. Until now, this was an error. From now on, <code>()</code> evaluates to an object that represents the empty list. You can choose this object, but it has to follow some rules:</p>
+<ul>
+<li>If we evaluate <code>()</code> more than once, the results are equal when we compare them with <code>==</code> in Python.</li>
+<li>It is not a number, and it is different from <code>#t</code> and <code>#f</code>.</li>
+<li>It is not an instance of <code>Pair</code>, because it has no <code>car</code> and no <code>cdr</code>.</li>
+</ul>
+<h4>Linked lists</h4>
+<p>In most dialects of LISP, lists are made of cons cells. A list is one of these two:</p>
+<ul>
+<li>the empty list, <code>()</code></li>
+<li>a cons cell. Its <code>car</code> is the first element of the list, and its <code>cdr</code> is another list, with all the other elements.</li>
+</ul>
+<p>For example:</p>
+<ul>
+<li><code>()</code> is the empty list.</li>
+<li><code>(cons 4 ())</code> is a list with one element, which is 4.</li>
+<li><code>(cons 4 (cons 2 (cons 6 ())))</code> is a list with the elements 4, 2 and 6, in this order.</li>
+</ul>
+<p>So every list, except the empty one, is a cons cell. But not every cons cell is a list. For example, <code>(cons 4 2)</code> is not.</p>
+<ask>Not sure why <code>(cons 4 2)</code> is not a list, but <code>(cons 4 (cons 2 ()))</code> is? Draw both of them as boxes with two halves and arrows between them. Then post your picture in the <strong>6-3 group</strong>, and ask if others would draw it in the same way.</ask>
+
+<h3>6.2) Functions for lists</h3>
+<p>It would be annoying to write so many <code>cons</code> every time we need a list. So there is a built-in function called <code>list</code>. It takes any number of arguments, and returns a linked list with these arguments, in order:</p>
+<ul>
+<li><code>(list)</code> is the same as <code>()</code></li>
+<li><code>(list 4)</code> is the same as <code>(cons 4 ())</code></li>
+<li><code>(list 4 2)</code> is the same as <code>(cons 4 (cons 2 ()))</code></li>
+<li>and so on.</li>
+</ul>
+<p>Then there are four more built-in functions. All of them have to work directly with instances of <code>Pair</code>. <strong>Do not change a linked list into a Python list or tuple</strong> along the way.</p>
+<ul>
+<li><code>(list? OBJECT)</code> takes any object. It returns <code>#t</code> if the object is a linked list, and <code>#f</code> if not.</li>
+<li><code>(length LIST)</code> returns the length of a list. If the argument is not a list, raise a <code>SchemeEvaluationError</code>.</li>
+<li><code>(list-ref CONS INDEX)</code> takes a cons cell and an index, and returns the element at this index. As in Python, the first element has the index 0. The index is never negative. If there is no element at this index, which means that it is not the <code>car</code> of a <code>Pair</code>, raise a <code>SchemeEvaluationError</code>.
+<p>For example, <code>(list-ref (list 7 3) 1)</code> is 3. The cons cell does not have to be a list, so <code>(list-ref (cons 7 3) 0)</code> is 7. But <code>(list-ref (cons 7 3) 1)</code> raises a <code>SchemeEvaluationError</code>.</p></li>
+<li><code>(append LIST1 LIST2 LIST3 ...)</code> takes any number of lists, and returns a new list with all their elements, one list after the other. With only one list, it returns a shallow copy of this list. Without arguments, it returns an empty list. If one of the arguments is not a list, raise a <code>SchemeEvaluationError</code>.
+<p>Be careful: this is not like <code>append</code> in Python. It does not change any of its arguments.</p></li>
+</ul>
+
+<h3>6.3) Example programs</h3>
+<p>Now we can write programs with lists. Here are two more functions for you. Later in this lab there will be <code>map</code>, <code>filter</code> and <code>reduce</code>, but do not use them here. Think of a recursive solution. If it is hard to find one, write a recursive function in Python first, and then translate it into Scheme.</p>
+<h4>Range</h4>
+<question id="range" kind="program"><p>Define the function <code>range</code>. It works like <code>range</code> in Python: it returns a list with the numbers that <code>range(start, stop, step)</code> has in Python. There are always three arguments, and <code>step</code> is always positive.</p><starter>(define (range start stop step)
+
+)</starter></question>
+<h4>Flatten</h4>
+<question id="flat" kind="program"><p>Define the function <code>flat</code>. You have written it in Python a few times: it takes a list <code>L</code>, and some of its elements can be lists, which can have lists in them, too, and so on. The result is one list with all the elements, but without any lists inside of it.</p><starter>(define (flat L)
+
+)</starter></question>
+
+<h3>6.4) What to do</h3>
+<p>Add <code>()</code> and the built-in functions <code>list</code>, <code>list?</code>, <code>length</code>, <code>list-ref</code> and <code>append</code> to your interpreter. Remember that none of them may use a Python list or tuple in place of a linked list. All of these names are normal names, so a program may give them new values.</p>
+<p class="lab-go"><a href="#workspace" data-run-part="Lists">Go to the editor for lists</a></p>
+
+<h2>7) More than one expression</h2>
+<p>Next is a built-in function called <code>begin</code>. It takes one or more arguments, and returns the last one.</p>
+<p>That sounds useless, but it is not. All the arguments are evaluated before the function is called, one after the other. So with <code>begin</code>, we can evaluate many expressions in a row. For example, the value of this is 30:</p>
+<pre><code class="nohighlight">(begin (define a 5) (define b 6) (* a b))</code></pre>
+
+<h2>8) Programs in files</h2>
+<p>Now we have lists, conditions and <code>begin</code>, and we can write real programs. But our REPL reads only one line at a time, and that is not nice for longer programs. It would be better to write them in files.</p>
+<p>Write a function <code>evaluate_file</code> in <code>lab.py</code>. It has two parameters:</p>
+<ul>
+<li>the name of a file, as a string</li>
+<li>a frame. This one is optional, as in <code>evaluate</code>.</li>
+</ul>
+<p>It evaluates the expression in the file, and returns the result. There is always exactly one expression in the file, but it can have many lines. If you do not remember how to read a file in Python, the <a href="https://docs.python.org/3/tutorial/inputoutput.html#reading-and-writing-files" target="_blank" rel="noopener">Python tutorial</a> explains it.</p>
+
+<h2>9) Command-line arguments</h2>
+<p>We would like to evaluate some files first, and then use the REPL with everything that they define. For this, we tell Python the names of the files when we start <code>lab.py</code>. So we do not write</p>
+<pre><code class="nohighlight">python3 lab.py</code></pre>
+<p>but something like this:</p>
+<pre><code class="nohighlight">python3 lab.py test_files/definitions.scm test_files/small_test5.scm</code></pre>
+<p>The words after <code>python3</code> are called <em>command-line arguments</em>. The reading about the <a href="/fall26/readings/command_line">command line</a> has more about them. In Python, we find them in the list <code>sys.argv</code>. In this example, it is:</p>
+<pre><code>['lab.py', 'test_files/definitions.scm', 'test_files/small_test5.scm']</code></pre>
+<p>Change the end of <code>lab.py</code>. If there are names of files on the command line, it should evaluate them in the initial frame, in order, and start the REPL after that. The REPL has to use the same frame, so pass the frame to it:</p>
+<pre><code>run_doctest = False
+run_repl = True
+
+…
+
+if run_repl:
+    # Make my_frame here, and evaluate the files in it.
+    SchemeREPL(sys.modules[__name__], verbose=True, repl_frame=my_frame).cmdloop()</code></pre>
+<p>Each file has only one expression. To try it, write a small file that defines a variable, and look whether the variable is there in the REPL.</p>
+<p>After that, <code>python3 lab.py test_files/definitions.scm</code> gives you a REPL with some useful functions. In the REPL on this page, you can choose files, too.</p>
+<div class="lab-note"><p>If only the test <em>command-line arguments</em> fails, look at the end of <code>lab.py</code>. <code>run_repl</code> has to be <code>True</code>, and <code>run_doctest</code> has to be <code>False</code>.</p></div>
+<p class="lab-go"><a href="#workspace" data-run-part="Files">Go to the editor for begin and files</a></p>
+
+<h2>10) Map, filter and reduce</h2>
+<p>Now we want three more functions for lists: <code>map</code>, <code>filter</code> and <code>reduce</code>. But this time, we do not write them in Python. We write them in Scheme! Read this section to the end before you begin.</p>
+<ul>
+<li><code>(map FUNCTION LINK)</code> takes a function and a linked list. It returns a new linked list with the results of calling the function on each element.
+<p>For example, <code>(map (lambda (n) (- n 1)) (list 5 8 2))</code> is a list with 4, 7 and 1.</p></li>
+<li><code>(filter FUNCTION LINK)</code> takes a function and a linked list. It returns a new linked list with only those elements for which the function returns true.
+<p>For example, <code>(filter (lambda (n) (&lt; n 6)) (list 5 8 2))</code> is a list with 5 and 2.</p></li>
+<li><code>(reduce FUNCTION LINK VAL)</code> takes a function, a linked list, and a value to begin with. It combines the value with all the elements, one after the other.
+<p>This is the hardest of the three, so let us look at an example: <code>(reduce - (list 5 8 2) 50)</code>. We begin with 50. We combine it with the first element, and <code>(- 50 5)</code> is 45. We combine this with the next element, and <code>(- 45 8)</code> is 37. Then we combine this with the last element, and <code>(- 37 2)</code> is 35. There are no more elements, so the result is 35.</p></li>
+</ul>
+<p>With these three, we can do the same things as with list comprehensions in Python. For example, in Python we could write:</p>
+<pre><code>sum([2 * n for n in numbers if n &gt; 10])</code></pre>
+<p>In Scheme, this is:</p>
+<pre><code class="nohighlight">(reduce + (map (lambda (n) (* 2 n)) (filter (lambda (n) (&gt; n 10)) numbers)) 0)</code></pre>
+<p>That is a lot for one line, but we can read it from the inside to the outside:</p>
+<ol>
+<li><code>filter</code> makes a list with only the numbers that are bigger than 10.</li>
+<li><code>map</code> makes a list with the doubles of these numbers.</li>
+<li><code>reduce</code> adds them all up.</li>
+</ol>
+<ask>If <code>reduce</code> does not make sense yet, do what the example does, but with a list of your own: write down the value after every step. You can also write all three functions in Python first, with recursion, and translate them after that. And if you get stuck in between, ask in the <strong>6-3 group</strong>. A second pair of eyes is worth a lot with so many parentheses!</ask>
+
+<h3>10.1) What to do</h3>
+<p>Write your definitions into the file <code>test_files/map_filter_reduce.scm</code>. On this page, it has its own editor, below the one for <code>lab.py</code>. Define <code>map</code>, <code>filter</code> and <code>reduce</code>, and any helper functions that you like. Remember that the file may contain only one expression.</p>
+<p>To try your functions on your computer, use:</p>
+<pre><code class="nohighlight">python3 lab.py test_files/map_filter_reduce.scm</code></pre>
+<p>On this page, choose <code>map_filter_reduce.scm</code> above the <a href="#_what_to_do">REPL</a>.</p>
+<p class="lab-go"><a href="#workspace" data-run-part="Map, filter, reduce">Go to the editor for map, filter and reduce</a></p>
+
+<h2>11) Changing variables</h2>
+<p>There are three special forms left. They all have to do with variables. When we have them, we can even write object-oriented programs in Scheme.</p>
+
+<h3>11.1) del</h3>
+<p><code>(del VAR)</code> deletes a variable. <code>VAR</code> is the name of the variable.</p>
+<ul>
+<li>If the name is bound in the current frame, remove it from this frame, and return the value it had.</li>
+<li>If it is not bound in the current frame itself, raise a <code>SchemeNameError</code>. This is also what happens if it is bound in a parent.</li>
+<li>If <code>VAR</code> is not a name, raise a <code>SchemeEvaluationError</code>.</li>
+</ul>
+<p>This only works correctly if the built-in functions are in a frame of their own, which is the parent of the initial frame, as <a href="/fall26/labs/lisp_1">Part 1</a> describes it.</p>
+
+<h3>11.2) let</h3>
+<p><code>let</code> makes local variables. It looks like this:</p>
+<pre><code class="nohighlight">(let ((VAR1 VAL1) (VAR2 VAL2) (VAR3 VAL3) ...) BODY)</code></pre>
+<p><code>VAR1</code>, <code>VAR2</code> and so on are names. <code>VAL1</code>, <code>VAL2</code> and so on are expressions for their values. Do the following:</p>
+<ol>
+<li>Evaluate all the values in the current frame.</li>
+<li>Make a new frame. Its parent is the current frame. Bind the names to the values in the new frame.</li>
+<li>Evaluate <code>BODY</code> in the new frame. This is the value of the whole expression.</li>
+</ol>
+<p>So the new variables exist only inside of <code>BODY</code>. For example:</p>
+<pre><code class="nohighlight">in&gt; (define c 100)
+  out&gt; 100
+in&gt; (let ((a 20) (b 3)) (- c a b))
+  out&gt; 77
+in&gt; a
+  EXCEPTION!!
+in&gt; b
+  EXCEPTION!!
+in&gt; c
+  out&gt; 100</code></pre>
+
+<h3>11.3) set!</h3>
+<p><code>set!</code> (say "set bang") changes the value of a variable that already exists. It looks like this:</p>
+<pre><code class="nohighlight">(set! VAR EXPR)</code></pre>
+<p>Do the following:</p>
+<ol>
+<li>Evaluate <code>EXPR</code> in the current frame.</li>
+<li>Find the nearest frame in which <code>VAR</code> is bound. Begin with the current frame, and go on with its parents. In the frame that you found, bind <code>VAR</code> to the new value.</li>
+</ol>
+<p>The value of the whole expression is the new value. If <code>VAR</code> is not bound in any of these frames, raise a <code>SchemeNameError</code>.</p>
+<p>Look at this example, and compare <code>set!</code> with <code>define</code>:</p>
+<pre><code class="nohighlight">in&gt; (define total 50)
+  out&gt; 50
+in&gt; (define (pay n) (set! total (- total n)))
+  out&gt; function object
+in&gt; (pay 8)
+  out&gt; 42
+in&gt; total
+  out&gt; 42
+in&gt; (define (pretend n) (define total (- total n)))
+  out&gt; function object
+in&gt; (pretend 30)
+  out&gt; 12
+in&gt; total
+  out&gt; 42</code></pre>
+<ask>Can you explain why <code>total</code> is still 42 at the end? Draw the frames for <code>(pay 8)</code> and <code>(pretend 30)</code> next to each other. This difference is the reason why objects work in our little language. If it is not clear yet, bring your drawing to the <strong>6-3 group</strong>.</ask>
+<p>Add all three to your interpreter. After that, all the tests should pass!</p>
+<p>The last tests are real programs in Scheme. One of them plays the game from the <a href="/fall26/labs/mice">Mice-sleeper lab</a>, on boards with any number of dimensions. Another one solves small Sudokus. You find both in the folder <code>test_files</code>, where they are nicer to read: <a href="/lab-files/lisp_2/test_files/mice.scm" target="_blank">mice.scm</a> and <a href="/lab-files/lisp_2/test_files/sudoku.scm" target="_blank">sudoku.scm</a>. Read them, try them in your REPL, or change them.</p>
+<p class="lab-go"><a href="#workspace" data-run-part="Changing variables">Go to the editor for variables</a></p>
+
+<h2>12) What you have done</h2>
+<p>Congratulations, you have written an interpreter! It can run programs of any size.</p>
+<p>We hope that it was fun. But there are also some important reasons for this lab:</p>
+<ul>
+<li>An interpreter, even one for a big language like Python, is only a program. It is not magic. With time and patience, you can write one yourself, and now you have done it.</li>
+<li>This is quite a big program. But it was possible to write it, because we did it in small steps.</li>
+<li>In this lab, you had to make many decisions about the design on your own.</li>
+<li>Our interpreter has a lot in common with the one for Python. Both of them split a program into tokens, parse it, and then evaluate it. And function calls and frames work almost in the same way. So you did not only learn something about Scheme, but also about Python.</li>
+</ul>
+<p>LISP also has a long history in Course 6 at MIT. John McCarthy invented it there in 1958, and Guy Steele and Gerald Jay Sussman developed Scheme there in the 1970s. For many years, the first programming course at MIT was taught in Scheme. Its book, <em>Structure and Interpretation of Computer Programs</em>, is still one of the most famous books about programming.</p>
+
+<h2>13) Your code</h2>
+<lab-finish></lab-finish>
+<lab-workspace from="lisp_1" also="test_files/map_filter_reduce.scm"></lab-workspace>
+
+<h2>14) If you want more</h2>
+<p>All of this is optional, and there are no tests for it. Keep a copy of your finished lab before you begin.</p>
+<h3>14.1) Tail-call optimization</h3>
+<p>Start a REPL with <code>definitions.scm</code>, and try <code>(fib 2000)</code>, or an even bigger number. What happens?</p>
+<p>Whenever our interpreter calls a function, <code>evaluate</code> calls itself. But Python allows only a certain number of calls inside of each other. And even without this limit, all these calls need a lot of memory.</p>
+<p>There is a very nice way to avoid this. It is called <em>tail-call optimization</em>. Look at your code: there are many places where <code>evaluate</code> ends with a single new call to <code>evaluate</code>, with another expression and maybe another frame. This is true for <code>if</code>, for example, and for calls of functions that the user made. In these cases, we do not need a new call. We can put a loop into <code>evaluate</code>, change the expression and the frame, and go on with the loop. It stops when there is a result.</p>
+<p>After this change, <code>(fib 10000)</code> should work, and also much bigger numbers.</p>
+<h3>14.2) More ideas</h3>
+<ul>
+<li>Check the syntax of all the special forms.</li>
+<li>Let the REPL read expressions with more than one line. If a line could be the beginning of a correct expression, ask for the next line. If it could not, report the error.</li>
+<li>Add a built-in function <code>display</code>. <code>(display EXPR)</code> prints the value of <code>EXPR</code> and returns it, which helps to find bugs.</li>
+<li>Allow more than one expression in the body of <code>lambda</code> and <code>let</code>, as if there was a <code>begin</code> around them.</li>
+<li>Add <code>set-car!</code>, which changes the first element of a cons cell. Then use it to write <code>set-list-ref</code> in Scheme.</li>
+<li>Add the special forms <code>quote</code> and <code>eval</code>. <code>(quote EXPR)</code> returns the expression without evaluating it, and <code>eval</code> evaluates such an expression. So <code>(eval (quote a))</code> is the same as <code>a</code>.</li>
+<li>Add strings. Be careful with comments: a <code>;</code> inside of a string does not begin a comment.</li>
+<li>Make your error messages as helpful as possible.</li>
+<li>Write more programs in Scheme. There are no loops, so this is excellent practice for recursion.</li>
+<li>Make it possible to use Python modules in Scheme, with functions that call <code>__import__</code> and <code>getattr</code>.</li>
+</ul>
+<lab-credit></lab-credit>

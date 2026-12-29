@@ -1,0 +1,9 @@
+(define (run job) (job))  ; => something
+(run (lambda () 31))  ; => 31
+(define (work) (run (lambda () 8)))  ; => something
+(run work)  ; => 8
+(run run)  ; => SchemeEvaluationError
+(run)  ; => SchemeEvaluationError
+(define (twice f n) (f (f n)))  ; => something
+(twice (lambda (n) (* n 10)) 4)  ; => 400
+(twice twice 4)  ; => SchemeEvaluationError

@@ -1,0 +1,9 @@
+(define (bigger a b) (if (> a b) a b))  ; => something
+(bigger 3 8)  ; => 8
+(bigger 8 3)  ; => 8
+(define (sign n) (if (equal? n 0) 0 (if (< n 0) -1 1)))  ; => something
+(sign -12)  ; => -1
+(sign 0)  ; => 0
+(sign (bigger -4 12))  ; => 1
+(define limit 10)  ; => 10
+(bigger limit (bigger 9.5 (+ limit 0.25)))  ; => 10.25

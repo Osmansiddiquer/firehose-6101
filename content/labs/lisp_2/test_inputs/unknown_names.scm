@@ -1,0 +1,11 @@
+price  ; => SchemeNameError
+(define price 3)  ; => 3
+price  ; => 3
+prices  ; => SchemeNameError
+(+ price prices)  ; => SchemeNameError
+(define total (* price tax))  ; => SchemeNameError
+total  ; => SchemeNameError
+(define tax 2)  ; => 2
+(define total (* price tax))  ; => 6
+total  ; => 6
+(unknown 1 2)  ; => SchemeNameError

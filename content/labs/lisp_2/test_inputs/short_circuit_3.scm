@@ -1,0 +1,2 @@
+(if (or (< (define a 9) (define a 5)) (< (define a 6) (define a 7)) (< (define a 1) (define a 2))) 1 0)  ; => 1
+a  ; => 7

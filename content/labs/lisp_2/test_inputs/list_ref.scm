@@ -1,0 +1,17 @@
+(list-ref (list 5 6 7) 0)  ; => 5
+(list-ref (list 5 6 7) 1)  ; => 6
+(list-ref (list 5 6 7) 2)  ; => 7
+(list-ref (list 5 6 7) 3)  ; => SchemeEvaluationError
+(list-ref (list 5 6 7) 50)  ; => SchemeEvaluationError
+(list-ref (list (list 1 2) (list 3 4)) 1)  ; => (3 4)
+(list-ref () 0)  ; => SchemeEvaluationError
+(list-ref (cons 5 6) 0)  ; => 5
+(list-ref (cons 5 6) 1)  ; => SchemeEvaluationError
+(list-ref (cons 5 (cons 6 7)) 1)  ; => 6
+(list-ref (cons 5 (cons 6 7)) 2)  ; => SchemeEvaluationError
+(list-ref 5 0)  ; => SchemeEvaluationError
+(list-ref)  ; => SchemeEvaluationError
+(list-ref (list 5 6))  ; => SchemeEvaluationError
+(list-ref (list 5 6) 0 1)  ; => SchemeEvaluationError
+(define (list-ref a) (+ a 1))  ; => something
+(list-ref 6)  ; => 7

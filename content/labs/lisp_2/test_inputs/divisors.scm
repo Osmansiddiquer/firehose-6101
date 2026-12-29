@@ -1,0 +1,10 @@
+(define (divides? a b) (if (equal? b 0) #t (if (< b a) #f (divides? a (- b a)))))  ; => something
+(define (divisors-from a n) (if (equal? a n) (list n) (if (divides? a n) (cons a (divisors-from (+ a 1) n)) (divisors-from (+ a 1) n))))  ; => something
+(define (divisors n) (divisors-from 1 n))  ; => something
+(divisors 12)  ; => (1 2 3 4 6 12)
+(divisors 13)  ; => (1 13)
+(define (prime? n) (equal? (length (divisors n)) 2))  ; => something
+(define (primes start stop) (if (equal? start stop) () (let ((others (primes (+ start 1) stop))) (if (prime? start) (cons start others) others))))  ; => something
+(primes 1 24)  ; => (2 3 5 7 11 13 17 19 23)
+others  ; => SchemeNameError
+a  ; => SchemeNameError

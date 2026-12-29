@@ -1,0 +1,15 @@
+(define 7.8.9 (* 5 2))  ; => 10
+(define (1+2 , ? %) (- % (+ ? ,)))  ; => something
+(1+2 7.8.9 0.5 20)  ; => 9.5
+(define --1 3)  ; => 3
+(define 'a "b")  ; => SchemeNameError
+(define "b" 4)  ; => 4
+(define 'a "b")  ; => 4
+(+ 'a --1)  ; => 7
+(define + 6)  ; => 6
+(define - 7)  ; => 7
+(define * 8)  ; => 8
+(define / +)  ; => 6
+(define + (lambda (a) a))  ; => something
+(+ /)  ; => 6
+(- *)  ; => SchemeEvaluationError

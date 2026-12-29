@@ -1,0 +1,12 @@
+(define total (+ (define a (* 3 (define b (- (define c 9) 2)))) 1))  ; => 22
+total  ; => 22
+a  ; => 21
+b  ; => 7
+c  ; => 9
+(define (switch a b) ((define * +) (* a b) b))  ; => something
+(switch 5 4)  ; => 13
+(* 5 4)  ; => 20
+(define (late n) (((define (helper) (define + -))) (+ n 1) (* n 2)))  ; => something
+(late 10)  ; => -9
+(+ 10 1)  ; => 11
+helper  ; => SchemeNameError

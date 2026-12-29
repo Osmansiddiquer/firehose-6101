@@ -66,11 +66,12 @@
   }).catch(() => {});
   draw();
 
-  find("download").onclick = () => {
-    const url = URL.createObjectURL(new Blob([area.value], {type: "text/x-python"}));
-    el("a", {href: url, download: "lab.py"}).click();
+  const save = (name, text) => {
+    const url = URL.createObjectURL(new Blob([text], {type: "text/plain"}));
+    el("a", {href: url, download: name}).click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
+  find("download").onclick = () => save("lab.py", area.value);
   find("upload").onchange = async ({target}) => {
     const file = target.files[0];
     if (file && (area.value === starter || confirm("Replace the code in the editor with this file?"))) set(await file.text());
@@ -88,6 +89,34 @@
     const code = old.split(/^if __name__ ==/m)[0].trimEnd() + "\n";
     set(area.value.replace(marker, () => code));
   };
+
+  /* ---- a second file, if the lab has one ---- */
+  const second = root.querySelector("[data-second-file]"), more = second?.querySelector("textarea");
+  // What Python needs for every request: the code, and the second file.
+  const student = () => ({source: area.value, ...(second && {extra: {[second.dataset.secondFile]: more.value}})});
+  if (second) {
+    const path = second.dataset.secondFile, short = path.split("/").pop(), first = more.value, say = second.querySelector("[role=status]");
+    const place = key.then(k => k.replace("lab.py", short));
+    let edited = false;
+    const keep = async () => {
+      edited = true;
+      try { localStorage.setItem(await place, more.value); say.textContent = "Saved in this browser"; }
+      catch { say.textContent = "Not saved: this browser is blocking storage. Download your file."; }
+    };
+    const replace = text => { more.value = text; keep(); };
+    more.addEventListener("input", keep);
+    place.then(name => {
+      const old = localStorage.getItem(name);
+      if (old !== null && !edited) { more.value = old; say.textContent = "Restored from this browser"; }
+    }).catch(() => {});
+    second.querySelector("[data-second-download]").onclick = () => save(short, more.value);
+    second.querySelector("[data-second-upload]").onchange = async ({target}) => {
+      const file = target.files[0];
+      if (file && (more.value === first || confirm(`Replace the text of ${short} with this file?`))) replace(await file.text());
+      target.value = "";
+    };
+    second.querySelector("[data-second-reset]").onclick = () => { if (confirm(`Replace your ${short} with the original?`)) replace(first); };
+  }
 
   /* ---- running ---- */
   let texts = null;
@@ -149,7 +178,7 @@
   };
   async function runTests() {
     let left = (await names).filter(t => !part.value || t.part === part.value);
-    const total = left.length, done = [], began = performance.now(), groups = new Map(), source = area.value;
+    const total = left.length, done = [], began = performance.now(), groups = new Map(), code = student();
     results.replaceChildren(el("div", {className: "lab-summary", textContent: `Running ${total} tests…`}));
     const add = test => {
       done.push(test);
@@ -164,7 +193,7 @@
     while (left.length) {
       let current = null;
       try {
-        const reply = await python({source, names: left.map(t => t.name)}, step => {
+        const reply = await python({...code, names: left.map(t => t.name)}, step => {
           if (step.starting) { current = step.starting; status.textContent = `Running test ${done.length + 1} of ${total}…`; }
           if (step.test) add(step.test);
         });
@@ -182,7 +211,7 @@
   async function runFile() {
     results.replaceChildren();
     const pictures = el("div", {className: "lab-pictures"});
-    const reply = await python({source: area.value, only_run: true}, ({picture, label}) =>
+    const reply = await python({...student(), only_run: true}, ({picture, label}) =>
       pictures.append(el("figure", {}, el("img", {src: "data:image/png;base64," + picture, alt: label}), el("figcaption", {}, label + " ", el("a", {href: "data:image/png;base64," + picture, download: label.replace(/\W+/g, "_") + ".png", textContent: "Download"})))));
     if (reply.message) note(reply.message, reply.output);
     else note(reply.output ? "Output:" : pictures.children.length ? "Pictures:" : "Your code ran and printed nothing.", reply.output);
@@ -207,7 +236,7 @@
     const ask = request => last = last.catch(() => {}).then(async () => {
       const show = text => { problem.textContent = text; problem.hidden = !text; };
       try {
-        const reply = await firehosePython({module: "labs", files, request: {source: area.value, gui: request}, status: text => { say.textContent = text; }});
+        const reply = await firehosePython({module: "labs", files, request: {...student(), gui: request}, status: text => { say.textContent = text; }});
         show([reply.message, reply.output && "Your code printed:\n" + reply.output].filter(Boolean).join("\n\n"));
         if (reply.message) throw Error(reply.message);
         return reply.view;

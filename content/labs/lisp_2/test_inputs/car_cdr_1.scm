@@ -1,0 +1,13 @@
+(car (cons 4 5))  ; => 4
+(cdr (cons 4 5))  ; => 5
+(cdr (cons 1 (cons 2 3)))  ; => (2 . 3)
+(car (cdr (cons 1 (cons 2 3))))  ; => 2
+(car (car (cons (cons 6 7) 8)))  ; => 6
+(car)  ; => SchemeEvaluationError
+(cdr)  ; => SchemeEvaluationError
+(car 4)  ; => SchemeEvaluationError
+(cdr 4)  ; => SchemeEvaluationError
+(car car)  ; => SchemeEvaluationError
+(car (cons 1 2) (cons 3 4))  ; => SchemeEvaluationError
+(cdr (cons 1 2) (cons 3 4))  ; => SchemeEvaluationError
+(car (cdr (cons 4 5)))  ; => SchemeEvaluationError

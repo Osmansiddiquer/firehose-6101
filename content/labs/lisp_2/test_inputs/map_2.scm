@@ -1,0 +1,9 @@
+(define (factorial n) (if (< n 2) 1 (* n (factorial (- n 1)))))  ; => something
+(map factorial (list 0 1 5 3))  ; => (1 1 120 6)
+(define n 50)  ; => 50
+(map (lambda (link) (map (lambda (x) (+ x n)) link)) (list (list 1 2) () (list 3)))  ; => ((51 52) () (53))
+(define f 60)  ; => 60
+(map (lambda (x) (- f x)) (list 1 2))  ; => (59 58)
+(map length (list () (list 1) (list () ())))  ; => (0 1 2)
+n  ; => 50
+f  ; => 60

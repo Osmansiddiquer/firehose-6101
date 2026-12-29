@@ -1,0 +1,13 @@
+(begin 5)  ; => 5
+(begin 5 6 7)  ; => 7
+(begin (define a 4) (define b (+ a 1)) (* a b))  ; => 20
+a  ; => 4
+b  ; => 5
+(begin (define (half n) (/ n 2)) (half 9))  ; => 4.5
+(half 3)  ; => 1.5
+(+ (begin 1 2) (begin 3 4))  ; => 6
+((begin 7 +) 2 3)  ; => 5
+(begin list cons car)  ; => something
+(begin (define a 100) (unknown) (define a 200))  ; => SchemeNameError
+a  ; => 100
+(begin)  ; => SchemeEvaluationError

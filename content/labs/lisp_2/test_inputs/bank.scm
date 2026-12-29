@@ -1,0 +1,17 @@
+(define (make-account money) (let ((visits 0)) (begin (define (change amount) (begin (set! visits (+ visits 1)) (if (< (+ money amount) 0) money (set! money (+ money amount))))) (define (report) (list money visits)) (list change report))))  ; => something
+(define ada (make-account 100))  ; => (something something)
+(define bo (make-account 20))  ; => (something something)
+(define (change account amount) ((car account) amount))  ; => something
+(define (report account) ((car (cdr account))))  ; => something
+(change ada -30)  ; => 70
+(change bo 5)  ; => 25
+(change bo -60)  ; => 25
+(report ada)  ; => (70 1)
+(report bo)  ; => (25 2)
+(define (move from to amount) (let ((before (car (report from)))) (if (< before amount) (list 0 before) (begin (change from (- 0 amount)) (change to amount) (list 1 (car (report from)))))))  ; => something
+(move ada bo 50)  ; => (1 20)
+(move ada bo 50)  ; => (0 20)
+(report ada)  ; => (20 2)
+(report bo)  ; => (75 3)
+money  ; => SchemeNameError
+visits  ; => SchemeNameError

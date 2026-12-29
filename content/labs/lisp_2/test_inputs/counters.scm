@@ -1,0 +1,14 @@
+(define count 100)  ; => 100
+(define (make-counter count) (lambda (step) (set! count (+ count step))))  ; => something
+(define clicks (make-counter 0))  ; => something
+(define points (make-counter 50))  ; => something
+(clicks 1)  ; => 1
+(clicks 1)  ; => 2
+(points 25)  ; => 75
+(clicks 1)  ; => 3
+count  ; => 100
+(points -5)  ; => 70
+(+ (clicks 10) (points 10) (clicks 10))  ; => 116
+(clicks 0)  ; => 23
+(points 0)  ; => 80
+count  ; => 100

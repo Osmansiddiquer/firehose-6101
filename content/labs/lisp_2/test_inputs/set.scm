@@ -1,0 +1,15 @@
+(define a 5)  ; => 5
+(set! a 8)  ; => 8
+a  ; => 8
+(define (change n) (set! a (+ a n)))  ; => something
+(change 10)  ; => 18
+a  ; => 18
+(set! b 1)  ; => SchemeNameError
+b  ; => SchemeNameError
+((lambda (a) (begin (set! a 100) (+ a 1))) 2)  ; => 101
+a  ; => 18
+(define (shadow n) (define a n))  ; => something
+(shadow 77)  ; => 77
+a  ; => 18
+((set! a +) 3 4)  ; => 7
+(a 5 6)  ; => 11

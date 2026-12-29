@@ -31,7 +31,10 @@ def describe(lab, value):
         return repr(value)
     if not hasattr(lab, "Pair"):
         return "something"
-    empty = lab.evaluate(lab.parse(["(", ")"]))
+    try:
+        empty = lab.evaluate(lab.parse(["(", ")"]))
+    except SchemeError:  # there is no empty list yet
+        empty = object()
     parts, link = [], value
     while isinstance(link, lab.Pair):
         parts.append(describe(lab, link.car))

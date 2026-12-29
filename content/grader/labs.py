@@ -7,6 +7,7 @@ import base64
 import importlib
 import io
 import json
+import os
 import sys
 import types
 from contextlib import redirect_stdout
@@ -17,6 +18,7 @@ from meter import Meter, compile_metered, explain_error, measure
 EMIT = None  # set by the site: receives JSON text while tests run
 TESTS = []
 METER = Meter()
+LOADED = {}  # the text of lab.py
 RUNAWAY = 60_000_000
 
 
@@ -51,6 +53,7 @@ def steps(func, limit=RUNAWAY):
 
 def load(source, speed=False, name="lab"):
     """Run the student's file as a module and return it."""
+    LOADED["source"] = source
     module = types.ModuleType(name)
     module.__file__ = "lab.py"
     if speed:
@@ -61,6 +64,24 @@ def load(source, speed=False, name="lab"):
     sys.modules[name] = module
     exec(code, module.__dict__)
     return module
+
+
+def run_program(arguments, typed):
+    """
+    Run lab.py like "python3 lab.py argument ...", with some lines of text
+    that are typed while it runs. Return what it prints.
+    """
+    old = sys.argv, sys.stdin, sys.modules["__main__"]
+    out = io.StringIO()
+    try:
+        sys.argv, sys.stdin = ["lab.py", *arguments], io.StringIO(typed)
+        with redirect_stdout(out):
+            load(LOADED["source"], name="__main__")
+    except SystemExit:
+        pass
+    finally:
+        sys.argv, sys.stdin, sys.modules["__main__"] = old
+    return out.getvalue()
 
 
 def clip(text):
@@ -103,25 +124,29 @@ def run_case(case):
 CURRENT = {}
 
 
-def use_gui(source, request):
+def use_gui(source, request, extra=None):
     """Answer one request from the lab's page (gui.js), using the student's code."""
     def answer():
-        if CURRENT.get("source") != source:
-            CURRENT.update(source=source, lab=load(source))
+        if CURRENT.get("code") != (source, extra):
+            CURRENT.update(lab=load(source), code=(source, extra))
         CURRENT["view"] = importlib.import_module("gui").respond(CURRENT["lab"], request)
     CURRENT["view"] = None
     _, message, output = attempt(answer)
     return {"message": message, "output": output, "view": None if message else CURRENT["view"]}
 
 
-def grade(source, names=None, only_run=False, gui=None):
+def grade(source, names=None, only_run=False, gui=None, extra=None):
     """Yield one result at a time through EMIT and return a summary."""
+    for name, text in (extra or {}).items():  # other files that the student writes
+        os.makedirs(os.path.dirname(name) or ".", exist_ok=True)
+        with open(name, "w", encoding="utf-8") as file:
+            file.write(text)
     def emit(**value):
         if EMIT:
             EMIT(json.dumps(value))
 
     if gui is not None:
-        return use_gui(source, gui)
+        return use_gui(source, gui, extra)
     if only_run:
         sys.stdin = io.StringIO()  # nobody can type here, so input() ends at once
         labkit.DISPLAY = lambda png, label: emit(picture=base64.b64encode(png).decode(), label=label)

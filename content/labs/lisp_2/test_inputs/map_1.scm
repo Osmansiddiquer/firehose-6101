@@ -1,0 +1,9 @@
+(map (lambda (n) (* n n)) (list 1 2 3 4))  ; => (1 4 9 16)
+(map (lambda (n) (- 0 n)) ())  ; => ()
+(define numbers (list 5 -1 0.5))  ; => (5 -1 0.5)
+(map (lambda (n) (+ n 10)) numbers)  ; => (15 9 10.5)
+numbers  ; => (5 -1 0.5)
+(define (minus n) (- 0 n))  ; => something
+(map minus (map minus numbers))  ; => (5 -1 0.5)
+(map car (list (list 1 2) (list 3) (cons 4 5)))  ; => (1 3 4)
+(map minus 7)  ; => SchemeEvaluationError

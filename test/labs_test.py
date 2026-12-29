@@ -2,7 +2,7 @@
 
 Reference solutions are kept out of this public repository. To check them too,
 set LAB_SOLUTIONS to a folder with files named <lab>.py, and optionally
-<lab>.wrong.json: a list of [text to replace, new text, words expected in a
+<lab>.wrong.json, and a folder <lab> with other files that students write. The first is a list of [text to replace, new text, words expected in a
 failure message, words that pick the tests to run (optional)].
 """
 import json
@@ -30,6 +30,8 @@ def run(lab, source=None, words=""):
             shutil.copy(ROOT / "grader" / tool, work)
         if source is not None:
             (work / "lab.py").write_text(source)
+            if Path(SOLUTIONS, lab.name).is_dir():
+                shutil.copytree(Path(SOLUTIONS, lab.name), work, dirs_exist_ok=True)
         try:
             done = subprocess.run([sys.executable, "test.py", *words.split()], cwd=work, capture_output=True, text=True, timeout=60)
         except subprocess.TimeoutExpired:

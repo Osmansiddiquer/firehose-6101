@@ -1,0 +1,13 @@
+(define tree (cons (cons 1 (cons 2 3)) (cons (cons 4 5) 6)))  ; => ((1 2 . 3) (4 . 5) . 6)
+(cdr (car tree))  ; => (2 . 3)
+(car (cdr (car tree)))  ; => 2
+(car (car (cdr tree)))  ; => 4
+(cdr (cdr tree))  ; => 6
+(define (swap pair) (cons (cdr pair) (car pair)))  ; => something
+(swap (cons 1 2))  ; => (2 . 1)
+(car (swap tree))  ; => ((4 . 5) . 6)
+(swap (swap tree))  ; => ((1 2 . 3) (4 . 5) . 6)
+(+ 1 cdr)  ; => SchemeEvaluationError
+(define cdr 5)  ; => 5
+(+ 1 cdr)  ; => 6
+(cdr tree)  ; => SchemeEvaluationError

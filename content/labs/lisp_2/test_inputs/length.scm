@@ -1,0 +1,15 @@
+(length ())  ; => 0
+(length (list 5))  ; => 1
+(length (list 4 5 6 7 8 9))  ; => 6
+(length (list () () ()))  ; => 3
+(length (list (list 1 2 3) (list 4 5)))  ; => 2
+(length (cons 1 (list 2 3)))  ; => 3
+(length (cdr (list 1 2 3)))  ; => 2
+(length 3)  ; => SchemeEvaluationError
+(length (cons 1 2))  ; => SchemeEvaluationError
+(length (cons 1 (cons 2 3)))  ; => SchemeEvaluationError
+(length)  ; => SchemeEvaluationError
+(length (list 1) (list 2))  ; => SchemeEvaluationError
+(length unknown)  ; => SchemeNameError
+(define length 8)  ; => 8
+(* length 2)  ; => 16

@@ -1,0 +1,12 @@
+(cons 4 5)  ; => (4 . 5)
+(cons (+ 1 2) (cons 8 9))  ; => (3 8 . 9)
+(cons (cons 1 2) (cons 3 4))  ; => ((1 . 2) 3 . 4)
+(define pair (cons 6 7))  ; => (6 . 7)
+pair  ; => (6 . 7)
+(cons pair pair)  ; => ((6 . 7) 6 . 7)
+(cons)  ; => SchemeEvaluationError
+(cons 4)  ; => SchemeEvaluationError
+(cons 4 5 6)  ; => SchemeEvaluationError
+(define cons -)  ; => something
+(cons 4 5 6)  ; => -7
+pair  ; => (6 . 7)
