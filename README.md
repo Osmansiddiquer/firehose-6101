@@ -1,0 +1,22 @@
+# Firehose 6.101
+
+Fundamentals of Programming (6.101), an independent course platform for the Firehose OCW community. [Live course](https://firehose-6101.vercel.app).
+
+## What it includes
+
+- Genuine CAT-SOOP-rendered course interface; 15 licensed readings with 131 restored interactive practice controls and 46 independently derived practice checks. Other prompts support self-assessment. Input is saved locally in the browser.
+- All 11 labs have independently written implementation guides, a local Python editor, autosave/export, and browser-based execution of the original publicly distributed tests using Pyodide.
+- Start lab transfers the official starter ZIP on demand from the course provider. No ZIP archives or student solutions are stored in this repository; a manual import fallback is available.
+- Invitation-only access and optional private server-side records of test outcomes. Student source and answers stay on the device. Local test ratio defaults to 1. Remote grading is not configured; private staff tests are not reproduced. The efficiency rule currently calibrated for image inversion uses machine-neutral operation growth, not wall-clock thresholds.
+
+## Deploy and run
+
+Runtime settings: FIREHOSE_INVITE_CODE (random at least 16 characters), independent FIREHOSE_SESSION_SIGNING_KEY (at least 32 characters), FIREHOSE_LOCAL_TEST_RATIO (1), and a connected PRIVATE Vercel Blob store (standard BLOB_READ_WRITE_TOKEN or supported OIDC). Never store these secrets in Git. Deploy on Node 22, no framework preset. Routes are gated by the server handler; do not put the payload in a public directory.
+
+Run `npm ci` and `npm test`. This tests the entrypoint against simulated private storage and checks invitation, session and recovery behavior. The generated payload modules in lib/ contain CAT-SOOP pages and assets; the editable lab and practice data, scripts and source-base/ provide the build inputs.
+
+To regenerate: copy source-base/native/source to a temporary native build directory, obtain the matching unmodified CAT-SOOP engine from https://py.mit.edu/_util/source.zip (19.0.6+git.74.29693f45; confirm version and source notices), extract into its catsoop-src directory, then create a Python 3.12 virtual environment and install requirements. Run build_course.py from that directory. Run source-base/scripts/render_native.py with the temporary native build directory as argument using that environment, from the source-base directory; create dist/server under source-base and run its scripts/bundle.py. Run build_payload.py source-base with the same environment (install lxml if needed). Generated pages and assets are compressed into lib/part-*.mjs; all route access still requires the invite.
+
+## Licensing
+
+Source integration: AGPL v3+. See LICENSES.md and upstream license notices. MIT 6.101 Fall 2026 readings are adapted under their stated CC BY-SA 4.0 terms, credited on each page. Lab guides are independently written; original publicly distributed starter archives and additional resources are linked or transferred directly on request. No private student submission, instructor-only material, or credentials belong in this repo. Firehose is not affiliated with MIT.
