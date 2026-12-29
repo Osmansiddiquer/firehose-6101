@@ -1,0 +1,254 @@
+<h1 class="cs_content_header">Frugal Sheets</h1>
+
+<h2>1) Getting started</h2>
+<p>In this lab you write a spreadsheet program. You will use classes, and graphs of objects that point at each other. Read about <a href="/fall26/readings/classes">custom types</a> and about <a href="/fall26/readings/inheritance">inheritance</a> before you start.</p>
+<lab-start></lab-start>
+<h3>1.1) Rules</h3>
+<ul>
+<li>Do not add any imports to <code>lab.py</code>.</li>
+<li>All the code in the lab should be your own.</li>
+<li>Each test may take up to 30 seconds in the browser.</li>
+</ul>
+
+<h2>2) Introduction</h2>
+<p>You have probably used a spreadsheet before: a grid of cells, and in every cell there is a formula. The program works out the formula and shows its value. What makes a spreadsheet so useful is that a formula can use the values of other cells. If you change one cell, all the cells that depend on it change too, all by themselves.</p>
+<p>In this lab you build the engine behind this. Here is a small example of what it will do:</p>
+<pre><code>&gt;&gt;&gt; s = Spreadsheet()
+&gt;&gt;&gt; s["A1"] = "3"
+&gt;&gt;&gt; s["B1"] = "4"
+&gt;&gt;&gt; s["C1"] = "A1 * B1"
+&gt;&gt;&gt; s["C1"].formula
+'A1 * B1'
+&gt;&gt;&gt; s["C1"].value
+12</code></pre>
+<p>If we change <code>A1</code> now, the value of <code>C1</code> changes as well:</p>
+<pre><code>&gt;&gt;&gt; s["A1"] = "10"
+&gt;&gt;&gt; s["C1"].formula
+'A1 * B1'
+&gt;&gt;&gt; s["C1"].value
+40</code></pre>
+<p>And if there were another cell that used <code>C1</code>, it would change too, and so on.</p>
+<p>So the main question of this lab is: which cell depends on which, and how do we pass on a change without doing more work than necessary? At the end, you will have a spreadsheet that you can use in the browser.</p>
+
+<h2>3) The parts</h2>
+<p>We begin with two classes. An instance of <code>Cell</code> is one cell, and an instance of <code>Spreadsheet</code> is the whole sheet. Both are in <code>lab.py</code>, but their methods are not written yet.</p>
+<p>There are quite a few pieces. We start with a very simple version, and add one thing after the other. Do not worry if you cannot see the whole picture yet.</p>
+
+<h2>4) Cells and sheets</h2>
+<p>For now, a formula is just an expression like <code>"6 * 7"</code>, without any other cells in it. By the end of this section, you will be able to put cells into a sheet and get their values.</p>
+
+<h3>4.1) A cell</h3>
+<p>Every <code>Cell</code> has these attributes:</p>
+<ul>
+<li><code>name</code> is a string with the name of the cell, such as <code>"A1"</code>.</li>
+<li><code>sheet</code> is the <code>Spreadsheet</code> that the cell belongs to.</li>
+<li><code>formula</code> is a string with a Python expression.</li>
+<li><code>value</code> is the result of that expression. It can be any Python object.</li>
+</ul>
+<p>And it has these methods:</p>
+<ul>
+<li><code>c.set_formula(f)</code> changes the formula of the cell <code>c</code> to <code>f</code>, and nothing else.</li>
+<li><code>c.update_value()</code> evaluates the formula, changes the value of <code>c</code> to the result, and also returns it.</li>
+<li><code>c.update_and_propagate()</code> changes the value in the same way. But it returns a dictionary that maps the name of <code>c</code> to the new value.</li>
+</ul>
+<p>To evaluate a string as Python code, use the built-in function <a href="https://docs.python.org/3/library/functions.html#eval" target="_blank" rel="noopener"><code>eval</code></a>. For example, <code>eval("6 * 7")</code> is <code>42</code>.</p>
+<p>You can write these three methods now. Then the first test, <em>a cell on its own</em>, should pass.</p>
+
+<h3>4.2) The names of cells</h3>
+<p>The name of a cell begins with one or more upper-case letters (A to Z), which stand for the column. Then come one or more digits, which stand for the row. So <code>A1</code>, <code>B3</code> and <code>AA10</code> are names of cells.</p>
+<p>Write the function <code>split_column_and_row(name)</code>. It takes a name apart, and returns a tuple with the column and the row:</p>
+<pre><code>&gt;&gt;&gt; split_column_and_row("D12")
+('D', 12)
+&gt;&gt;&gt; split_column_and_row("BC7")
+('BC', 7)</code></pre>
+<p>If the name does not have this form, raise a <code>BadCellName</code> exception. This exception is already defined in <code>lab.py</code>. You raise an exception like this:</p>
+<pre><code>raise BadCellName("a message that explains what is wrong")</code></pre>
+<p>Strings have a number of methods that can help, for example <code>isascii</code>, <code>isalpha</code>, <code>isdigit</code> and <code>isupper</code>.</p>
+<p>Now the second test should pass, too.</p>
+
+<h3>4.3) A spreadsheet</h3>
+<p>A <code>Spreadsheet</code> has one attribute, <code>cells</code>. This is a dictionary. Its keys are tuples like <code>("A", 1)</code>, just as <code>split_column_and_row</code> returns them, and its values are the cells.</p>
+<p>We want to use a spreadsheet a bit like a dictionary. For this, Python has special methods:</p>
+<ul>
+<li><code>s[name] = formula</code> calls <code>s.__setitem__(name, formula)</code>. It changes the formula of the cell with that name, and updates its value. If there is no such cell yet, make a new one first.</li>
+<li><code>s[name]</code> calls <code>s.__getitem__(name)</code>. It returns the cell with that name, or <code>None</code> if there is none.</li>
+<li><code>name in s</code> calls <code>s.__contains__(name)</code>. It returns <code>True</code> if there is a cell with that name, and <code>False</code> if not.</li>
+<li><code>del s[name]</code> calls <code>s.__delitem__(name)</code>. It removes the cell from the spreadsheet. If there is no such cell, it raises an <code>IllegalOperation</code> exception with a helpful message.</li>
+</ul>
+<p>Write these four methods. Then all the tests of the first part should pass.</p>
+<p>When you look for a mistake, it helps to see what is in a cell or a sheet. So you may want to write a <code>__str__</code> or <code>__repr__</code> method of your own.</p>
+<p class="lab-go"><a href="#workspace" data-run-part="Cells">Go to the editor for the cells</a></p>
+
+<h2>5) See it work</h2>
+<p>Your spreadsheet is ready for a first try. Press the button to load the code from the editor below. Then write a formula like <code>50 + 76</code> into one of the white fields, and press Enter. The value should appear above it. Other Python expressions work as well. If you empty a field, the cell is deleted.</p>
+<lab-gui></lab-gui>
+<p>On your computer, run <code>python3 server.py</code> and open <code>http://localhost:6101</code>.</p>
+<p>Before you go on, take a moment to think about <code>Cell</code> and <code>Spreadsheet</code>. What does each of them do, and how do the tests use them? Everything that follows is built on top of this.</p>
+<ask>Is it clear to you why there are two methods that update the value of a cell? If not, do not worry, it becomes clear in the next section. But if you are unsure what a <code>Cell</code> knows and what a <code>Spreadsheet</code> knows, ask in the <strong>6-3 group</strong> now.</ask>
+
+<h2>6) Cells that use other cells</h2>
+<p>Now comes the interesting part. If the formula of a cell contains the name of another cell, like <code>A1</code>, we want to put in the value of that cell.</p>
+
+<h3>6.1) Changes in Cell</h3>
+<p>To pass on a change, a cell has to know who is interested in it. So every cell gets a new attribute, <code>dependents</code>. It is a set of all the cells whose formula uses this cell directly. For example, if the formula of <code>B1</code> is <code>"A1 + 20"</code> and the formula of <code>C1</code> is <code>"A1 * 10"</code>, then the <code>dependents</code> of <code>A1</code> are <code>B1</code> and <code>C1</code>. Note that the set contains the <code>Cell</code> objects, and not their names. For a new cell, it is empty.</p>
+<p>With this, <code>A1</code> knows that it has to tell <code>B1</code> and <code>C1</code> about its new value.</p>
+<p>The methods have to take care of this attribute:</p>
+<ul>
+<li><p><code>set_formula</code> now has more to do. <em>Before</em> it changes the formula, it removes this cell from the <code>dependents</code> of all the cells that the old formula used. <em>After</em> that, it adds this cell to the <code>dependents</code> of all the cells that the new formula uses.</p>
+<p>How do you find out which cells a formula uses? There is a helper function for this in <code>lab.py</code>. <code>get_sources(formula)</code> returns a set with all the names in a formula that look like cells.</p>
+<p>If the new formula uses a cell that does not exist yet, create it. It can keep the formula <code>"0"</code> that every new cell has.</p></li>
+<li><p><code>update_value</code> still evaluates the formula. But now it has to tell Python the values of all the cells in it. You can give <code>eval</code> a dictionary as a second argument. It maps names to values: <code>eval("A1 + 1", {"A1": 5})</code> is <code>6</code>.</p></li>
+<li><p><code>update_and_propagate</code> now also passes on the change. It updates this cell, and then all the cells that depend on it, and the cells that depend on those, and so on. It returns a dictionary with all these updates. The keys are the names of the cells, and the values are their new values. Do not update any cells that do not have to change.</p>
+<p>Do not think about speed yet. Write it in the most direct way. We will come back to it later.</p></li>
+</ul>
+
+<h3>6.2) Changes in Spreadsheet</h3>
+<ul>
+<li><code>s[name] = formula</code> now updates the cell <em>and</em> everything that depends on it.</li>
+<li><code>del s[name]</code> gets a new rule. If another cell uses this cell, we cannot delete it. For example, if the formula of <code>B1</code> is <code>"A1 + 10"</code>, then <code>del s["A1"]</code> raises an <code>IllegalOperation</code> exception. And after a cell has been deleted, no other cell should try to pass on its changes to it.</li>
+</ul>
+
+<h3>6.3) Docstrings and tests</h3>
+<p>Your methods now do more than their docstrings say. Change the docstrings, so that they are right again.</p>
+<p>The tests for <em>Dependencies</em> should pass now. Then go back to the page in section 5, and reload it with the button. Put <code>A1 + 10</code> into one cell, and then change <code>A1</code>. Build a long chain of cells, and watch how they all change at once.</p>
+<p>Remember that a value can be any Python object. It can even be a function. Try <code>lambda x: x ** 2</code> in <code>A1</code>, and <code>A1(12)</code> in another cell.</p>
+<p class="lab-go"><a href="#workspace" data-run-part="Dependencies">Go to the editor for the dependencies</a></p>
+<ask>Here every object points at other objects, and it is easy to get lost. Draw three cells, with arrows for <code>dependents</code>. Then change one formula, and change the arrows. If your code does not do what your drawing does, share both in the <strong>6-3 group</strong>.</ask>
+
+<h2>7) Whole rows and columns</h2>
+<p>The heart of the spreadsheet is done. There is one more thing that people often need: a formula that uses many cells at once, like the sum of a column. We will allow a formula to use a whole row or a whole column.</p>
+<p>These have special names, and <code>get_sources</code> already finds them:</p>
+<ul>
+<li><code>A_</code> is the whole column A.</li>
+<li><code>_3</code> is the whole row 3.</li>
+</ul>
+<p>In a formula, such a name stands for a <em>tuple</em> with the values of all the cells in that row or column, in order. For example:</p>
+<pre><code>&gt;&gt;&gt; s = Spreadsheet()
+&gt;&gt;&gt; s["A1"] = "3"
+&gt;&gt;&gt; s["A2"] = "4"
+&gt;&gt;&gt; s["B1"] = "max(A_)"
+&gt;&gt;&gt; s["B1"].value
+4
+&gt;&gt;&gt; s["A1"] = "11"
+&gt;&gt;&gt; s["B1"].value
+11</code></pre>
+<p>For this we add a third class, <code>Region</code>. A region is a number of cells that belong together: here, a row or a column. The idea is that a region behaves almost like a cell. Other cells can depend on it, and it has the methods <code>update_value</code> and <code>update_and_propagate</code>.</p>
+<p>The difference is that a region has no formula. Its value is always the tuple with the values of its cells. The order matters: in a row, the cells are sorted by their columns, and in a column, by their rows. We have a function that helps with this. You can use <code>cell_name_sorter</code> as the key when you sort:</p>
+<pre><code>&gt;&gt;&gt; sorted(["B10", "B9", "B0", "B100"], key=cell_name_sorter)
+['B0', 'B9', 'B10', 'B100']
+&gt;&gt;&gt; sorted(["AB5", "C5", "Z5", "AA5"], key=cell_name_sorter)
+['C5', 'Z5', 'AA5', 'AB5']</code></pre>
+<p>It also works with tuples like the ones from <code>split_column_and_row</code>.</p>
+
+<h3>7.1) The new class</h3>
+<p>How you write <code>Region</code> is mostly up to you. But it needs at least these attributes:</p>
+<ul>
+<li><code>value</code> is a tuple with the values of the cells, in the order given by <code>cell_name_sorter</code>.</li>
+<li><code>dependents</code> is a set of the cells that depend on this region, just like in <code>Cell</code>.</li>
+</ul>
+<p>And these methods:</p>
+<ul>
+<li><code>r.update_value()</code> makes the tuple again from the current values of the cells, and returns it.</li>
+<li><code>r.update_and_propagate()</code> updates the value, and then everything that depends on the region. It returns a dictionary of all the cells that were updated, like the method in <code>Cell</code>. The region itself is not a cell, so it is <em>not</em> in this dictionary.</li>
+</ul>
+<p>Then the <code>dependents</code> of a cell can contain both cells and regions. The methods in <code>Cell</code> should not have to care which is which. They just call <code>update_and_propagate</code> on each of them, and always get back a dictionary.</p>
+<p>The tests show in detail what we expect. The rest is for you to design. If you would like some more help, open the box.</p>
+<details class="lab-hint-box"><summary>Some suggestions</summary>
+<ul>
+<li>A region has to remember which cells are in it, in a way that lets you find the right order.</li>
+<li>You notice that a region is needed when you set a formula. If there is <code>B_</code> or <code>_3</code> in it, you need a way to find the right <code>Region</code> object.</li>
+<li>If there are no cells in a region, its value is the empty tuple. This can change later, when cells are added.</li>
+<li>When a new cell is added to the spreadsheet, add its row and its column to its <code>dependents</code>. Then the regions will be updated when the cell is, and you do not have to change much in <code>Cell</code>. Remember that new cells are also created in <code>set_formula</code>.</li>
+<li>Methods like <code>add_cell(c)</code> and <code>remove_cell(c)</code> in <code>Region</code> can be useful. They can take care of both sides: the cells in the region, and the <code>dependents</code> of the cell.</li>
+</ul></details>
+<p>A cell may be deleted as long as no other <em>cell</em> uses it directly. If the formula of <code>C1</code> is <code>"sum(B_)"</code>, it is fine to delete <code>B1</code>. Then the values of <code>B_</code> and <code>_1</code> have to change, because <code>B1</code> is not there any more.</p>
+<p>Rows and columns can have any number, no matter how large. So you cannot create all the regions at the beginning.</p>
+<p>When this works, all the tests should pass, except for those in the part <em>Order</em>. Do not forget to try it on the page, too.</p>
+<p class="lab-go"><a href="#workspace" data-run-part="Regions">Go to the editor for the regions</a></p>
+<ask>This is the part with the most freedom, so everybody's design is different. Explain yours to someone in the <strong>6-3 group</strong> before you write it: where are the regions stored, and who adds a cell to them?</ask>
+
+<h2>8) Updating in the right order</h2>
+<p>There is a problem with the way we pass on changes. Look at this spreadsheet:</p>
+<pre><code>&gt;&gt;&gt; s = Spreadsheet()
+&gt;&gt;&gt; s["A1"] = "5"
+&gt;&gt;&gt; s["B1"] = "A1 + 1"
+&gt;&gt;&gt; s["C1"] = "A1 + 2"
+&gt;&gt;&gt; s["D1"] = "B1 * C1"</code></pre>
+<p><code>D1</code> uses <code>B1</code> and <code>C1</code>, and both of them use <code>A1</code>. So when <code>A1</code> changes, <code>D1</code> gets the news twice: once from <code>B1</code>, and once from <code>C1</code>. For this small sheet, it does not matter. But if the formula of <code>D1</code> takes a long time, or if there are many more cells like this, it matters a lot.</p>
+<p>In this section, we make sure that each cell is updated <strong>at most once</strong>. For this, we first find a good order: every cell has to come <em>before</em> all the cells that depend on it. Then we go through the cells in this order.</p>
+
+<h3>8.1) Topological order</h3>
+<p>An order like this has a name. It is called a <em>topological order</em>.</p>
+<p>To find one, we make a list from the back. For every cell, we want to add all the cells that depend on it first, and then the cell itself. If this is true for every cell, then each cell comes <em>after</em> everything that depends on it. So in the end, we just reverse the list.</p>
+<p>This is a recursive depth-first search. It goes like this:</p>
+<ol>
+<li>Write a recursive helper function, which gets a cell <code>c</code>. It does the following:
+<ul>
+<li>If we have visited <code>c</code> before, do nothing.</li>
+<li>Call the helper for each of the cells that depend on <code>c</code>.</li>
+<li>After that, add <code>c</code> to the list, and remember that we have visited it.</li>
+</ul></li>
+<li>Call the helper for the cell where we want to start.</li>
+<li>Reverse the list.</li>
+</ol>
+<p>Try this on paper with a few small examples, such as the one above, until you believe that it works.</p>
+<p>Then add a method <code>ordered_downstream</code> to <code>Cell</code>. <code>c.ordered_downstream()</code> returns a list that begins with <code>c</code> itself. It contains every cell and every region that has to be updated when <code>c</code> changes. Each of them is there exactly once, and comes before everything that depends on it.</p>
+
+<h3>8.2) Using the order</h3>
+<p>Now change <code>update_and_propagate</code> in <code>Cell</code>:</p>
+<ol>
+<li>Call <code>self.ordered_downstream()</code> to get the list.</li>
+<li>Go through the list, and call <code>update_value()</code> on each item.</li>
+<li>Return the dictionary with the names and the new values, as before.</li>
+</ol>
+<p>Now every cell is evaluated only once, and at that moment, everything that it needs is up to date. The large tests should pass in a short time. But something is still missing.</p>
+
+<h3>8.3) Cycles</h3>
+<p>What happens here?</p>
+<pre><code>&gt;&gt;&gt; s["B1"] = "D1 + 1"
+&gt;&gt;&gt; s["C1"] = "B1 + 1"
+&gt;&gt;&gt; s["D1"] = "C1 + 1"</code></pre>
+<p>Each of these cells depends on the others. There are no values that would make all three formulas right, and our program probably goes round and round. We want to notice this, and raise a <code>CyclicalDefinition</code> exception.</p>
+<p>This needs only a small change. While we search, we also keep a set of all the cells on the <em>current path</em>. These are the cells whose helper call has begun, but is not finished. If we have <em>visited</em> a cell before, we can skip it. But if we find a cell that is on the current path, we have gone in a circle.</p>
+<p>So the whole search looks like this:</p>
+<ol>
+<li>Begin with an empty list for the result, an empty set for what we have visited, and an empty set for the current path.</li>
+<li>Write a recursive helper function, which gets a cell <code>c</code>. It does the following:
+<ul>
+<li>If <code>c</code> is on the current path, raise <code>CyclicalDefinition</code>.</li>
+<li>If we have visited <code>c</code> before, do nothing.</li>
+<li>Add <code>c</code> to the current path.</li>
+<li>Call the helper for each of the cells that depend on <code>c</code>.</li>
+<li>After that, add <code>c</code> to the list, remember that we have visited it, and remove it from the current path.</li>
+</ul></li>
+<li>Call the helper for the cell where we want to start.</li>
+<li>Reverse the list.</li>
+</ol>
+<p>When there is a cycle, you do not have to undo the change that led to it. But it must be possible to use the spreadsheet after that.</p>
+<p>Now all the tests should pass.</p>
+<p class="lab-go"><a href="#workspace" data-run-part="Order">Go to the editor for the order</a></p>
+<ask>Why do we need two sets? What would go wrong with only one of them? If you cannot say it in one or two sentences, talk about it in the <strong>6-3 group</strong>. The diamond at the beginning of this section is a good example to think about.</ask>
+
+<h2>9) Docstrings</h2>
+<p><code>set_formula</code>, <code>update_value</code> and <code>update_and_propagate</code> do something different now than at the beginning. If you have not done it yet, change their docstrings, so that they say what the methods do now.</p>
+
+<h2>10) Your code</h2>
+<lab-finish></lab-finish>
+<lab-workspace></lab-workspace>
+
+<h2>11) Talk about it</h2>
+<p>Show your spreadsheet to someone in the 6-3 group, and be ready to explain:</p>
+<ul>
+<li>Your new docstrings for the methods in <code>Cell</code>.</li>
+<li>How your regions work, and how cells and regions know about each other.</li>
+<li>How you deal with very large numbers for rows and columns.</li>
+<li>What happens when a cell is deleted.</li>
+<li>How the topological order works, and how it makes the program faster and finds cycles.</li>
+</ul>
+
+<h2>12) If you want more</h2>
+<ul>
+<li>Allow rectangles, too. For example, <code>A3_C10</code> could be all the cells from <code>A3</code> to <code>C10</code>. <code>get_sources</code> already finds these names.</li>
+<li>Find a better way to deal with deleting a cell that other cells use.</li>
+</ul>
+<lab-credit></lab-credit>
