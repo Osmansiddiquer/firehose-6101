@@ -12,3 +12,5 @@
 [data-fh-practice] [data-fh-feedback] { margin:.5em 0 0; }
 [data-fh-practice] .fh-correct { font-weight:bold; }
 [data-fh-practice] button { margin-top:.5em; }
+
+[data-fh-practice] .fh-practice-self {margin-left:.5em;font-size:.9em;}
