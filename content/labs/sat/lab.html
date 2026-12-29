@@ -1,0 +1,306 @@
+<h1 class="cs_content_header">SAT Solver</h1>
+
+<h2>1) Getting started</h2>
+<p>In this lab you write one program that can solve many different puzzles. It uses a technique called <em>backtracking</em>, so read about <a href="/fall26/readings/backtracking">backtracking</a> first.</p>
+<lab-start></lab-start>
+<h3>1.1) Rules</h3>
+<ul>
+<li>Do not add any imports to <code>lab.py</code>.</li>
+<li>All the code in the lab should be your own.</li>
+<li>Each test may take up to 30 seconds in the browser. For some of the large ones, your program has to be clever.</li>
+</ul>
+
+<h2>2) Introduction</h2>
+<p>You know this kind of puzzle: there are some facts, and you have to find out who did it, who lives in which house, or who sits next to whom. A solution is a choice that agrees with all the facts. After this lab, Python will do such puzzles for you.</p>
+<p>Here is one:</p>
+<p class="lab-note">On Monday morning, the robot of the robotics club was covered in fresh paint. Who did it? Only five people have a key: Priya, Theo, Omar, Lena, and Kim, the coach.</p>
+<ul>
+<li>One person did it. Nobody else had anything to do with it.</li>
+<li>There was paint in exactly two of the three colors red, green and blue.</li>
+<li>Priya never uses any color but blue.</li>
+<li>Omar and Lena do everything together. If one of them painted the robot, so did the other.</li>
+<li>Theo cannot decide. If he paints something, he uses all three colors.</li>
+</ul>
+<p>To let a computer work on this, we write it with Boolean variables, which are either <code>True</code> or <code>False</code>. There is one variable for each person. It says whether that person did it. And there is one for each color. It says whether there was paint of that color.</p>
+<p>Below, every fact is a rule in Python. You do not have to go through every line. Read the first few and the comments, to see how it works. Remember that <code>not a or b</code> means <code>(not a) or b</code>.</p>
+<pre><code># Somebody did it.
+rule1 = (priya or theo or omar or lena or kim)
+
+# Nobody else did it: out of any two people, at least one did not.
+rule2 = ((not priya or not theo)
+     and (not priya or not omar)
+     and (not priya or not lena)
+     and (not priya or not kim)
+     and (not theo or not omar)
+     and (not theo or not lena)
+     and (not theo or not kim)
+     and (not omar or not lena)
+     and (not omar or not kim)
+     and (not lena or not kim))
+
+# There were exactly two colors: not all three, and out of any
+# two colors, at least one was there.
+rule3 = ((not red or not green or not blue)
+     and (red or green)
+     and (red or blue)
+     and (green or blue))
+
+# If Priya did it, there was blue, no red and no green.
+# (If she did not, then "not priya" makes every line true.)
+rule4 = ((not priya or blue)
+     and (not priya or not red)
+     and (not priya or not green))
+
+# If Omar did it, so did Lena, and the other way round.
+rule5 = (not omar or lena) and (not lena or omar)
+
+# If Theo did it, all three colors were there.
+rule6 = ((not theo or red)
+     and (not theo or green)
+     and (not theo or blue))
+
+satisfied = rule1 and rule2 and rule3 and rule4 and rule5 and rule6</code></pre>
+<p>Some of these rules look more complicated than they would have to be. That is on purpose. They all have the same special form, which will make our work easier. We will come to that in a moment.</p>
+<p>With this code we can check an idea. For example, suppose that Priya did it, and only with blue:</p>
+<pre><code>priya, theo, omar, lena, kim = True, False, False, False, False
+red, green, blue = False, False, True</code></pre>
+<p>Then <code>satisfied</code> is <code>False</code>, because <code>rule3</code> is <code>False</code>: there would be only one color. So this is not the solution.</p>
+<question id="kim_red" kind="text"><p>What is <code>satisfied</code> for these values? You can run the code to find out.</p><pre><code>priya, theo, omar, lena, kim = False, False, False, False, True
+red, green, blue = True, False, False</code></pre></question>
+
+<h3>2.1) From checking to solving</h3>
+<p>Our code can check a solution, but it does not find one. That is what we want: a program that takes the rules, and tells us values for all the variables that make the rules true. This is a famous problem in computer science, called <em>Boolean satisfiability</em>, or <strong>SAT</strong>.</p>
+
+<h3>2.2) Conjunctive normal form</h3>
+<p>All the rules above have the same structure. It is called <em>conjunctive normal form</em>, or <strong>CNF</strong>, and it is built like this:</p>
+<ul>
+<li>A <strong>literal</strong> is a variable, or <code>not</code> and a variable.</li>
+<li>A <strong>clause</strong> is a number of literals with <code>or</code> between them.</li>
+<li>A <strong>formula</strong> is a number of clauses with <code>and</code> between them.</li>
+</ul>
+<p>So a formula is satisfied if there is at least one true literal in <em>every</em> clause.</p>
+<p>This is not how people usually think, and it often feels upside down. That is normal. The reward is that a program only has to deal with this one form.</p>
+
+<h3>2.3) CNF in Python</h3>
+<p>We write CNF formulas like this:</p>
+<ul>
+<li>A variable is a string.</li>
+<li>A literal is a tuple of a variable and a Boolean. It is <code>False</code> if there is a <code>not</code>, and <code>True</code> if there is none.</li>
+<li>A clause is a list of literals.</li>
+<li>A formula is a list of clauses.</li>
+</ul>
+<p>This is the whole puzzle in that form:</p>
+<pre><code>rule1 = [[('priya', True), ('theo', True), ('omar', True),
+          ('lena', True), ('kim', True)]]
+
+rule2 = [[('priya', False), ('theo', False)],
+         [('priya', False), ('omar', False)],
+         [('priya', False), ('lena', False)],
+         [('priya', False), ('kim', False)],
+         [('theo', False), ('omar', False)],
+         [('theo', False), ('lena', False)],
+         [('theo', False), ('kim', False)],
+         [('omar', False), ('lena', False)],
+         [('omar', False), ('kim', False)],
+         [('lena', False), ('kim', False)]]
+
+rule3 = [[('red', False), ('green', False), ('blue', False)],
+         [('red', True), ('green', True)],
+         [('red', True), ('blue', True)],
+         [('green', True), ('blue', True)]]
+
+rule4 = [[('priya', False), ('blue', True)],
+         [('priya', False), ('red', False)],
+         [('priya', False), ('green', False)]]
+
+rule5 = [[('omar', False), ('lena', True)],
+         [('lena', False), ('omar', True)]]
+
+rule6 = [[('theo', False), ('red', True)],
+         [('theo', False), ('green', True)],
+         [('theo', False), ('blue', True)]]
+
+rules = rule1 + rule2 + rule3 + rule4 + rule5 + rule6</code></pre>
+<p>A formula is a list of clauses with <code>and</code> between them, so we can join several formulas with <code>+</code>.</p>
+<p>Now you. The order of the clauses, and of the literals in them, does not matter.</p>
+<question id="to_cnf_1" kind="text"><p>Write this as a CNF formula in Python:</p><pre><code>(q or not r) and p and (not p or s or not t) and (t or r)</code></pre></question>
+<p>Not every expression is in CNF already. Look at this one:</p>
+<pre><code>(p and q) or (r and not s)</code></pre>
+<p>It is harmless to look at, but it has the <code>and</code> inside and the <code>or</code> outside. It turns out that this one has the same meaning:</p>
+<pre><code>(p or r) and (p or not s) and (q or r) and (q or not s)</code></pre>
+<p>Check it with a few values. If <code>p</code> and <code>q</code> are both true, every clause is true. If <code>r</code> is true and <code>s</code> is false, too. In Python, it is:</p>
+<pre><code>[[('p', True), ('r', True)], [('p', True), ('s', False)],
+ [('q', True), ('r', True)], [('q', True), ('s', False)]]</code></pre>
+<question id="to_cnf_2" kind="text"><p>Write this as a CNF formula in Python:</p><pre><code>s and (not p or (q and r))</code></pre></question>
+<ask>Turning logic into CNF takes practice. If the last question did not work out, try it on paper with somebody from the <strong>6-3 group</strong>: when is the whole thing false?</ask>
+
+<h2>3) How to solve it</h2>
+<p>A program that solves such formulas is called a <em>SAT solver</em>. Yours will be the function <code>satisfying_assignment(formula)</code>. It returns a dictionary with a value for the variables, or <code>None</code> if the formula cannot be satisfied:</p>
+<pre><code>&gt;&gt;&gt; satisfying_assignment(rules)
+{'priya': False, 'theo': False, 'omar': False, 'lena': False,
+ 'kim': True, 'red': True, 'green': True, 'blue': False}</code></pre>
+<p>So it was Kim! There are other solutions, with other colors. But did it have to be Kim? We can ask: we add a rule that says that Kim did <em>not</em> do it.</p>
+<pre><code>&gt;&gt;&gt; print(satisfying_assignment(rules + [[('kim', False)]]))
+None</code></pre>
+<p>Now there is no solution, so it must have been Kim.</p>
+
+<h3>3.1) Trying everything</h3>
+<p>The simplest idea is to go through all possible combinations of values, and check each one. This function makes all lists of <code>True</code> and <code>False</code> with a given length:</p>
+<pre><code>def all_bools(length):
+    if length == 0:
+        return [[]]
+    shorter = all_bools(length - 1)
+    return [[value] + rest for value in (True, False) for rest in shorter]</code></pre>
+<p>For our puzzle with 8 variables, there are 256 of them. That is fine. With 20 variables, there are more than a million. With every new variable, the number doubles, and real puzzles have hundreds of variables. There is no computer that could go through all of these. We need something better.</p>
+
+<h3>3.2) A better way</h3>
+<p>Here is the idea. We leave out some details on purpose.</p>
+<ol>
+<li>Pick any variable from the formula. Let us call it <code>x</code>.</li>
+<li>Suppose that <code>x</code> is <code>True</code>. Make a new, simpler formula that has no <code>x</code> in it, but takes into account what we decided.</li>
+<li>Try to solve the new formula (with recursion). If it works, add <code>x</code> to the solution, and we are done.</li>
+<li>If it does not work, go back and suppose that <code>x</code> is <code>False</code>.</li>
+<li>If that does not work either, there is no solution.</li>
+</ol>
+<p>If this is still a bit foggy, go on anyway. The next exercises make it concrete.</p>
+
+<h3>3.3) Making a formula simpler</h3>
+<p>The important step is the second one. Let us see how it works for this formula:</p>
+<pre><code>(r or not s) and (p or q or not r)</code></pre>
+<p>In Python: <code>[[('r', True), ('s', False)], [('p', True), ('q', True), ('r', False)]]</code></p>
+<p>Suppose that <code>r</code> is <code>True</code>. The first clause is true now, no matter what the other variables are. So we can forget about it. In the second clause, <code>not r</code> is false, so it cannot help any more, and we remove it. But the clause itself stays, because <code>p</code> or <code>q</code> still has to be true. What remains is:</p>
+<pre><code>[[('p', True), ('q', True)]]</code></pre>
+<p>Note that <code>s</code> has disappeared. In this case, its value does not matter at all, so we never have to try both. This is one of the reasons why this way is so much faster. It also means that your result does not have to contain all the variables.</p>
+<p>If we suppose instead that <code>r</code> is <code>False</code>, it is the other way round. The second clause is done, and in the first one, only <code>not s</code> is left:</p>
+<pre><code>[[('s', False)]]</code></pre>
+<question id="simpler_count" kind="text"><p>Take the formula that we got for <code>r = True</code>, which is <code>[[('p', True), ('q', True)]]</code>. Now set <code>p</code> to <code>True</code>. How many clauses are left?</p></question>
+<question id="simpler_means" kind="radio"><p>What does the formula that remains tell us?</p><option>The formula is satisfied. We are done.</option><option>There is a clause that cannot be satisfied.</option><option>Neither. We have to go on.</option></question>
+<question id="empty_clause" kind="radio"><p>Now begin with the original formula again. Set <code>r</code> to <code>False</code> and <code>s</code> to <code>True</code>. The formula that remains is <code>[[]]</code>. What does that tell us?</p><option>The formula is satisfied. We are done.</option><option>There is a clause that cannot be satisfied.</option><option>Neither. We have to go on.</option></question>
+<p>A clause needs at least one true literal. An empty clause has no literals at all, so it can never be true. We call this a <em>contradiction</em>. Be careful to keep these two apart: <code>[]</code> is a formula without any clauses, and <code>[[]]</code> is a formula with one empty clause.</p>
+<p>Your program will do this step over and over. It is a good idea to write a helper function for it, and to test that function on its own.</p>
+
+<h3>3.4) A longer example</h3>
+<p>Let us do a few steps by hand. We begin with this formula:</p>
+<pre><code>[
+    [('u', True), ('q', True), ('r', True)],
+    [('p', True), ('u', True)],
+    [('p', False), ('u', False)],
+    [('s', True), ('t', True), ('p', True), ('v', True)],
+    [('w', False), ('r', True), ('p', False)],
+]</code></pre>
+<question id="step_1" kind="text"><p>Set <code>u</code> to <code>True</code>. What is the formula now?</p></question>
+<question id="step_1_state" kind="radio"><p>Which of these is true for that formula?</p><option>It is satisfied.</option><option>It has a clause that cannot be satisfied.</option><option>Neither of these.</option></question>
+<question id="step_2" kind="text"><p>Go on from there, and set <code>p</code> to <code>True</code>. What is the formula now?</p></question>
+<question id="step_2_state" kind="radio"><p>Which of these is true for that formula?</p><option>It is satisfied.</option><option>It has a clause that cannot be satisfied.</option><option>Neither of these.</option></question>
+<question id="step_3" kind="text"><p>So we go one step back, to the formula that we had after setting <code>u</code> to <code>True</code>. This time, set <code>p</code> to <code>False</code>. What is the formula now?</p></question>
+<question id="step_3_state" kind="radio"><p>Which of these is true for that formula?</p><option>It is satisfied.</option><option>It has a clause that cannot be satisfied.</option><option>Neither of these.</option></question>
+<question id="step_4" kind="text"><p>Go on from there, and set <code>s</code> to <code>True</code>. What is the formula now?</p></question>
+<question id="step_4_state" kind="radio"><p>Which of these is true for that formula?</p><option>It is satisfied.</option><option>It has a clause that cannot be satisfied.</option><option>Neither of these.</option></question>
+
+<h3>3.5) Check yourself</h3>
+<p>Do this last one on paper, without running any code. Use the way from section 3.2, and draw a tree of all the recursive calls. For each call, write down the formula that goes in, and the result that comes out.</p>
+<pre><code>cnf = [
+    [("p", True), ("q", True)],
+    [("p", False), ("q", False), ("r", True)],
+    [("q", True), ("r", True)],
+    [("q", True), ("r", False)],
+    [("p", False), ("q", False), ("r", False)],
+]
+print(satisfying_assignment(cnf))</code></pre>
+<ask>This drawing is the best preparation for the code. Compare it with someone in the <strong>6-3 group</strong>, before you write anything. If your trees look different, find out why. (They may differ, and both be right!)</ask>
+
+<h2>4) Write the solver</h2>
+<p>Now write <code>satisfying_assignment(formula)</code> in <code>lab.py</code>.</p>
+<ul>
+<li>If the formula can be satisfied, return a dictionary that maps variables to <code>True</code> or <code>False</code>. It has to contain enough of them to make every clause true. It does not have to contain all of them.</li>
+<li>If not, return <code>None</code>.</li>
+<li>Do not change the formula that you receive.</li>
+</ul>
+<p>There is often more than one solution, and any of them is fine. For <code>[[('a', True), ('b', True)]]</code> you could return <code>{'a': True}</code>, or <code>{'b': True}</code>, or a dictionary with both, as long as one of them is <code>True</code>.</p>
+<p class="lab-go"><a href="#workspace" data-run-part="Solver">Go to the editor for the solver</a></p>
+
+<h2>5) Making it faster</h2>
+<p class="lab-note">Finish section 4 first. Everything in this section makes your code longer, and it is much easier to find mistakes in a short program. When most of the tests pass, and the rest take too long, you are ready to go on.</p>
+<p>To get the large formulas and the sudokus done in time, a few improvements are necessary:</p>
+<ul>
+<li><strong>Notice contradictions early.</strong> If setting a variable makes a clause empty, there is no point in going any further with this value. How soon can you notice it?</li>
+<li><strong>Look for unit clauses.</strong> A <em>unit clause</em> is a clause with only one literal. If there is a clause <code>[('y', False)]</code>, there is no choice: <code>y</code> must be <code>False</code>. So we can set it right away. And if this leads to a contradiction, we know that the formula cannot be satisfied, and do not have to try the other value.
+<br>Setting one variable can turn other clauses into unit clauses. For example, after setting <code>x</code> to <code>True</code>, the clause <code>[('x', False), ('y', True)]</code> becomes <code>[('y', True)]</code>. So at the beginning of every call, repeat this until there are no unit clauses left.</li>
+<li><strong>Make the simplifying step fast.</strong> Your program does it all the time, and the formulas are large. Which copies are not necessary? What do you do more often than you have to?</li>
+</ul>
+<p>You may also have ideas of your own. That is welcome, as long as your program does not treat certain formulas in a special way just because they are in the tests.</p>
+<question id="units" kind="text"><p>What is left of this formula, if you look for unit clauses and simplify again and again, until there are no unit clauses any more?</p><pre><code>[
+    [('p', False), ('q', False)],
+    [('p', True), ('s', False)],
+    [('p', True)],
+    [('p', False), ('t', True), ('u', False), ('v', True)],
+    [('q', True), ('r', True), ('u', True)],
+    [('q', False), ('u', True), ('v', False)],
+]</code></pre></question>
+<ask>If your solver was correct before, and gives wrong answers now, go back to the last version that worked, and add the improvements one at a time. If it is still too slow after all of them, describe in the <strong>6-3 group</strong> what your simplifying function does. It is almost always that one.</ask>
+
+<h2>6) Finding a room for everybody</h2>
+<p>You could now write a new backtracking program for every new kind of puzzle. But there is another way: translate the new puzzle into a formula, and give it to the solver that you already have. This is called a <em>reduction</em>. It is a very common way to use SAT solvers, because people have made them incredibly fast.</p>
+<p>Our problem is this. The students of a class have to take an exam, in several rooms. Every student would accept only some of the rooms, and every room has a limited number of places. Who goes where?</p>
+<p>Write the function <code>boolify_scheduling_problem(student_preferences, room_capacities)</code>:</p>
+<ul>
+<li><code>student_preferences</code> is a dictionary. It maps the name of each student to the set of rooms that the student accepts.</li>
+<li><code>room_capacities</code> is a dictionary. It maps the name of each room to the number of places in it.</li>
+<li>The result is a CNF formula. When <code>satisfying_assignment</code> solves it, we know who goes where. If it cannot be solved, there is no way to do it.</li>
+</ul>
+<p>Here is an example, which we use for the rest of this section:</p>
+<pre><code>boolify_scheduling_problem(
+    {'Amir': {'attic', 'gym'},
+     'Bea': {'library'},
+     'Cole': {'attic', 'library'},
+     'Dara': {'attic', 'library', 'gym'}},
+    {'attic': 1, 'library': 2, 'gym': 4},
+)</code></pre>
+<p>So Amir accepts the attic and the gym, Bea wants to be in the library, and so on. The attic has one place, the library has two, and the gym has four. One solution is to put Amir into the attic, Bea and Cole into the library, and Dara into the gym.</p>
+<p>All the variables in the formula have names of the form <code>student_room</code>. For example, <code>Bea_library</code> is <code>True</code> if Bea is in the library, and <code>False</code> if she is not. Do not use any other variables.</p>
+<p>The formula has to say exactly these three things:</p>
+<ol>
+<li>Every student is in a room that they accept.</li>
+<li>Every student is in exactly one room.</li>
+<li>No room has more students than places.</li>
+</ol>
+<p>Your function should <em>not</em> look for a solution itself. It only writes down the rules. Finding the solution is the job of <code>satisfying_assignment</code>.</p>
+<p>Each of the three rules can be a CNF formula of its own. At the end you join them. So you may want to write one helper function for each rule. We now go through them one by one. The questions are a bit long to write, so use the editor or a piece of paper to prepare your answers. They are also good tests for your functions later.</p>
+
+<h3>6.1) Only rooms that they accept</h3>
+<p>Amir has to be in the attic or in the gym. Cole has to be in the attic or in the library. What about the others?</p>
+<question id="rule_wanted" kind="text"><p>Write a CNF formula that says this for all four students in the example.</p></question>
+<p>How could a program make this formula from the two dictionaries?</p>
+
+<h3>6.2) Exactly one room</h3>
+<p>We can split this into two rules: every student is in <em>at least</em> one room, and every student is in <em>at most</em> one room. The first one is done already, because the formula from section 6.1 says it, too.</p>
+<p>The second one needs a small change of view. If a student is in at most one room, then for <strong>any two rooms</strong>, the student is not in both of them. Take Bea, the attic and the library. <code>Bea_attic</code> and <code>Bea_library</code> cannot both be <code>True</code>. In other words, at least one of them is <code>False</code>. And that is a clause!</p>
+<p>We need such a clause for every pair of rooms, and for every student.</p>
+<question id="rule_one_room" kind="text"><p>Write a CNF formula that says that each of the four students is in at most one room. Use all the rooms for every student, even the ones that they do not accept.</p></question>
+<p>How could a program make this formula?</p>
+
+<h3>6.3) No room is too full</h3>
+<p>The last rule is similar, but you have to turn your head once more. If a room has <em>n</em> places, then in <strong>any group of <em>n</em> + 1 students</strong>, there is at least one who is not in that room.</p>
+<p>The library has two places. So take every possible group of three students, and say that at least one of them is not in the library. For the gym, we do not need any clauses at all, because it has room for everybody.</p>
+<question id="rule_capacity" kind="text"><p>Write a CNF formula that says that no room is too full. Use all the groups of students, even if some of them do not accept the room.</p></question>
+<p>How could a program make this formula, for rooms of any size?</p>
+<p class="lab-go"><a href="#workspace" data-run-part="Scheduling">Go to the editor for the scheduling</a></p>
+<ask>Making all the groups of a given size is a small recursion puzzle of its own. If you are stuck there, ask in the <strong>6-3 group</strong>. If you are stuck at the logic, ask about that instead. It helps others to know which of the two it is.</ask>
+
+<h2>7) See it work</h2>
+<p>When both functions are ready, try them here. Choose a problem, and let your code find a room for everybody. On your computer, run <code>python3 server.py</code> and open <code>http://localhost:6101</code>.</p>
+<lab-gui></lab-gui>
+
+<h2>8) Your code</h2>
+<lab-finish></lab-finish>
+<lab-workspace></lab-workspace>
+
+<h2>9) Talk about it</h2>
+<p>Go through your code with someone in the 6-3 group, and be ready to explain:</p>
+<ul>
+<li>How <code>satisfying_assignment</code> works, and what goes in and comes out.</li>
+<li>The code that makes a formula simpler after setting a variable.</li>
+<li>What you did to make it faster.</li>
+<li>How <code>boolify_scheduling_problem</code> is organized, and which helper functions it uses.</li>
+</ul>
+<lab-credit></lab-credit>

@@ -1,0 +1,59 @@
+{
+ "students": {
+  "Amir": [
+   "office",
+   "terrace"
+  ],
+  "Bea": [
+   "garage",
+   "attic"
+  ],
+  "Cole": [
+   "terrace",
+   "workshop"
+  ],
+  "Dara": [
+   "attic",
+   "hall"
+  ],
+  "Emil": [
+   "office",
+   "hall",
+   "studio"
+  ],
+  "Fay": [
+   "garage",
+   "gym"
+  ],
+  "Gus": [
+   "studio",
+   "terrace"
+  ],
+  "Hana": [
+   "hall",
+   "gym",
+   "library"
+  ],
+  "Ivo": [
+   "attic",
+   "studio"
+  ],
+  "Juno": [
+   "workshop",
+   "kitchen"
+  ]
+ },
+ "rooms": {
+  "attic": 1,
+  "library": 1,
+  "gym": 1,
+  "studio": 1,
+  "garage": 1,
+  "kitchen": 1,
+  "terrace": 1,
+  "office": 1,
+  "workshop": 1,
+  "hall": 1
+ },
+ "possible": true
+}

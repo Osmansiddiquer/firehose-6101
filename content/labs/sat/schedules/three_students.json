@@ -1,0 +1,22 @@
+{
+ "students": {
+  "Amir": [
+   "gym",
+   "library"
+  ],
+  "Bea": [
+   "gym",
+   "attic"
+  ],
+  "Cole": [
+   "library",
+   "attic"
+  ]
+ },
+ "rooms": {
+  "attic": 1,
+  "library": 1,
+  "gym": 1
+ },
+ "possible": true
+}

@@ -1,0 +1,86 @@
+{
+ "students": {
+  "Amir": [
+   "studio",
+   "attic",
+   "garage"
+  ],
+  "Bea": [
+   "studio",
+   "attic"
+  ],
+  "Cole": [
+   "garage",
+   "gym",
+   "studio",
+   "attic"
+  ],
+  "Dara": [
+   "attic",
+   "gym",
+   "garage",
+   "library"
+  ],
+  "Emil": [
+   "attic",
+   "gym",
+   "studio",
+   "library"
+  ],
+  "Fay": [
+   "garage",
+   "studio",
+   "library"
+  ],
+  "Gus": [
+   "gym",
+   "garage",
+   "studio"
+  ],
+  "Hana": [
+   "gym",
+   "attic"
+  ],
+  "Ivo": [
+   "gym",
+   "attic"
+  ],
+  "Juno": [
+   "attic",
+   "library",
+   "studio",
+   "garage"
+  ],
+  "Kai": [
+   "attic",
+   "garage",
+   "studio"
+  ],
+  "Lena": [
+   "attic",
+   "studio",
+   "gym"
+  ],
+  "Milo": [
+   "gym",
+   "attic",
+   "garage"
+  ],
+  "Nia": [
+   "studio",
+   "library"
+  ],
+  "Otis": [
+   "library",
+   "garage"
+  ]
+ },
+ "rooms": {
+  "attic": 4,
+  "library": 2,
+  "gym": 4,
+  "studio": 2,
+  "garage": 3
+ },
+ "possible": true
+}
