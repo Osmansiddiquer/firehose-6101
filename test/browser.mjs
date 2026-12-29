@@ -1,7 +1,7 @@
 /* Drives the real site in Chromium: npm run test:browser. Set SHOTS=dir to keep screenshots.
  * Answers every reading exercise with its reference answer, and a few with bad ones. */
 import {spawn} from "node:child_process";
-import {readFileSync} from "node:fs";
+import {existsSync, readFileSync} from "node:fs";
 import {createRequire} from "node:module";
 import assert from "node:assert/strict";
 
@@ -31,7 +31,8 @@ try {
   };
   const slugs = [...new Set(Object.keys(answers).map(k => k.split("/")[0]))];
   const checkReading = async (page, slug) => {
-    await page.goto(`${site}/fall26/readings/${slug}`);
+    const isLab = existsSync(new URL(`../content/labs/${slug}`, import.meta.url));
+    await page.goto(`${site}/fall26/${isLab ? "labs" : "readings"}/${slug}`);
     for (const [key, a] of Object.entries(answers).filter(([k]) => k.startsWith(slug + "/"))) {
       const box = page.locator(`[data-fh-practice="${key.split("/")[1]}"]`);
       await box.evaluate(node => { for (let p = node.parentElement; p; p = p.parentElement) if (p.tagName === "DETAILS") p.open = true; });
@@ -93,6 +94,57 @@ try {
   }
   await page.goto(site + "/fall26/readings/inheritance");
   await page.locator("#code-example-b1 .fh-hl").first().waitFor();
+  // Labs: a stuck test is stopped and the rest still run; finished code passes.
+  const lab = "image_processing", editor = page.locator(".lab-editor textarea");
+  await page.goto(`${site}/fall26/labs/${lab}`);
+  await page.waitForFunction(() => document.querySelectorAll("[data-lab-part] option").length > 1);
+  const starter = await editor.inputValue();
+  const finish = () => page.waitForFunction(() => /tests passed/.test(document.querySelector(".lab-summary")?.textContent) && document.querySelector("[data-lab-stop]").hidden, null, {timeout: 120000});
+  const summary = () => page.locator(".lab-summary strong").innerText();
+  await editor.fill(starter.replace('return image["pixels"][index_of(image, row, col)]', "while True: pass"));
+  await page.selectOption("[data-lab-part]", "Part 1");
+  await page.click("[data-lab-test]");
+  await page.locator("[data-lab-stop]").waitFor();
+  await page.waitForFunction(() => /Running test/.test(document.querySelector("[data-lab-status]").textContent), null, {timeout: 60000});
+  await page.click("[data-lab-stop]");
+  await page.getByText("Stopped.", {exact: true}).waitFor();
+  await editor.fill(starter);
+  await page.click("[data-lab-test]");
+  await finish();
+  assert.equal(await summary(), "0 of 5 tests passed");
+  if (shots) await page.locator("#workspace").screenshot({path: shots + "/lab-fail.png"});
+  await page.click("[data-lab-run]");
+  await page.locator(".lab-pictures img").waitFor();
+  await page.waitForTimeout(600);
+  await page.reload();
+  assert.equal(await editor.inputValue(), starter);
+  await editor.click();
+  await page.keyboard.press("Control+End");
+  await page.keyboard.type("def f():\nreturn 1");
+  assert.ok((await editor.inputValue()).endsWith("def f():\n    return 1"), "Enter keeps the indentation");
+  if (process.env.LAB_SOLUTIONS) {
+    await editor.fill(readFileSync(`${process.env.LAB_SOLUTIONS}/${lab}.py`, "utf8"));
+    await page.selectOption("[data-lab-part]", "");
+    await page.click("[data-lab-test]");
+    await finish();
+    const [passed, total] = (await summary()).match(/\d+/g);
+    assert.equal(passed, total);
+    // The local server has no storage, so check the report against the real validator.
+    const [request] = await Promise.all([page.waitForRequest("**/api/runs"), page.getByText("Save to Progress").click()]);
+    const {validatedReport} = await import("../lib/app.mjs");
+    assert.ok(validatedReport(request.postDataJSON(), lab), "the saved report is valid");
+    await page.click("[data-lab-run]");
+    await page.waitForFunction(() => document.querySelectorAll(".lab-pictures img").length === 6, null, {timeout: 60000});
+    if (shots) await page.locator("#workspace").screenshot({path: shots + "/lab-pass.png"});
+  }
+  if (shots) {
+    await page.setViewportSize({width: 390, height: 800});
+    await page.goto(`${site}/fall26/labs/${lab}`);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, "lab scrolls sideways on a phone");
+    await page.setViewportSize({width: 1100, height: 900});
+    await page.screenshot({path: shots + "/lab-page.png", fullPage: true});
+  }
+  console.log("ok lab workspace");
   assert.deepEqual(problems, []);
 } finally {
   await browser.close();

@@ -1,0 +1,186 @@
+/* The lab workspace: editor, tests, pictures and saved results. */
+(() => {
+  "use strict";
+  const root = document.querySelector("[data-lab]");
+  if (!root) return;
+  const slug = root.dataset.lab, find = name => root.querySelector(`[data-lab-${name}]`);
+  const area = root.querySelector("textarea"), paint = root.querySelector(".lab-editor pre"), code = paint.querySelector("code");
+  const results = find("results"), status = find("status"), saved = find("saved"), part = find("part");
+  const starter = area.value;
+  const el = (tag, props = {}, ...children) => {
+    const node = Object.assign(document.createElement(tag), props);
+    node.append(...children);
+    return node;
+  };
+
+  /* ---- editor ---- */
+  const draw = () => {
+    const text = area.value + "\n";
+    code.innerHTML = window.hljs ? hljs.highlight("python", text).value : "";
+    if (!window.hljs) code.textContent = text;
+    root.style.setProperty("--lab-digits", String(text.split("\n").length).length);
+    code.dataset.lines = text.split("\n").slice(0, -1).map((_, i) => i + 1).join("\n");
+  };
+  const key = fetch("/api/local-config").then(r => r.json()).then(c => `firehose/${c.localStorageKey}/${slug}/lab.py`);
+  let timer = 0, touched = false;
+  const store = async () => {
+    try { localStorage.setItem(await key, area.value); saved.textContent = "Saved in this browser"; }
+    catch { saved.textContent = "Not saved: this browser is blocking storage. Download your file."; }
+  };
+  const changed = () => {
+    touched = true;
+    draw();
+    saved.textContent = "";
+    clearTimeout(timer);
+    timer = setTimeout(store, 400);
+  };
+  const set = text => { area.value = text; changed(); };
+  // execCommand keeps the browser's undo history.
+  const type = text => { if (!document.execCommand("insertText", false, text)) { area.setRangeText(text, area.selectionStart, area.selectionEnd, "end"); changed(); } };
+  let leaving = false;
+  area.addEventListener("input", changed);
+  area.addEventListener("scroll", () => { paint.scrollTop = area.scrollTop; paint.scrollLeft = area.scrollLeft; });
+  area.addEventListener("keydown", event => {
+    if (event.key === "Escape") { leaving = true; return; }
+    const start = area.value.lastIndexOf("\n", area.selectionStart - 1) + 1;
+    if (event.key === "Tab" && !leaving) {
+      event.preventDefault();
+      const block = area.value.slice(start, area.selectionEnd);
+      if (event.shiftKey || block.includes("\n")) {
+        const fresh = event.shiftKey ? block.replace(/^ {1,4}/gm, "") : block.replace(/^(?=.)/gm, "    ");
+        area.setSelectionRange(start, area.selectionEnd);
+        type(fresh);
+        area.setSelectionRange(block.includes("\n") ? start : start + fresh.length, start + fresh.length);
+      } else type(" ".repeat(4 - (area.selectionStart - start) % 4));
+    } else if (event.key === "Enter" && !event.ctrlKey && !event.metaKey) {
+      event.preventDefault();
+      const line = area.value.slice(start, area.selectionStart);
+      type("\n" + /^ */.exec(line)[0] + (/:\s*(#.*)?$/.test(line) ? "    " : ""));
+    } else if (event.key === "Enter") find("test").click();
+    if (!["Shift", "Tab"].includes(event.key)) leaving = false;
+  });
+  area.addEventListener("blur", () => { leaving = false; });
+  key.then(name => {
+    const old = localStorage.getItem(name);
+    if (old !== null && !touched) { area.value = old; draw(); saved.textContent = "Restored from this browser"; }
+  }).catch(() => {});
+  draw();
+
+  find("download").onclick = () => {
+    const url = URL.createObjectURL(new Blob([area.value], {type: "text/x-python"}));
+    el("a", {href: url, download: "lab.py"}).click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  find("upload").onchange = async ({target}) => {
+    const file = target.files[0];
+    if (file && (area.value === starter || confirm("Replace the code in the editor with this file?"))) set(await file.text());
+    target.value = "";
+  };
+  find("reset").onclick = () => { if (confirm("Replace your code with the original starter file?")) set(starter); };
+
+  /* ---- running ---- */
+  let texts = null;
+  const files = () => texts ||= Promise.all(JSON.parse(root.dataset.files).map(async name => {
+    const reply = await fetch(`/lab-files/${slug}/${name}`);
+    if (!reply.ok) throw Error("Could not load " + name);
+    return [name, name.endsWith(".png") ? await reply.arrayBuffer() : await reply.text()];
+  })).then(Object.fromEntries).catch(err => { texts = null; throw err; });
+  // Test names are read from tests.py, so parts can be chosen before running.
+  const names = files().then(f => [...f["tests.py"].matchAll(/^@test\("([^"]+)", "([^"]+)"/gm)].map(m => ({part: m[1], name: `${m[1]}: ${m[2]}`})));
+  names.then(list => new Set(list.map(t => t.part)).forEach(p => part.append(el("option", {value: p, textContent: p})))).catch(() => {});
+
+  const row = test => {
+    const good = test.outcome === "passed";
+    const line = el(good ? "div" : "details", {className: "lab-test " + (good ? "lab-pass" : "lab-fail"), open: true});
+    line.append(el(good ? "div" : "summary", {}, el("b", {textContent: good ? "Passed" : "Failed"}), " " + test.name.slice(test.part.length + 2)));
+    if (!good) {
+      line.append(el("pre", {textContent: test.message}));
+      if (test.output) line.append(el("p", {textContent: "Your code printed:"}), el("pre", {textContent: test.output}));
+    }
+    return line;
+  };
+  const sha = async text => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)))].map(b => b.toString(16).padStart(2, "0")).join("");
+  const summary = (done, total, seconds) => {
+    const passed = done.filter(t => t.outcome === "passed").length;
+    const box = el("div", {className: "lab-summary"}, el("strong", {textContent: `${passed} of ${total} tests passed`}));
+    if (total !== done.length) return box;
+    const save = el("button", {type: "button", textContent: "Save to Progress"}), note = el("span", {});
+    save.onclick = async () => {
+      save.disabled = true;
+      const failed = done.length - passed;
+      const reply = await fetch("/api/runs", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({
+        version: 1, lab: slug, python: "3 (browser)", suite_sha256: await sha((await files())["tests.py"]), exit_code: failed ? 1 : 0,
+        collection_errors: 0, deselected: (await names).length - done.length, duration_ms: seconds,
+        counts: {passed, failed, skipped: 0, xfailed: 0, error: 0}, tests: done.map(t => ({name: t.name, outcome: t.outcome, ms: 0})), profile: []})}).catch(() => null);
+      note.textContent = reply?.ok ? " Saved." : " " + ((await reply?.json().catch(() => null))?.error || "Could not save. Try again.");
+      save.disabled = Boolean(reply?.ok);
+    };
+    box.append(" ", save, note);
+    return box;
+  };
+
+  let control = null;
+  const running = on => {
+    for (const name of ["test", "run", "reset", "part"]) find(name).disabled = on;
+    find("stop").hidden = !on;
+    if (!on) status.textContent = "";
+  };
+  const python = (request, progress) => {
+    control = new AbortController();
+    return firehosePython({module: "labs", files, request, progress, signal: control.signal, status: text => { status.textContent = text; }});
+  };
+  const note = (message, output) => {
+    results.append(el("p", {className: "fh-verdict", textContent: message}));
+    if (output) results.append(el("pre", {className: "fh-output", textContent: output}));
+  };
+  async function runTests() {
+    let left = (await names).filter(t => !part.value || t.part === part.value);
+    const total = left.length, done = [], began = performance.now(), groups = new Map(), source = area.value;
+    results.replaceChildren(el("div", {className: "lab-summary", textContent: `Running ${total} tests…`}));
+    const add = test => {
+      done.push(test);
+      left = left.filter(t => t.name !== test.name);
+      if (!groups.has(test.part)) {
+        groups.set(test.part, el("section", {}, el("h4", {textContent: test.part})));
+        results.append(groups.get(test.part));
+      }
+      groups.get(test.part).append(row(test));
+      results.firstChild.replaceWith(summary(done, total, 0));
+    };
+    while (left.length) {
+      let current = null;
+      try {
+        const reply = await python({source, names: left.map(t => t.name)}, step => {
+          if (step.starting) { current = step.starting; status.textContent = `Running test ${done.length + 1} of ${total}…`; }
+          if (step.test) add(step.test);
+        });
+        if (reply.message) { results.replaceChildren(); return note(reply.message, reply.output); }
+        break;
+      } catch (err) {
+        // A stuck test is reported, and the rest carry on in a fresh Python.
+        const stuck = err.timedOut && left.find(t => t.name === current);
+        if (!stuck) return note(err.message);
+        add({...stuck, outcome: "failed", message: err.message, output: ""});
+      }
+    }
+    results.firstChild.replaceWith(summary(done, total, Math.round(performance.now() - began)));
+  }
+  async function runFile() {
+    results.replaceChildren();
+    const pictures = el("div", {className: "lab-pictures"});
+    const reply = await python({source: area.value, only_run: true}, ({picture, label}) =>
+      pictures.append(el("figure", {}, el("img", {src: "data:image/png;base64," + picture, alt: label}), el("figcaption", {textContent: label}))));
+    if (reply.message) note(reply.message, reply.output);
+    else note(reply.output ? "Output:" : pictures.children.length ? "Pictures:" : "Your code ran and printed nothing.", reply.output);
+    results.append(pictures);
+  }
+  const start = job => async () => {
+    running(true);
+    try { await job(); } catch (err) { note(err.message); } finally { running(false); }
+  };
+  find("test").onclick = start(runTests);
+  find("run").onclick = start(runFile);
+  find("stop").onclick = () => control?.abort();
+  // Links in the write-up such as <a href="#workspace" data-run-part="Part 2">.
+  document.querySelectorAll("[data-run-part]").forEach(link => link.addEventListener("click", () => { part.value = link.dataset.runPart; }));
+})();

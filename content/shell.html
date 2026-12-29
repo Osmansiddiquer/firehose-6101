@@ -173,7 +173,7 @@ document.addEventListener("DOMContentLoaded", function(){
 <meta content="yes" name="apple-mobile-web-app-capable"/>
 <meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
 <link rel="stylesheet" href="/assets/readings.css"/>
-<script defer src="/assets/readings.js"></script>
+<script defer src="/assets/python.js"></script><script defer src="/assets/readings.js"></script>{{extra}}
 </head>
 <body style="margin: 0px;">
 <header id="cs_header">
@@ -199,7 +199,7 @@ document.addEventListener("DOMContentLoaded", function(){
 <a class="cs_top_menu_item menu-toplevel" href="/fall26/progress" onblur="catsoop.topMenuFocus(event);" role="menuitem">Progress</a><a class="icon" href="javascript:void(0);" onclick="toggleResponsiveHeader()">☰</a>
 </div>
 </header>
-<nav aria-label="Breadcrumbs" class="cs_navigation cs_top_navigation" id="cs_breadcrumbs"><li><a href="/fall26">Home</a></li><li><a href="/fall26/readings">readings</a></li><li><a href="/fall26/readings/{{slug}}">{{slug}}</a></li></nav>
+<nav aria-label="Breadcrumbs" class="cs_navigation cs_top_navigation" id="cs_breadcrumbs"><li><a href="/fall26">Home</a></li><li><a href="/fall26/{{section}}">{{section}}</a></li><li><a href="/fall26/{{section}}/{{slug}}">{{slug}}</a></li></nav>
 <div class="cs_body" id="cs_body">
 <div class="cs_left_menu"></div>
 <div class="cs_content">
@@ -209,8 +209,8 @@ document.addEventListener("DOMContentLoaded", function(){
 // @license magnet:?xt=urn:btih:0b31508aeb0634b347b8270c7bee4d411b5d4109&dn=agpl-3.0.txt AGPL-v3
 catsoop.all_questions = [];
 catsoop.username = null;
-catsoop.this_path = '/fall26/readings/{{slug}}';
-catsoop.path_info = ['fall26', 'readings', '{{slug}}'];
+catsoop.this_path = '/fall26/{{section}}/{{slug}}';
+catsoop.path_info = ['fall26', '{{section}}', '{{slug}}'];
 catsoop.course = 'fall26';
 catsoop.url_root = '';
 
@@ -221,7 +221,7 @@ catsoop.url_root = '';
 <div class="cs_right_menu"></div>
 </div>
 <footer>
-<nav aria-label="Breadcrumbs" class="cs_navigation cs_bottom_navigation" id="cs_bottom_navigation"><li><a href="/fall26">Home</a></li><li><a href="/fall26/readings">readings</a></li><li><a href="/fall26/readings/{{slug}}">{{slug}}</a></li></nav>
+<nav aria-label="Breadcrumbs" class="cs_navigation cs_bottom_navigation" id="cs_bottom_navigation"><li><a href="/fall26">Home</a></li><li><a href="/fall26/{{section}}">{{section}}</a></li><li><a href="/fall26/{{section}}/{{slug}}">{{slug}}</a></li></nav>
 <div class="cs_footer">
 <p>Firehose OCW is an independent self-study community. <a href="/firehose-source.zip">Download corresponding source</a>.</p>
 <pre class="catsooplogo" style="font-size:50%;">\            

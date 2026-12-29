@@ -5,7 +5,7 @@ Fundamentals of Programming (6.101), an independent course platform for the Fire
 ## What it includes
 
 - Genuine CAT-SOOP-rendered course interface; 15 licensed readings with 131 exercises, all checked in the browser with explanations. Input is saved locally in the browser.
-- All 11 labs have independently written implementation guides, a local Python editor, autosave/export, and browser-based execution of the original publicly distributed tests using Pyodide.
+- Image Processing is a full original lab with its own starter code, pictures, tests and speed checks. The other 10 labs still have independently written implementation guides, a local Python editor, autosave/export, and browser-based execution of the original publicly distributed tests using Pyodide.
 - Start lab transfers the official starter ZIP on demand from the course provider. No ZIP archives or student solutions are stored in this repository; a manual import fallback is available.
 - Invitation-only access and optional private server-side records of test outcomes. Student source and answers stay on the device. Local test ratio defaults to 1. Remote grading is not configured; private staff tests are not reproduced. The efficiency rule currently calibrated for image inversion uses machine-neutral operation growth, not wall-clock thresholds.
 
@@ -16,6 +16,16 @@ Each reading is a plain HTML file in `content/readings/`; changes show up withou
 Answers are sent to the browser so that checking works without a server. Treat these exercises as practice, not graded work.
 
 `npm run dev` starts a local copy. `npm test` runs the server and grader tests. `npm run test:browser` answers every exercise in Chromium (needs Playwright).
+
+## Editing the labs
+
+Labs are being rebuilt one at a time in `content/labs/<lab>/`. A lab found there replaces the older guide.
+
+- `lab.html` is the write-up. `<question>` tags become exercise boxes, with answers in `content/answers.json`.
+- `lab.py` is the starter code and `tests.py` holds the tests. Students get the same files on the page and in the ZIP download, which the server builds on request.
+- `content/grader/labs.py` runs the tests, `meter.py` counts steps for speed tests, and `labkit.py` reads and shows pictures.
+
+Reference solutions are not in this repository, because it is public. `LAB_SOLUTIONS=<folder> npm test` checks them, along with common wrong answers.
 
 ## Deploy and run
 

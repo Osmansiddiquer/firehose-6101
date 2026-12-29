@@ -7,7 +7,7 @@
   },
   "scripts": {
     "test": "node --test test/*.test.mjs && npm run test:grader",
-    "test:grader": "python3 test/grader_test.py",
+    "test:grader": "python3 test/grader_test.py && python3 test/labs_test.py",
     "test:browser": "node test/browser.mjs",
     "dev": "node scripts/dev.mjs"
   },

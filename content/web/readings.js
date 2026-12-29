@@ -98,32 +98,11 @@
   const owner = fetchOk("/api/local-config").then(r => r.json()).then(c => c.localStorageKey);
   const keyFor = async qid => `firehose/${await owner}/${slug}/${qid}`;
 
-  let frame = null, jobs = new Map(), count = 0;
-  async function python(request, status) {
+  const graderFiles = async () => {
     const names = {"meter.py": "/assets/grader/meter.py", "readings.py": "/assets/grader/readings.py"};
     if (slug === "graph_search") names["words.txt"] = "/media/graph_search/words.txt";
-    const files = Object.fromEntries(await Promise.all(Object.entries(names).map(async ([k, url]) => [k, await (await fetchOk(url)).text()])));
-    frame ||= new Promise(resolve => {
-      const node = el("iframe", {src: "/reading-runner", hidden: true, title: "Python runner"});
-      node.setAttribute("sandbox", "allow-scripts");
-      addEventListener("message", ({source, data}) => {
-        if (source !== node.contentWindow || data?.channel !== "firehose-reading") return;
-        if (data.ready) return resolve(node.contentWindow);
-        const job = jobs.get(data.id);
-        if (!job) return;
-        if (data.status) return job.status(data.status);
-        jobs.delete(data.id);
-        data.error ? job.reject(Error(data.error)) : job.resolve(data.result);
-      });
-      document.body.append(node);
-    });
-    const target = await frame, id = ++count;
-    status("Loading Python (the first time takes a few seconds)…");
-    return new Promise((resolve, reject) => {
-      jobs.set(id, {resolve, reject, status});
-      target.postMessage({channel: "firehose-reading", id, files, request}, "*");
-    });
-  }
+    return Object.fromEntries(await Promise.all(Object.entries(names).map(async ([k, url]) => [k, await (await fetchOk(url)).text()])));
+  };
 
   /* Ignore spacing and quote style, but not inside words. */
   const tidy = text => text.replace(/\r/g, "").replace(/"/g, "'").split("\n").map(line =>
@@ -181,7 +160,8 @@
         solved ||= ok;
         say(ok ? "Correct." : kind === "checkbox" ? "Not quite. Some boxes are wrong or missing." : "Not quite. Try again.", "", ok);
       } else {
-        const result = await python({key, source: value, only_run: onlyRun}, text => { status.textContent = text; });
+        const result = await firehosePython({module: "readings", files: graderFiles,
+          request: {key, source: value, only_run: onlyRun}, status: text => { status.textContent = text; }});
         if (onlyRun) say(result.message || (result.output ? "Output:" : "Your code ran and printed nothing."), result.output, result.message ? false : undefined);
         else { solved ||= result.ok; say(result.message, result.output, result.ok); }
       }

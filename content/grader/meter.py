@@ -7,6 +7,7 @@ The result is the same on every computer, so slow laptops are not penalized.
 """
 import ast
 import math
+import traceback
 
 LINEAR_BUILTINS = {
     list, tuple, set, frozenset, dict, sorted, sum, max, min, any, all, bytes,
@@ -174,3 +175,19 @@ def measure(meter, func, limit=math.inf):
         return func(), meter.cost - start
     finally:
         meter.limit = old
+
+
+def explain_error(err, filename="your_code.py"):
+    """Describe an error in one or two lines, pointing at the student's own code."""
+    if isinstance(err, TooMuchWork):
+        return "Stopped: your code passed the work limit. It may be stuck in a loop, or repeating a lot of work."
+    if isinstance(err, RecursionError):
+        return "RecursionError: a function kept calling itself. Check that every call moves toward a base case."
+    lines = [f.lineno for f in traceback.extract_tb(err.__traceback__) if f.filename == filename]
+    if isinstance(err, SyntaxError) and err.lineno:
+        lines = [err.lineno]
+    if isinstance(err, NotImplementedError) and lines and not str(err):
+        return f"This part is not written yet (line {lines[-1]})."
+    where = f" (line {lines[-1]})" if lines else ""
+    message = err.msg if isinstance(err, SyntaxError) else str(err)
+    return f"{type(err).__name__}{where}: {message}"

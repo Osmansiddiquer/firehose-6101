@@ -4,10 +4,9 @@ import json
 import math
 import random
 import sys
-import traceback
 from contextlib import redirect_stdout
 
-from meter import Meter, TooMuchWork, compile_metered, measure
+from meter import Meter, TooMuchWork, compile_metered, explain_error, measure
 
 CHECKS = {}
 SETUP = {}
@@ -328,19 +327,6 @@ def _(ns):
 
 
 # --- running
-
-def explain_error(err):
-    if isinstance(err, TooMuchWork):
-        return "Stopped: your code passed the work limit. It may be stuck in a loop, or repeating a lot of work."
-    if isinstance(err, RecursionError):
-        return "RecursionError: a function kept calling itself. Check that every call moves toward a base case."
-    lines = [f.lineno for f in traceback.extract_tb(err.__traceback__) if f.filename == "your_code.py"]
-    if isinstance(err, SyntaxError) and err.lineno:
-        lines = [err.lineno]
-    where = f" (line {lines[-1]})" if lines else ""
-    message = err.msg if isinstance(err, SyntaxError) else str(err)
-    return f"{type(err).__name__}{where}: {message}"
-
 
 def grade(key, source, only_run=False):
     """Return {"ok", "message", "output"} for one submission."""
