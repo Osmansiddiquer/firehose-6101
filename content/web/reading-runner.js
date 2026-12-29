@@ -37,8 +37,8 @@ module.EMIT = emit
 json.dumps(module.grade(**json.loads(request)))`);
         self.postMessage({id: data.id, result: JSON.parse(result)});
       } catch (err) {
-        ready = null;
-        self.postMessage({id: data.id, error: String(err?.message || err).slice(-300)});
+        const text = String(err?.message || err).slice(-300), deep = /call stack|recursion/i.test(text);
+        self.postMessage({id: data.id, crashed: true, error: deep ? "Stopped: there were too many calls inside each other for this browser. Does your function call itself without ever reaching a base case? If you are sure that it is right, try the test on your computer, where there is more room." : text});
       }
     };
   };
@@ -69,6 +69,7 @@ json.dumps(module.grade(**json.loads(request)))`);
           send(reply.started ? {id: reply.started, status: "Running your code…"} : reply);
         } else {
           clearTimeout(timer);
+          if (reply.crashed) { worker.terminate(); worker = null; } // the next run gets a fresh Python
           send(reply);
         }
       };

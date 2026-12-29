@@ -171,8 +171,8 @@
         if (reply.message) { results.replaceChildren(); return note(reply.message, reply.output); }
         break;
       } catch (err) {
-        // A stuck test is reported, and the rest carry on in a fresh Python.
-        const stuck = err.timedOut && left.find(t => t.name === current);
+        // A test that got stuck or broke Python is reported, and the rest carry on in a fresh Python.
+        const stuck = err.testFailed && left.find(t => t.name === current);
         if (!stuck) return note(err.message);
         add({...stuck, outcome: "failed", message: err.message, output: ""});
       }

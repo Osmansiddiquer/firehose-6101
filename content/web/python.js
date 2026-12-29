@@ -67,7 +67,7 @@
       if (data.status) return job.status?.(data.status);
       if (data.progress) return job.progress?.(data.progress);
       jobs.delete(data.id);
-      data.error ? job.reject(Object.assign(Error(data.error), {timedOut: data.timedOut})) : job.resolve(data.result);
+      data.error ? job.reject(Object.assign(Error(data.error), {testFailed: data.timedOut || data.crashed})) : job.resolve(data.result);
     };
     addEventListener("message", listen);
     document.body.append(node);

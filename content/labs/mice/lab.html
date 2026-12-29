@@ -1,0 +1,288 @@
+<h1 class="cs_content_header">Mice-sleeper</h1>
+
+<h2>1) Getting started</h2>
+<p>In this lab you write another game. First it is played on a flat board. Then you will make it work in three, four, or any number of dimensions. For that you need recursion on nested lists, so look at the readings on <a href="/fall26/readings/recursion">recursion</a> again before you start.</p>
+<lab-start></lab-start>
+<h3>1.1) Rules</h3>
+<ul>
+<li>Do not add any imports to <code>lab.py</code>.</li>
+<li>All the code in the lab should be your own.</li>
+<li>One test checks that every function in <code>lab.py</code> has a docstring. The functions that you receive have one. If you add helper functions, write one for each of them. One line is enough.</li>
+</ul>
+
+<h2>2) Introduction</h2>
+<p>Do you know <em>Minesweeper</em>? It is a classic logic game. If you have never played it, search for it and play a few rounds first. That makes everything below much easier to follow.</p>
+<p>Our version is called <strong>Mice-sleeper</strong>, and it is more peaceful. A few mice have found a quiet place for a nap, somewhere on a board of cells. You want to walk over the board without waking them up. All the cells are covered at first, so you do not know where the mice are.</p>
+<p>When you reveal a cell, you see what is in it:</p>
+<ul>
+<li>A <strong>number</strong> says how many mice are in the cells next to it. Diagonals count, so there are up to eight.</li>
+<li>If the number is 0, there is no danger around that cell, and the game reveals all its neighbors for you. If one of them is a 0, too, it goes on from there.</li>
+<li>If there is a <strong>mouse</strong>, you woke it up, and the game is lost.</li>
+</ul>
+<p>You win when all the cells <em>without</em> mice are revealed.</p>
+
+<h2>3) The game in two dimensions</h2>
+<p>A game is a dictionary with at least these four keys:</p>
+<ul>
+<li><code>"dimensions"</code>: a tuple with the size of the board, <code>(nrows, ncolumns)</code>.</li>
+<li><code>"board"</code>: a list of rows, which are lists of cells. <code>game["board"][r][c]</code> is the string <code>"m"</code> if there is a mouse at <code>(r, c)</code>. If not, it is the number of mice around it.</li>
+<li><code>"visible"</code>: a list of rows of <code>True</code> and <code>False</code>. <code>game["visible"][r][c]</code> says whether the player can see the cell.</li>
+<li><code>"state"</code>: a string. It is <code>"ongoing"</code> while the game goes on, and <code>"won"</code> or <code>"lost"</code> after the end.</li>
+</ul>
+<p>Here is an example:</p>
+<pre><code>{
+    "dimensions": (3, 4),
+    "board": [["m", 1, 1, 1],
+              [1,   1, 1, "m"],
+              [0,   0, 1, 1]],
+    "state": "ongoing",
+    "visible": [[False, False, True,  False],
+                [True,  True,  True,  False],
+                [True,  True,  True,  False]],
+}</code></pre>
+<p>In <code>lab.py</code> there is a function <code>dump</code> that prints a game in a form that is easy to read. Use it as often as you like.</p>
+
+<h3>3.1) The functions</h3>
+<ul>
+<li><code>new_game_2d</code> makes a new game. It takes the number of rows, the number of columns, and the number of mice.</li>
+<li><code>reveal_2d</code> does what should happen when the player reveals a cell. It returns how many cells became visible.</li>
+<li><code>render_2d</code> makes a picture of the game that we can show to the player.</li>
+<li><code>place_mice_2d</code> puts the mice on the board. More about that soon.</li>
+</ul>
+
+<h3>3.2) An example game</h3>
+<p>Let us follow a short game, so that you see what each call does. Suppose that this is our game:</p>
+<pre><code>&gt;&gt;&gt; dump(game)
+board:
+    [0, 0, 2, 'm', 2, 0]
+    [0, 0, 2, 'm', 2, 0]
+    [1, 1, 1, 1, 1, 0]
+    ['m', 1, 0, 0, 1, 1]
+    [1, 1, 0, 0, 1, 'm']
+dimensions: (5, 6)
+state: ongoing
+visible:
+    [False, False, False, False, False, False]
+    [False, False, False, False, False, False]
+    [False, False, False, False, False, False]
+    [False, False, False, False, False, False]
+    [False, False, False, False, False, False]</code></pre>
+<p>The player reveals the cell in the top left corner:</p>
+<pre><code>&gt;&gt;&gt; reveal_2d(game, 0, 0)
+9
+&gt;&gt;&gt; dump(game)
+board:
+    [0, 0, 2, 'm', 2, 0]
+    [0, 0, 2, 'm', 2, 0]
+    [1, 1, 1, 1, 1, 0]
+    ['m', 1, 0, 0, 1, 1]
+    [1, 1, 0, 0, 1, 'm']
+dimensions: (5, 6)
+state: ongoing
+visible:
+    [True, True, True, False, False, False]
+    [True, True, True, False, False, False]
+    [True, True, True, False, False, False]
+    [False, False, False, False, False, False]
+    [False, False, False, False, False, False]</code></pre>
+<p>The result is 9, because nine cells became visible. The corner is a 0, so the game went on to its neighbors. The ones with a 0 went on, too. It stopped at the cells with other numbers. Those are visible, but their neighbors are not.</p>
+<p>Next, the player tries <code>(3, 3)</code>:</p>
+<pre><code>&gt;&gt;&gt; reveal_2d(game, 3, 3)
+10
+&gt;&gt;&gt; dump(game)
+board:
+    [0, 0, 2, 'm', 2, 0]
+    [0, 0, 2, 'm', 2, 0]
+    [1, 1, 1, 1, 1, 0]
+    ['m', 1, 0, 0, 1, 1]
+    [1, 1, 0, 0, 1, 'm']
+dimensions: (5, 6)
+state: ongoing
+visible:
+    [True, True, True, False, False, False]
+    [True, True, True, False, False, False]
+    [True, True, True, True, True, False]
+    [False, True, True, True, True, False]
+    [False, True, True, True, True, False]</code></pre>
+<p>And now, something goes wrong:</p>
+<pre><code>&gt;&gt;&gt; reveal_2d(game, 1, 3)
+1
+&gt;&gt;&gt; dump(game)
+board:
+    [0, 0, 2, 'm', 2, 0]
+    [0, 0, 2, 'm', 2, 0]
+    [1, 1, 1, 1, 1, 0]
+    ['m', 1, 0, 0, 1, 1]
+    [1, 1, 0, 0, 1, 'm']
+dimensions: (5, 6)
+state: lost
+visible:
+    [True, True, True, False, False, False]
+    [True, True, True, True, False, False]
+    [True, True, True, True, True, False]
+    [False, True, True, True, True, False]
+    [False, True, True, True, True, False]</code></pre>
+<p>There was a mouse at <code>(1, 3)</code>. The cell is visible now, and the game is lost.</p>
+
+<h3>3.3) Check yourself</h3>
+<p>This board has six mice. All the cells are still covered.</p>
+<div class="lab-boards"><table class="lab-board" aria-label="A board with 6 rows and 8 columns. The mice are at (0, 6), (1, 2), (2, 5), (3, 7), (5, 0), (5, 5)"><tr><td></td><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr><tr><th>0</th><td></td><td></td><td></td><td></td><td></td><td></td><td>🐭</td><td></td></tr><tr><th>1</th><td></td><td></td><td>🐭</td><td></td><td></td><td></td><td></td><td></td></tr><tr><th>2</th><td></td><td></td><td></td><td></td><td></td><td>🐭</td><td></td><td></td></tr><tr><th>3</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>🐭</td></tr><tr><th>4</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><th>5</th><td>🐭</td><td></td><td></td><td></td><td></td><td>🐭</td><td></td><td></td></tr></table></div>
+<question id="reveal_many" kind="text"><p>How many cells become visible, if the player reveals the cell at <code>(4, 3)</code>?</p></question>
+<question id="reveal_few" kind="text"><p>And how many, if the player reveals <code>(0, 4)</code> instead, on the same covered board?</p></question>
+<ask>If you get other numbers, redo it on paper and mark each cell when you reveal it. If it still does not work out, compare your drawing with someone in the <strong>6-3 group</strong>.</ask>
+
+<h3>3.4) Setting up the board</h3>
+<p>It would be unfair to lose with the very first move. We can prevent that with a trick: when the game starts, there are <em>no mice on the board at all</em>. We only put them there when the player reveals the first cell, and we make sure that none of them is in that cell or right next to it.</p>
+<p>So <code>new_game_2d</code> always returns an empty board. Everything in <code>"board"</code> is <code>0</code>, everything in <code>"visible"</code> is <code>False</code>, and the state is <code>"ongoing"</code>. You can add more keys if you want to remember other things, but these four have to be there.</p>
+<p>The function <code>place_mice_2d(game, num_mice, disallowed)</code> adds the mice, and it also updates the numbers around them. It should put them at random places, but the tests have to know which ones. For that, we give you <code>random_coordinates(dimensions)</code>. It is a generator that yields random places on a board, and never ends. The mice belong at the <strong>first <code>num_mice</code> different places</strong> that it yields and that are not in the set <code>disallowed</code>.</p>
+<p>You can assume that there is enough room for all the mice. (If there is not, your program may look for a place forever. Keep that in mind when you try small boards yourself.)</p>
+<p>Write <code>new_game_2d</code> and <code>place_mice_2d</code> now. Then the tests with these names should pass.</p>
+<p class="lab-go"><a href="#workspace" data-run-part="2D">Go to the editor for the 2D game</a></p>
+
+<h3>3.5) Playing the game</h3>
+<p>Now write <code>reveal_2d</code> and <code>render_2d</code>. The docstrings in <code>lab.py</code> say exactly what they should do. Read them slowly, because they contain a lot of details.</p>
+<p>You will build on this code for the rest of the lab. It is worth the time to make it clear, short and efficient now. When all the tests pass, read it once more, and improve what you do not like.</p>
+
+<h3>3.6) Testing your code</h3>
+<p>There are three ways to try your code:</p>
+<ul>
+<li><strong>Run lab.py</strong> checks all the examples in the docstrings, using <code>doctest</code>. If it prints nothing, all of them are correct. Until you have written the functions, you will see many errors.</li>
+<li><strong>Run tests</strong> runs all the tests, as in the other labs.</li>
+<li>You can <strong>play the game</strong> with your own code right here. Click a cell to reveal it.</li>
+</ul>
+<lab-gui></lab-gui>
+<p>When a test fails, it shows you the code that leads to the problem. You can put it at the end of <code>lab.py</code> and run it, or repeat it in the game: enter the same dimensions, the same number of mice and the same seed, and make the same moves.</p>
+<p>On your computer, use <code>python3 lab.py</code>, <code>pytest test.py</code> and <code>python3 server.py</code>. The last one shows the game at <code>http://localhost:6101</code>.</p>
+<ask>Does your program reveal too few cells, or run forever? Then something is off in how the reveal spreads. Tell the <strong>6-3 group</strong> on which small board it happens, and you will find it together.</ask>
+
+<h2>4) More dimensions</h2>
+<p>The mice were so happy with their quiet board that they told their friends. Now they also sleep in places with three, four or more dimensions. Of course, we follow them.</p>
+<p>The rules stay the same. The only thing that changes is the number of neighbors. In a game with <em>n</em> dimensions, a cell can have up to 3<sup><em>n</em></sup> − 1 of them. For <em>n</em> = 2 that is 8, like before. For <em>n</em> = 3 it is 26.</p>
+
+<h3>4.1) The game</h3>
+<p>The dictionary has the same keys, but the lists are nested deeper:</p>
+<ul>
+<li><code>"dimensions"</code>: a tuple with any number of positive integers.</li>
+<li><code>"board"</code>: nested lists, with one level for each dimension. In a game with three dimensions, <code>game["board"][x][y][z]</code> is the cell at <code>(x, y, z)</code>.</li>
+<li><code>"visible"</code>: nested lists with the same shape, with <code>True</code> and <code>False</code>.</li>
+<li><code>"state"</code>: the same as before.</li>
+</ul>
+<p>Here is a short game with the dimensions <code>(3, 4, 2)</code>:</p>
+<pre><code>&gt;&gt;&gt; dump(game)
+board:
+    [[0, 0], [0, 0], [1, 1], [1, 1]]
+    [[0, 0], [0, 0], [1, 1], ['m', 1]]
+    [[0, 0], [0, 0], [1, 1], [1, 1]]
+dimensions: (3, 4, 2)
+state: ongoing
+visible:
+    [[False, False], [False, False], [False, False], [False, False]]
+    [[False, False], [False, False], [False, False], [False, False]]
+    [[False, False], [False, False], [False, False], [False, False]]</code></pre>
+<p>The player begins at <code>(0, 0, 0)</code>, and 18 cells become visible:</p>
+<pre><code>&gt;&gt;&gt; reveal_nd(game, (0, 0, 0))
+18
+&gt;&gt;&gt; dump(game)
+board:
+    [[0, 0], [0, 0], [1, 1], [1, 1]]
+    [[0, 0], [0, 0], [1, 1], ['m', 1]]
+    [[0, 0], [0, 0], [1, 1], [1, 1]]
+dimensions: (3, 4, 2)
+state: ongoing
+visible:
+    [[True, True], [True, True], [True, True], [False, False]]
+    [[True, True], [True, True], [True, True], [False, False]]
+    [[True, True], [True, True], [True, True], [False, False]]</code></pre>
+<p>The next one is lucky:</p>
+<pre><code>&gt;&gt;&gt; reveal_nd(game, (0, 3, 1))
+1
+&gt;&gt;&gt; dump(game)
+board:
+    [[0, 0], [0, 0], [1, 1], [1, 1]]
+    [[0, 0], [0, 0], [1, 1], ['m', 1]]
+    [[0, 0], [0, 0], [1, 1], [1, 1]]
+dimensions: (3, 4, 2)
+state: ongoing
+visible:
+    [[True, True], [True, True], [True, True], [False, True]]
+    [[True, True], [True, True], [True, True], [False, False]]
+    [[True, True], [True, True], [True, True], [False, False]]</code></pre>
+<p>And the last one is not:</p>
+<pre><code>&gt;&gt;&gt; reveal_nd(game, (1, 3, 0))
+1
+&gt;&gt;&gt; dump(game)
+board:
+    [[0, 0], [0, 0], [1, 1], [1, 1]]
+    [[0, 0], [0, 0], [1, 1], ['m', 1]]
+    [[0, 0], [0, 0], [1, 1], [1, 1]]
+dimensions: (3, 4, 2)
+state: lost
+visible:
+    [[True, True], [True, True], [True, True], [False, True]]
+    [[True, True], [True, True], [True, True], [True, False]]
+    [[True, True], [True, True], [True, True], [False, False]]</code></pre>
+
+<h3>4.2) Write your own small tests first</h3>
+<p>The boards in our tests are large, and hard to think about. Before you write the functions, make a few small tests of your own. For example, take one game with one dimension, one with two and one with three. In each of them, reveal at least two cells. Work out on paper what should happen, and write it down as code at the end of <code>lab.py</code>, or in a test file on your computer.</p>
+
+<h3>4.3) Write the functions</h3>
+<p>Now write <code>new_game_nd</code>, <code>place_mice_nd</code>, <code>reveal_nd</code> and <code>render_nd</code>. Their docstrings are in <code>lab.py</code>.</p>
+<p>The difficult part is this: with two dimensions, you can use two nested loops. With three, you need three. But how do you write a loop inside a loop inside a loop, when you do not know how many there should be?</p>
+<p>Try to find your own answer first. If you would like some help, open this box:</p>
+<details class="lab-hint-box"><summary>Hints for working with any number of dimensions</summary>
+<p>You cannot write down an unknown number of loops, but you can write a function that does <em>one</em> loop, and calls itself for the rest.</p>
+<p>These helper functions turned out to be useful in our own solution:</p>
+<ul>
+<li>one that returns the value at a given place in a nested list</li>
+<li>one that changes the value at a given place in a nested list</li>
+<li>one that makes a nested list with given dimensions, and the same value everywhere</li>
+<li>one that returns the state of a game</li>
+<li>one that returns all the neighbors of a place in a game</li>
+<li>one that returns all the places on a board</li>
+</ul>
+<p>The neighbors are the hardest of these, so let us practice. To make things simpler, we say here that a cell belongs to its own neighborhood. Write each answer as a Python set of tuples.</p>
+<question id="near_1" kind="text"><p>The board has the dimensions <code>(9,)</code>. What is the neighborhood of <code>(4,)</code>?</p></question>
+<question id="near_2" kind="text"><p>The board has the dimensions <code>(9, 12)</code>. What is the neighborhood of <code>(4, 7)</code>?</p></question>
+<question id="near_3" kind="text"><p>The board has the dimensions <code>(9, 12, 3)</code>. What is the neighborhood of <code>(4, 7, 2)</code>?</p></question>
+<p>Look at your answers again. How does each of them help you with the next?</p>
+</details>
+<p>Some of the boards are large, so think about efficiency, too.</p>
+<p class="lab-go"><a href="#workspace" data-run-part="ND">Go to the editor for more dimensions</a></p>
+<p>You can also play these games in <a href="#36-testing-your-code">section 3.6</a>. Write more than two numbers into <strong>Dimensions</strong>, for example <code>5, 5, 3</code>. A screen is flat, so you see many small boards next to each other. Remember that cells on different small boards can be neighbors.</p>
+<ask>Nobody can picture four dimensions, so do not worry if you cannot. Get it right for three, and four comes for free. If you are stuck at the neighbors, take your answers from the box above to the <strong>6-3 group</strong>, and look for the pattern together.</ask>
+
+<h3>4.4) Clean up</h3>
+<p>Put your functions for two dimensions next to the ones for <em>n</em> dimensions. You will probably see almost the same code twice. A flat board is just a board with <em>n</em> = 2, so there should be a much shorter way. Rewrite your code so that nothing is in there twice, and run all the tests again.</p>
+
+<h2>5) A new feature: beds</h2>
+<p>When you are sure that there is a mouse in a covered cell, it would be nice to mark that cell. In our game, you put a small bed there. It keeps the mouse comfortable, and it keeps you from revealing the cell by accident.</p>
+<p class="lab-note">Your game works now. Before you change it, keep a copy of the code: press <strong>Download lab.py</strong>, or copy the file on your computer. If something goes wrong, you can go back.</p>
+<p>Add two new functions to <code>lab.py</code>: <code>toggle_bed_2d(game, row, col)</code> and <code>toggle_bed_nd(game, coordinates)</code>. They change the game that they receive:</p>
+<ul>
+<li>If there is no bed on that cell, add one, and return <code>True</code>.</li>
+<li>If there is a bed already, remove it, and return <code>False</code>.</li>
+<li>If the cell is already visible, or if the game is over, do nothing, and return <code>None</code>.</li>
+</ul>
+<p>The other functions have to know about beds, too:</p>
+<ul>
+<li>A new game has no beds.</li>
+<li>The render functions show a cell with a bed as <code>"B"</code> instead of <code>"_"</code>. If <code>all_visible</code> is <code>True</code>, they ignore the beds.</li>
+<li>The reveal functions never reveal a cell with a bed on it, no matter what is in the cell. This is also true while they go on from cell to cell.</li>
+<li>If the player tries to reveal a cell with a bed, that does not count as the first move. No mice are added yet.</li>
+<li>Beds change nothing about when the game is won or lost.</li>
+</ul>
+<p>In the game page, right-click a cell to put a bed there, or tick <strong>Put beds instead of revealing</strong>.</p>
+<p class="lab-go"><a href="#workspace" data-run-part="Beds">Go to the editor for the beds</a></p>
+
+<h2>6) Your code</h2>
+<lab-finish></lab-finish>
+<lab-workspace></lab-workspace>
+
+<h2>7) Talk about it</h2>
+<p>Show your game to someone in the 6-3 group, and be ready to explain:</p>
+<ul>
+<li>How your 2D game works, while you play it.</li>
+<li>Your versions of <code>new_game_nd</code>, <code>place_mice_nd</code>, <code>reveal_nd</code>, <code>render_nd</code> and <code>toggle_bed_nd</code>.</li>
+<li>How you avoided writing the same code twice for 2D and ND.</li>
+</ul>
+<lab-credit></lab-credit>
