@@ -1,0 +1,240 @@
+<h1 class="cs_content_header">Autocomplete</h1>
+
+<h2>1) Getting started</h2>
+<p>In this lab you will build the thing that finishes your words while you type. It is based on trees and recursion, so read <a href="/fall26/readings/recursion">recursion</a> first, if you have not.</p>
+<lab-start></lab-start>
+<h3>1.1) Rules</h3>
+<ul>
+<li>Do not add any imports to <code>lab.py</code>.</li>
+<li>All the code in the lab should be your own.</li>
+<li>Some tests use whole books, or check that your program does not look where it does not have to.</li>
+</ul>
+
+<h2>2) Introduction</h2>
+<p>Start to type "how to boil" into a search engine, and before you are done, it offers you eggs, potatoes and pasta. This is called <em>autocompletion</em>. Phones do it while you write a message, and code editors do it with the names of your functions.</p>
+<p>In this lab we make our own. We use a tree that is made for this kind of work, called a <strong>trie</strong>. (Some people say "tree", others say "try". It comes from the word re<em>trie</em>val.) First we build the trie itself, and then we use it on real books.</p>
+<p>A trie connects <em>keys</em> with <em>values</em>, like a dictionary does. In our tries, the keys are always strings. But a trie stores a key one letter at a time, along the edges of a tree. Keys that begin with the same letters share the first part of their path.</p>
+<p>Here is an example. The nodes are blue, and the edges are red. Every edge has one letter.</p>
+<figure class="lab-figure"><img src="/media/autocomplete/first.svg" width="360" height="404" alt="A trie. The root has the value 5. The path p, i, e leads to 3, the path p, i, e, r leads to :), and the path p, i, n leads to 8. The nodes for p and p, i are empty."></figure>
+<p>To find out which key a node belongs to, walk from the top (the <em>root</em>) down to the node, and collect the letters on the way. Nodes with a value inside belong to a key in the trie. So this trie has four keys:</p>
+<ul>
+<li>the empty string <code>''</code> has the value <code>5</code></li>
+<li><code>'pin'</code> has the value <code>8</code></li>
+<li><code>'pie'</code> has the value <code>3</code></li>
+<li><code>'pier'</code> has the value <code>':)'</code></li>
+</ul>
+<p>There is a node for <code>'pi'</code>, too, but it is empty, so <code>'pi'</code> is not a key.</p>
+<p>In Python, we write a trie as dictionaries inside dictionaries. Each node is one dictionary with:</p>
+<ul>
+<li><code>"value"</code>: the value. Empty nodes do not have this at all.</li>
+<li><code>"children"</code>: a dictionary that takes you from a letter to the node below. Every node has this, even if there is nothing in it.</li>
+</ul>
+<p>This is the trie from the picture:</p>
+<pre><code>t = {
+    "value": 5,
+    "children": {
+        "p": {
+            "children": {
+                "i": {
+                    "children": {
+                        "e": {
+                            "value": 3,
+                            "children": {
+                                "r": {
+                                    "value": ":)",
+                                    "children": {},
+                                },
+                            },
+                        },
+                        "n": {
+                            "value": 8,
+                            "children": {},
+                        },
+                    },
+                },
+            },
+        },
+    },
+}</code></pre>
+<p>Take a moment to match it with the picture. What are the values of these expressions?</p>
+<question id="root_value" kind="text"><pre><code>t["value"]</code></pre></question>
+<question id="pi_letters" kind="text"><pre><code>set(t["children"]["p"]["children"]["i"]["children"].keys())</code></pre></question>
+<question id="pier_value" kind="text"><pre><code>t["children"]["p"]["children"]["i"]["children"]["e"]["children"]["r"]["value"]</code></pre></question>
+<p>Two things are worth noticing:</p>
+<ul>
+<li>There is no separate object for "the whole trie". Every node is just a dictionary with children. That means every node is a trie, too.</li>
+<li>The key <code>"pier"</code> is not written down anywhere. It is only there as the letters on the path.</li>
+</ul>
+<ask>Nested dictionaries are hard to read at first. If you got lost between the brackets, ask in the <strong>6-3 group</strong>, or draw the trie together with somebody. The rest of the lab depends on this picture.</ask>
+
+<h2>3) Working with tries</h2>
+
+<h3>3.1) <code>trie_contains</code></h3>
+<p>Our first question to a trie is the simplest one: does this key have a value? That is what <code>trie_contains(trie, key)</code> answers. We follow the letters of the key down the trie. If we find a node at the end, and it has a value, the result is <code>True</code>. If there is no such node, or it is empty, the result is <code>False</code>.</p>
+<p>Here is the same trie, where every node has a name. Remember that each of them is a trie of its own.</p>
+<figure class="lab-figure"><img src="/media/autocomplete/named.svg" width="360" height="404" alt="The same trie with names: the root is t, the node for p is t2, for p, i it is t3, for p, i, e it is t4, for p, i, e, r it is t5, and for p, i, n it is t6."></figure>
+<p>Suppose we look for the key <code>"pier"</code> in <code>t</code>.</p>
+<question id="has_pier" kind="text"><p>What is <code>trie_contains(t, "pier")</code>?</p></question>
+<p>We could get the same answer by asking a node further down for a shorter key. What would that key be?</p>
+<question id="key_t2" kind="text"><p><code>trie_contains(t2, key)</code> gives the same answer, if <code>key</code> is:</p></question>
+<question id="key_t3" kind="text"><p><code>trie_contains(t3, key)</code> gives the same answer, if <code>key</code> is:</p></question>
+<question id="key_t4" kind="text"><p><code>trie_contains(t4, key)</code> gives the same answer, if <code>key</code> is:</p></question>
+<question id="key_t5" kind="text"><p><code>trie_contains(t5, key)</code> gives the same answer, if <code>key</code> is:</p></question>
+<p>So looking for a key in a trie is the same as looking for a shorter key in a smaller trie. That is recursion!</p>
+<p>One more thing: if the key is not a string, <code>trie_contains</code> should raise a <code>TypeError</code>. You can raise an exception yourself like this:</p>
+<pre><code>raise TypeError("a message that explains the problem")</code></pre>
+<p>Before you write the function, answer for yourself: What are the base cases? What is the recursive case?</p>
+<p class="lab-go"><a href="#workspace" data-run-part="Tries">Go to the editor for the tries</a></p>
+
+<h3>3.2) <code>trie_get</code></h3>
+<p><code>trie_get(trie, key)</code> returns the value of the key.</p>
+<ul>
+<li>If the key is not a string, raise a <code>TypeError</code>.</li>
+<li>If the key has no value in the trie (because there is no node, or an empty one), raise a <code>ValueError</code>.</li>
+</ul>
+<p>Give both of them a helpful message. This function has a lot in common with <code>trie_contains</code>. If you find yourself copying code, that is a sign that a helper function could do the shared part.</p>
+
+<h3>3.3) <code>trie_items</code></h3>
+<p><code>trie_items(trie)</code> returns a list with all keys and their values, as tuples. The order does not matter. For our example, <code>trie_items(t)</code> could be:</p>
+<pre><code>[('', 5), ('pin', 8), ('pie', 3), ('pier', ':)')]</code></pre>
+<p>What would the result be, if we started at another node? Any order is fine.</p>
+<question id="items_t2" kind="text"><p>What is <code>trie_items(t2)</code>?</p></question>
+<question id="items_t3" kind="text"><p>What is <code>trie_items(t3)</code>?</p></question>
+<question id="items_t4" kind="text"><p>What is <code>trie_items(t4)</code>?</p></question>
+<question id="items_t5" kind="text"><p>What is <code>trie_items(t5)</code>?</p></question>
+<p>Put your answers next to each other. How can you get the result for one node from the results for its children? When you see it, you have your recursive function.</p>
+<ask>This is the spot where recursion on trees either clicks or does not. If you do not see how the four answers are connected, please ask in the <strong>6-3 group</strong>. A second pair of eyes really helps here.</ask>
+
+<h3>3.4) <code>trie_new</code></h3>
+<p>So far, we only looked at tries. Now we want to build them. We begin with something small: <code>trie_new()</code> returns a new, empty trie. That is a single node without a value and without children.</p>
+
+<h3>3.5) <code>trie_set</code></h3>
+<p><code>trie_set(trie, key, value)</code> gives a key a value. It changes the trie that it receives, and returns nothing.</p>
+<ul>
+<li>If the key is not a string, raise a <code>TypeError</code>.</li>
+<li>If there is a node for the key, set its value. If it already had one, the new one replaces it.</li>
+<li>If there is no node for the key, add all the nodes that are missing, and then set the value of the last one.</li>
+</ul>
+<p>For example, begin with <code>t</code>, and run these four lines:</p>
+<pre><code>trie_set(t, 'pie', 30)      # replaces a value
+trie_set(t, 'pi', 3.14)     # gives a value to an empty node
+trie_set(t, 'piers', 2.5)   # adds one node
+trie_set(t, 'cup', 40)      # adds three nodes</code></pre>
+<p>The result looks like this. The nodes that changed are green.</p>
+<figure class="lab-figure"><img src="/media/autocomplete/after_set.svg" width="440" height="486" alt="The trie after the changes: pi has the value 3.14, pie has 30, piers has 2.5 and cup has 40. The new nodes for c and cu are empty."></figure>
+<p>The way down the trie is the same as before. The difference is what to do when a letter is missing: do not give up, but add a new node, and walk on.</p>
+
+<h3>3.6) <code>trie_from_dict</code></h3>
+<p><code>trie_from_dict(inp_dict)</code> takes an ordinary dictionary whose keys are strings, and returns a trie with the same keys and values. For example, this makes the trie from the last picture:</p>
+<pre><code>trie_from_dict({'': 5, 'pi': 3.14, 'pin': 8, 'pie': 30, 'pier': ':)', 'piers': 2.5, 'cup': 40})</code></pre>
+
+<h3>3.7) <code>trie_delete</code></h3>
+<p><code>trie_delete(trie, key)</code> removes the value of a key from the trie. (Python's <code>del</code> removes a key from a dictionary.)</p>
+<ul>
+<li>If the key is not a string, raise a <code>TypeError</code>.</li>
+<li>If the key has no value in the trie, raise a <code>ValueError</code>.</li>
+</ul>
+<p>Some nodes may now be useless. You could remove them, but in this lab, please don't. The tests expect that only the value goes away, and all the nodes stay.</p>
+<p>That was the last one. Run all the tests for this part, and look over your code. Is there anything that you wrote twice?</p>
+
+<h2>4) Autocomplete</h2>
+<p>Our tries are ready, so let us use them. To suggest good words, we have to know which words are common. For that we make a <em>frequency trie</em> from a text: its keys are the words in the text, and the value of each word is the number of times it appears.</p>
+
+<h3>4.1) <code>word_frequencies</code></h3>
+<p><code>word_frequencies(text)</code> takes a text as one long string, and returns its frequency trie.</p>
+<p>Finding the words in a real text is messy, so we did it for you. The function <code>tokenize_sentences</code> is already imported in <code>lab.py</code>. It takes a text, and returns a list with one string for each sentence. They are in lower case and have no punctuation. In each of them, the words have spaces between them:</p>
+<pre><code>&gt;&gt;&gt; tokenize_sentences("Hello, Mr. Fox! Isn't it late?")
+['hello mr fox', 'isnt it late']</code></pre>
+<p class="lab-note">Think about this: if you add one to a count with <code>trie_get</code> and then <code>trie_set</code>, you walk down the trie twice for every word. Could one of the functions you have help you do it with less work?</p>
+<p>For the next questions, we use the trie from <code>word_frequencies("pin pin pier pie")</code>:</p>
+<figure class="lab-figure"><img src="/media/autocomplete/counts.svg" width="360" height="404" alt="A trie where pin has the value 2, pie has 1 and pier has 1. The other nodes are empty."></figure>
+
+<h3>4.2) <code>autocomplete</code></h3>
+<p><code>autocomplete(trie, prefix, max_count)</code> takes a frequency trie, the beginning of a word, and the largest number of words that we want. It returns a <strong>set</strong> with the words that start with <code>prefix</code> and appear most often.</p>
+<ul>
+<li>If there are fewer words than <code>max_count</code>, return all of them.</li>
+<li>If <code>max_count</code> is <code>None</code>, return all of them, too. This is the default.</li>
+<li>If two words are equally common, and there is room for only one, take either.</li>
+</ul>
+<p>For all the questions below, <code>tree = word_frequencies("pin pin pier pie")</code>.</p>
+<question id="complete_1" kind="text"><p>What is <code>autocomplete(tree, "pi", 1)</code>?</p></question>
+<question id="complete_2" kind="text"><p>There are two correct results for <code>autocomplete(tree, "pi", 2)</code>. Write one of them.</p></question>
+<question id="complete_3" kind="text"><p>What is <code>autocomplete(tree, "pa", 2)</code>?</p></question>
+<question id="complete_4" kind="text"><p>What is <code>autocomplete(tree, "p")</code>?</p></question>
+<p>The trie makes this fast, because all words with the same beginning are below the same node. Your function should make use of that. It should not look through words that begin differently.</p>
+<p class="lab-go"><a href="#workspace" data-run-part="Autocomplete">Go to the editor for autocomplete</a></p>
+
+<h2>5) Filtering words</h2>
+<p>Sometimes you know more, or less, than the beginning of a word. Think of a crossword: five letters, and the second one is an R. For this we write <code>word_filter(trie, pattern)</code>. It returns the set of all words in the trie that match the pattern.</p>
+<p>A pattern is a string. Two characters in it are special:</p>
+<ul>
+<li><code>?</code> stands for exactly one character. It can be any character, but there must be one.</li>
+<li><code>*</code> stands for any number of characters: none, one, or many.</li>
+<li>Every other character stands for itself.</li>
+</ul>
+<p>Some examples:</p>
+<table class="fh-table fh-left"><tr><th>Pattern</th><th>What it matches</th></tr>
+<tr><td><code>"moon"</code></td><td>only the word <code>moon</code></td></tr>
+<tr><td><code>"moon?"</code></td><td>words like <code>moons</code>, but nothing longer, and not <code>moon</code></td></tr>
+<tr><td><code>"????"</code></td><td>all words with 4 letters</td></tr>
+<tr><td><code>"?all"</code></td><td><code>ball</code>, <code>call</code>, <code>tall</code>, …</td></tr>
+<tr><td><code>"*ly"</code></td><td>all words that end in <code>ly</code></td></tr>
+<tr><td><code>"?*ly"</code></td><td>words that end in <code>ly</code> and have at least 3 letters</td></tr>
+<tr><td><code>"*o*e"</code></td><td>words with an <code>o</code> somewhere before the <code>e</code> at the end, like <code>stone</code>, <code>house</code> and <code>oe</code></td></tr>
+<tr><td><code>"moon*"</code></td><td>words like <code>moon</code>, <code>moons</code> and <code>moonlight</code></td></tr></table>
+<p>And with the small trie from section 4:</p>
+<ul>
+<li><code>word_filter(tree, "pin")</code> is <code>{'pin'}</code></li>
+<li><code>word_filter(tree, "pi?")</code> is <code>{'pin', 'pie'}</code></li>
+<li><code>word_filter(tree, "*")</code> is <code>{'pin', 'pie', 'pier'}</code></li>
+<li><code>word_filter(tree, "*r")</code> is <code>{'pier'}</code></li>
+</ul>
+<question id="filter_1" kind="text"><p>What is <code>word_filter(tree, "pi")</code>?</p></question>
+<question id="filter_2" kind="text"><p>What is <code>word_filter(tree, "???")</code>?</p></question>
+<question id="filter_3" kind="text"><p>What is <code>word_filter(tree, "*e*")</code>?</p></question>
+<p>Do it in three steps, and run the tests after each one:</p>
+<ol>
+<li>First, handle patterns without <code>?</code> and <code>*</code>. The test <em>patterns with only letters</em> should pass.</li>
+<li>Then add <code>?</code>. The test <em>patterns with question marks</em> should pass.</li>
+<li>Then add <code>*</code>, and all the other tests should pass.</li>
+</ol>
+<p>Plan before you write. The function can walk down the trie and through the pattern at the same time, one character after the other. It should <strong>not</strong> make a list of all possible words, or go through all the words in the trie and test each one. Do not use Python's own tools for matching patterns, such as the <code>re</code> module.</p>
+<details class="lab-hint-box"><summary>I am stuck at the star. Give me a hint.</summary><p>A star can stand for 0, 1, 2, 3, … characters. That looks like endlessly many cases, but recursion only needs two:</p><ul><li>The star stands for nothing. Then we can forget about it, and go on with the rest of the pattern.</li><li>The star stands for at least one character. It takes one, and may still take more.</li></ul><p>If the star should stand for 3 characters, the second case happens three times, and then the first one. Do not forget that you want the words from <em>both</em> cases.</p></details>
+<p class="lab-go"><a href="#workspace" data-run-part="Filter">Go to the editor for the filter</a></p>
+<ask>The star is one of the trickiest pieces of recursion in the whole course. Many people need a day and a conversation. The <strong>6-3 group</strong> is there for the conversation.</ask>
+
+<h2>6) Real books</h2>
+<p>Now for the fun part. The folder <code>books</code> has five whole books, whose copyright ran out long ago:</p>
+<ul>
+<li><code>alice.txt</code>: <em>Alice's Adventures in Wonderland</em> by Lewis Carroll</li>
+<li><code>christmas_carol.txt</code>: <em>A Christmas Carol</em> by Charles Dickens</li>
+<li><code>time_machine.txt</code>: <em>The Time Machine</em> by H. G. Wells</li>
+<li><code>oz.txt</code>: <em>The Wonderful Wizard of Oz</em> by L. Frank Baum</li>
+<li><code>frankenstein.txt</code>: <em>Frankenstein</em> by Mary Shelley</li>
+</ul>
+<p>This is how to read one:</p>
+<pre><code>with open("books/oz.txt", encoding="utf-8") as f:
+    text = f.read()</code></pre>
+<p>Make frequency tries from these books, and use your functions to answer the questions. Write the code in the <code>if __name__ == "__main__"</code> block of <code>lab.py</code>, and press <strong>Run lab.py</strong>. Write all sets like Python does.</p>
+<question id="oz_gre" kind="text"><p>In <em>The Wizard of Oz</em>, what are the five most common words that start with <code>gre</code>?</p></question>
+<p class="lab-note">Here is a small experiment. Measure how long <code>autocomplete</code> takes for this, using <code>time.time()</code> before and after. (You may import <code>time</code> inside the main block.) Then do the same with an ordinary dictionary of counts instead of a trie. Do not count the time for building them. Run it a few times. Which is faster, and why?</p>
+<question id="oz_str" kind="text"><p>In <em>The Wizard of Oz</em>, what are the four most common words that start with <code>str</code>, <strong>apart from</strong> <code>straw</code>? You may need more than one line for this.</p></question>
+<question id="carol_ch" kind="text"><p>In <em>A Christmas Carol</em>, which words match the pattern <code>c*h</code>?</p></question>
+<question id="carol_bak" kind="text"><p>In <em>A Christmas Carol</em>, which words match the pattern <code>b?a*k*</code>?</p></question>
+<question id="time_distinct" kind="text"><p>How many <em>different</em> words are in <em>The Time Machine</em>?</p></question>
+<question id="time_total" kind="text"><p>How many words are in <em>The Time Machine</em> altogether?</p></question>
+
+<h2>7) Your code</h2>
+<lab-finish></lab-finish>
+<lab-workspace></lab-workspace>
+
+<h2>8) Talk about it</h2>
+<p>Go through your code with someone in the 6-3 group, and be ready to explain:</p>
+<ul>
+<li>How you used your functions to answer the questions about the books.</li>
+<li>How <code>trie_contains</code>, <code>trie_get</code>, <code>trie_set</code> and <code>trie_delete</code> walk through the nested dictionaries, and what they share.</li>
+<li>How <code>trie_items</code> works.</li>
+<li>How <code>autocomplete</code> finds the most common words.</li>
+<li>How <code>word_filter</code> works, and the star most of all.</li>
+</ul>
+<lab-credit></lab-credit>

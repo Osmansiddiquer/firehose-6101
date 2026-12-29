@@ -1296,5 +1296,192 @@
    "1"
   ],
   "explain": "No moves are needed, so the shortest list of moves is the empty list. `None` would mean that there is no solution."
+ },
+ "autocomplete/root_value": {
+  "type": "text",
+  "answers": [
+   "5"
+  ],
+  "explain": "This is the value of the root, so it belongs to the empty string."
+ },
+ "autocomplete/pi_letters": {
+  "type": "text",
+  "answers": [
+   "{'e', 'n'}"
+  ],
+  "explain": "These are the letters on the edges below the node for `'pi'`."
+ },
+ "autocomplete/pier_value": {
+  "type": "text",
+  "answers": [
+   "':)'"
+  ],
+  "explain": "The path spells p, i, e, r."
+ },
+ "autocomplete/has_pier": {
+  "type": "text",
+  "answers": [
+   "True"
+  ],
+  "explain": "The path exists, and the node at its end has a value."
+ },
+ "autocomplete/key_t2": {
+  "type": "text",
+  "answers": [
+   "'ier'"
+  ],
+  "explain": "The edge from t to t2 already took care of the p."
+ },
+ "autocomplete/key_t3": {
+  "type": "text",
+  "answers": [
+   "'er'"
+  ],
+  "explain": "Now the i is done, too."
+ },
+ "autocomplete/key_t4": {
+  "type": "text",
+  "answers": [
+   "'r'"
+  ],
+  "explain": "Only one letter is left."
+ },
+ "autocomplete/key_t5": {
+  "type": "text",
+  "answers": [
+   "''"
+  ],
+  "explain": "No letters are left. We are at the right node, so all that remains is to check whether it has a value."
+ },
+ "autocomplete/items_t2": {
+  "type": "text",
+  "answers": [
+   "[('in', 8), ('ie', 3), ('ier', ':)')]",
+   "[('in', 8), ('ier', ':)'), ('ie', 3)]",
+   "[('ie', 3), ('in', 8), ('ier', ':)')]",
+   "[('ie', 3), ('ier', ':)'), ('in', 8)]",
+   "[('ier', ':)'), ('in', 8), ('ie', 3)]",
+   "[('ier', ':)'), ('ie', 3), ('in', 8)]"
+  ],
+  "explain": "The keys lose their first letter, and the root of t with the value 5 is not part of t2."
+ },
+ "autocomplete/items_t3": {
+  "type": "text",
+  "answers": [
+   "[('n', 8), ('e', 3), ('er', ':)')]",
+   "[('n', 8), ('er', ':)'), ('e', 3)]",
+   "[('e', 3), ('n', 8), ('er', ':)')]",
+   "[('e', 3), ('er', ':)'), ('n', 8)]",
+   "[('er', ':)'), ('n', 8), ('e', 3)]",
+   "[('er', ':)'), ('e', 3), ('n', 8)]"
+  ],
+  "explain": "The keys are one letter shorter again."
+ },
+ "autocomplete/items_t4": {
+  "type": "text",
+  "answers": [
+   "[('', 3), ('r', ':)')]",
+   "[('r', ':)'), ('', 3)]"
+  ],
+  "explain": "The node t4 has a value itself, so its key is the empty string."
+ },
+ "autocomplete/items_t5": {
+  "type": "text",
+  "answers": [
+   "[('', ':)')]"
+  ],
+  "explain": "There is only one node, and it has a value."
+ },
+ "autocomplete/complete_1": {
+  "type": "text",
+  "answers": [
+   "{'pin'}"
+  ],
+  "explain": "It appears twice, and the others only once."
+ },
+ "autocomplete/complete_2": {
+  "type": "text",
+  "answers": [
+   "{'pin', 'pie'}",
+   "{'pin', 'pier'}"
+  ],
+  "explain": "The word pin has to be there. The other two are equally common."
+ },
+ "autocomplete/complete_3": {
+  "type": "text",
+  "answers": [
+   "set()"
+  ],
+  "explain": "No word starts with pa. Note that `{}` would be an empty dictionary, not an empty set."
+ },
+ "autocomplete/complete_4": {
+  "type": "text",
+  "answers": [
+   "{'pin', 'pie', 'pier'}"
+  ],
+  "explain": "Without a maximum, we get all of them."
+ },
+ "autocomplete/filter_1": {
+  "type": "text",
+  "answers": [
+   "set()"
+  ],
+  "explain": "The pattern has no special characters, and pi is not a word in this trie."
+ },
+ "autocomplete/filter_2": {
+  "type": "text",
+  "answers": [
+   "{'pin', 'pie'}"
+  ],
+  "explain": "These are the words with exactly three letters."
+ },
+ "autocomplete/filter_3": {
+  "type": "text",
+  "answers": [
+   "{'pie', 'pier'}"
+  ],
+  "explain": "A star can also stand for nothing, so the e may be the last letter."
+ },
+ "autocomplete/oz_gre": {
+  "type": "text",
+  "answers": [
+   "{'great', 'green', 'greatly', 'grew', 'greatest'}"
+  ],
+  "explain": "This is a single call to `autocomplete`."
+ },
+ "autocomplete/oz_str": {
+  "type": "text",
+  "answers": [
+   "{'strange', 'strangers', 'strong', 'straight'}"
+  ],
+  "explain": "One way: ask for the five most common words, and then take straw out of the set."
+ },
+ "autocomplete/carol_ch": {
+  "type": "text",
+  "answers": [
+   "{'catch', 'childish', 'church', 'clash', 'cloth', 'coach', 'couch', 'crutch'}"
+  ],
+  "explain": "This is a single call to `word_filter`."
+ },
+ "autocomplete/carol_bak": {
+  "type": "text",
+  "answers": [
+   "{'black', 'blacker', 'blank', 'blankets'}"
+  ],
+  "explain": "This is a single call to `word_filter`."
+ },
+ "autocomplete/time_distinct": {
+  "type": "text",
+  "answers": [
+   "4681"
+  ],
+  "explain": "Every pair from `trie_items` is one distinct word, so count the pairs."
+ },
+ "autocomplete/time_total": {
+  "type": "text",
+  "answers": [
+   "32612"
+  ],
+  "explain": "Add up the values of all the pairs from `trie_items`."
  }
 }
