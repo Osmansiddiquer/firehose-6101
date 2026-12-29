@@ -42,3 +42,6 @@
 .cs_page_body video, .cs_page_body img { max-width: 100%; height: auto; }
 .cs_page_body table#collections { display: block; overflow-x: auto; }
 .fh-ask { clear: both; margin: 1.2em 0; padding: .7em 1em; background: #fff8e6; border-left: 4px solid #d99a00; border-radius: 0 4px 4px 0; }
+.fh-login { margin: 1em 0; padding: .8em 1em; border: 2px solid #a41621; border-radius: 4px; }
+.fh-login p { margin: .4em 0 0; }
+@media (max-width: 700px) { .cs_header_text { font-size: 1.4rem; white-space: nowrap; } .cs_header_text a { font-size: inherit; } }

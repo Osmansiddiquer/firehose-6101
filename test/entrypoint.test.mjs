@@ -21,7 +21,7 @@ const enter=(recovery="",code=env.FIREHOSE_INVITE_CODE)=>route(rewritten("/enter
 const cookieOf=r=>r.headers.get("set-cookie").split(";")[0];
 const report={version:1,lab:"image_processing",python:"3.13.10",suite_sha256:"1".repeat(64),exit_code:0,collection_errors:0,deselected:0,duration_ms:12,counts:{passed:1,failed:0,skipped:0,xfailed:0,error:0},tests:[{name:"test.py::one",outcome:"passed",ms:1}],profile:[],split:{ratio:1,collected:1,selected:1,remaining:0,local_gate:true,remote_status:"not_needed"},efficiency:[]};
 test("every private route gated, native UI and source after invitation; rewrite URL works",async()=>{
- for(const p of ["/","/fall26/labs","/fall26/readings","/fall26/labs/bacon","/_static/_base/themes/base.css","/assets/browser.js","/firehose-source.zip"]){const r=await route(rewritten(p));assert.equal(r.status,200);assert.match(await r.text(),/Enter the invitation code/);}
+ for(const p of ["/","/fall26/labs","/fall26/readings","/fall26/labs/bacon","/_static/_base/themes/base.css","/assets/browser.js","/firehose-source.zip"]){const r=await route(rewritten(p));assert.equal(r.status,200);assert.match(await r.text(),/You are not logged in/);}
  assert.equal((await route(rewritten("/api/runs"),{headers:{"oai-authenticated-user-id":"spoof"}})).status,401);
  // Chromium native POST uses Origin: null if the invitation document is no-referrer.
  // same-origin preserves origin on the form submission without exposing paths cross-site.
@@ -86,7 +86,8 @@ test('lab pages have a workspace and complete files; older labs keep their guide
  for(const lab of Object.keys(p.downloads)){
   const h=await (await get('/fall26/labs/'+lab)).text();
   if(!LAB_PAGES['/fall26/labs/'+lab]){for(const re of [/data-lab-guide/,/data-editor/,/data-start-lab/])assert.match(h,re);continue;}
-  const files=JSON.parse(/data-files="([^"]*)"/.exec(h)[1].replaceAll('&quot;','"'));
+  const files=Object.keys(await (await get(`/lab-files/${lab}.json`)).json());
+  assert.match(h,new RegExp(`data-lab="${lab}"`));
   assert.ok(files.includes('cases.py')&&files.includes('labs.py'));
   for(const f of files)assert.equal((await get(`/lab-files/${lab}/${f}`)).status,200,f);
   const zip=Buffer.from(await (await get(`/lab-files/${lab}.zip`)).arrayBuffer()),dir=mkdtempSync(tmpdir()+'/lab-');
@@ -128,6 +129,13 @@ test('the Python frames open without the invitation cookie, and stay isolated',a
  }
  const cookie=cookieOf(await enter()),files=await (await route(rewritten('/lab-files/image_processing.json'),{headers:{cookie}})).json();
  assert.ok(files['cases.py']&&files['images/dot.png']&&!files['lab.py']);
+});
+test('visitors who are not logged in are told so, and return to the page they wanted',async()=>{
+ for(const page of ['/fall26','/fall26/labs/image_processing','/fall26/readings/recursion']){
+  const text=await (await route(rewritten(page))).text();
+  assert.match(text,/You are not logged in\./);assert.ok(text.includes(`name="next" value="${page}"`),page);
+ }
+ const api=await route(rewritten('/api/local-config'));assert.equal(api.status,401);assert.match((await api.json()).error,/not logged in/);
 });
 test('every link to the MIT site opens a notice first',async()=>{
  const {PAGES}=await import('../lib/data.mjs');const cookie=cookieOf(await enter()),get=u=>route(rewritten(...u.split('?')),{headers:{cookie}});

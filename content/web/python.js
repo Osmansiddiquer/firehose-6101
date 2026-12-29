@@ -81,10 +81,13 @@
   window.firehosePython = async ({module, files, request, status: say, progress, signal}) => {
     status = text => say?.(text);
     status("Loading Python…");
+    window.firehoseLoggedOut?.(); // no need to wait: it only shows a notice
     const stopped = new Promise((_, reject) => signal?.addEventListener("abort", () => reject(Error("Stopped."))));
     stopped.catch(() => {});
     ready ||= start().catch(err => { ready = null; throw err; });
-    const [contents, target] = await Promise.race([Promise.all([files(), ready]), stopped]);
+    const [contents, target] = await Promise.race([Promise.all([files(), ready]), stopped]).catch(async err => {
+      throw await window.firehoseLoggedOut?.() ? Error("You are not logged in. Log in, and then run your code again.") : err;
+    });
     status("Starting Python…");
     const id = ++count;
     return new Promise((resolve, reject) => {

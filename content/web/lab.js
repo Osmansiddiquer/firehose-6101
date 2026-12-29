@@ -116,6 +116,7 @@
         counts: {passed, failed, skipped: 0, xfailed: 0, error: 0}, tests: done.map(t => ({name: t.name, outcome: t.outcome, ms: 0})), profile: []})}).catch(() => null);
       note.textContent = reply?.ok ? " Saved." : " " + ((await reply?.json().catch(() => null))?.error || "Could not save. Try again.");
       save.disabled = Boolean(reply?.ok);
+      if (reply?.status === 401) window.firehoseLoggedOut?.();
     };
     box.append(" ", save, note);
     return box;
