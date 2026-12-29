@@ -107,6 +107,11 @@
   /* Ignore spacing and quote style, but not inside words. */
   const tidy = text => text.replace(/\r/g, "").replace(/"/g, "'").split("\n").map(line =>
     line.trim().replace(/\s+/g, " ").replace(/ ?([\[\](){},:]) ?/g, "$1").replace(/,([)\]}])/g, (m, c) => c === ")" ? m : c)).join("\n").trim();
+  /* The order inside a set does not matter. */
+  const sameText = (a, b) => {
+    const plain = text => /^\{[^:]*\}$/.test(text = tidy(text)) ? text.slice(1, -1).split(/,(?![^(]*\))/).sort().join() : text;
+    return plain(a) === plain(b);
+  };
 
   boxes.forEach(box => {
     const qid = box.dataset.fhPractice, key = slug + "/" + qid, kind = box.dataset.fhKind;
@@ -156,7 +161,7 @@
       const answer = (await answersReady)[key], value = read();
       if (!value.length || (typeof value === "string" && !value.trim())) return say(kind === "checkbox" ? "Choose at least one option." : "Enter an answer first.");
       if (answer.type === "choice" || answer.type === "text") {
-        const ok = answer.type === "choice" ? [].concat(value).sort().join() === answer.values.join() : answer.answers.some(a => tidy(a) === tidy(value));
+        const ok = answer.type === "choice" ? [].concat(value).sort().join() === answer.values.join() : answer.answers.some(a => sameText(a, value));
         solved ||= ok;
         say(ok ? "Correct." : kind === "checkbox" ? "Not quite. Some boxes are wrong or missing." : "Not quite. Try again.", "", ok);
       } else {

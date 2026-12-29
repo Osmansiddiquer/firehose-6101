@@ -1149,5 +1149,103 @@
    "[1, 6, 11]"
   ],
   "explain": "The smallest number in the last row is 3, in column 3, at position 11. Above it, 2 is smaller than 5, at position 6. Above that, 1 is the smallest, at position 1."
+ },
+ "bacon/names_kind": {
+  "type": "choice",
+  "values": [
+   "2"
+  ],
+  "explain": "Each key is a name and each value is that person's ID. To go from an ID to a name, you can build a second dictionary with keys and values swapped."
+ },
+ "bacon/name_to_id": {
+  "type": "text",
+  "answers": [
+   "136577"
+  ],
+  "explain": "Look the name up in the dictionary: `names[\"Gael Taldorf\"]`."
+ },
+ "bacon/id_to_name": {
+  "type": "text",
+  "answers": [
+   "Sana Morlund"
+  ],
+  "explain": "The IDs are the values, so either search for the one you need, or build a dictionary that goes the other way."
+ },
+ "bacon/together_1": {
+  "type": "choice",
+  "values": [
+   "0"
+  ],
+  "explain": "No single record has both of them, but they were in the same film."
+ },
+ "bacon/together_2": {
+  "type": "choice",
+  "values": [
+   "1"
+  ],
+  "explain": "They were never in the same film."
+ },
+ "bacon/tiny_0": {
+  "type": "text",
+  "answers": [
+   "{4724}"
+  ],
+  "explain": "Only Kevin Bacon himself: it takes no films to get from him to him."
+ },
+ "bacon/tiny_1": {
+  "type": "text",
+  "answers": [
+   "{310, 64}"
+  ],
+  "explain": "There are two records with 4724 in them: one with 310, in film 17, and one with 64, in film 56."
+ },
+ "bacon/tiny_2": {
+  "type": "text",
+  "answers": [
+   "{52, 871, 1205}"
+  ],
+  "explain": "310 was in film 23 with 52 and with 871, and 64 was in film 41 with 1205. Note that no record has both 310 and 871."
+ },
+ "bacon/far_actors": {
+  "type": "text",
+  "answers": [
+   "{'Nadia Alman', 'Pavel Melham', 'Sergei Selham'}"
+  ],
+  "explain": "Three people have the largest Bacon number in this database."
+ },
+ "bacon/tiny_path": {
+  "type": "text",
+  "answers": [
+   "[4724, 64, 1205]"
+  ],
+  "explain": "64 was in film 56 with Kevin Bacon, and in film 41 with 1205. The other way, through 310 and 871, is longer."
+ },
+ "bacon/long_path": {
+  "type": "text",
+  "answers": [
+   "['Kevin Bacon', 'Chidi Lannov', 'Clara Norley', 'Wanda Bororo', 'Xenia Salander', 'Uma Ralwell']"
+  ],
+  "explain": "The path has six actors, so the Bacon number is 5."
+ },
+ "bacon/actor_path_names": {
+  "type": "text",
+  "answers": [
+   "['Simone Quinham', 'Felix Halwick', 'Ana Parfeld', 'Elias Daldorf', 'Greta Halton', 'Selma Quinford']"
+  ],
+  "explain": "Find the path with IDs first, and then translate each ID to a name."
+ },
+ "bacon/goal_start": {
+  "type": "choice",
+  "values": [
+   "2"
+  ],
+  "explain": "The starting actor already passes the test, so the shortest path has just that actor in it."
+ },
+ "bacon/movie_titles": {
+  "type": "text",
+  "answers": [
+   "['A Hollow Compass in Paris', 'The Glass Map in Paris', 'A Polite Promise Returns', 'The Amber Map']"
+  ],
+  "explain": "Find the path of actors first. Then, for each pair of neighbors on the path, find a film that they were both in."
  }
 }

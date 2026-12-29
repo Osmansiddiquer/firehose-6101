@@ -1,0 +1,136 @@
+<h1 class="cs_content_header">Bacon Number</h1>
+
+<h2>1) Getting started</h2>
+<p>This lab is about connections: who has worked with whom, and how to get from one person to another through people they know. It uses ideas from the reading on <a href="/fall26/readings/flood_fill">flood fill</a>, so read that first.</p>
+<lab-start></lab-start>
+<h3>1.1) Rules</h3>
+<ul>
+<li>Do not add any imports to <code>lab.py</code>.</li>
+<li>Some tests use a large database, and count the steps your program takes. If one of them says that your program did too much work, sections 3 and 5.2 are the places to look again.</li>
+<li>In this lab you also write a few tests of your own. They go in <code>lab.py</code>, near the bottom.</li>
+</ul>
+
+<h2>2) Introduction</h2>
+<p>Have you heard of <em>six degrees of separation</em>? It is the idea that any two people in the world are connected by a short chain of people who know each other, with at most six steps.</p>
+<p>Film fans have their own version, and at its center is the actor Kevin Bacon. Everybody who has been in a film with Kevin Bacon has a <em>Bacon number</em> of 1. Everybody who has been in a film with one of <em>those</em> people, but not with Kevin Bacon himself, has a Bacon number of 2, and so on. What is Kevin Bacon's own number? Think about it for a second.</p>
+<figure class="lab-figure"><img src="/media/bacon/numbers.svg" width="640" height="300" alt="Kevin is connected to Ada, Ben and Cleo, who have number 1. Dev, Eva and Finn are one step further, with number 2. Gus is connected only to Eva and has number 3."><figcaption>A line means that two actors were in a film together.</figcaption></figure>
+<p>An actor's Bacon number is always the <strong>smallest</strong> number of films that connects them to Kevin Bacon. In the picture, you could get to Eva with three steps, through Ada and Dev. But there is a way with two, so her number is 2.</p>
+
+<h3>2.1) The film database</h3>
+<p>The data is a list of records. Each record is a tuple with three numbers:</p>
+<pre><code>(actor_id_1, actor_id_2, film_id)</code></pre>
+<p>It says that these two actors were both in that film. Actors and films have ID numbers, because names are not always unique. Kevin Bacon's ID is <strong>4724</strong>.</p>
+<p>Three things to know about this data:</p>
+<ul>
+<li><strong>It goes both ways.</strong> If <code>(a, b, f)</code> is in the list, then <code>a</code> acted with <code>b</code>, and <code>b</code> acted with <code>a</code>. The list will not say it twice.</li>
+<li><strong>Not every pair is written down.</strong> All the actors in a film acted together, even if no single record has both of them:</li>
+</ul>
+<figure class="lab-figure"><img src="/media/bacon/same_film.svg" width="560" height="190" alt="The records (11, 12, 900) and (12, 13, 900). Actors 11, 12 and 13 are all connected to each other. The line between 11 and 13 is red."><figcaption>No record has both 11 and 13. But both were in film 900, so they acted together (the red line).</figcaption></figure>
+<ul>
+<li><strong>Two actors may share several films</strong>, so the same pair can appear more than once.</li>
+</ul>
+<p>There are three databases in the <code>resources</code> folder: <code>tiny.pickle</code> with 7 records, <code>small.pickle</code> with about 400, and <code>large.pickle</code> with about 22,000. A <em>pickle</em> file holds a Python object. This is how to load one:</p>
+<pre><code>with open("resources/small.pickle", "rb") as f:
+    smalldb = pickle.load(f)</code></pre>
+<p class="lab-note">Apart from Kevin Bacon, all the actors and films in this lab are made up, and so are the films he is in.</p>
+
+<h3>2.2) The names database</h3>
+<p>Your functions work with ID numbers, but people prefer names. The file <code>resources/names.pickle</code> connects the two. Write a few lines at the bottom of <code>lab.py</code>, in the <code>if __name__ == "__main__"</code> block, to load it and look at what is inside. (Do not print all of it. It has thousands of entries.)</p>
+<question id="names_kind" kind="radio"><p>What kind of object is in <code>resources/names.pickle</code>?</p><option>A list of names, where the ID is the position in the list</option><option>A list of tuples, each with an ID and a name</option><option>A dictionary whose keys are names and whose values are IDs</option><option>A dictionary whose keys are IDs and whose values are names</option></question>
+<question id="name_to_id" kind="text"><p>What is the ID of Gael Taldorf?</p></question>
+<question id="id_to_name" kind="text"><p>Which actor has the ID 440899?</p></question>
+<ask>Loading files and poking around in unknown data is a skill of its own. If you cannot get the file open, or do not know what you are looking at, ask in the <strong>6-3 group</strong>.</ask>
+
+<h2>3) Transforming the data</h2>
+<p>A list of records is easy to store, but awkward to use. Suppose you want everybody who has acted with some person. You would have to look through the whole list, and then again for the next person.</p>
+<p>So <code>lab.py</code> has a function <code>transform_data(raw_data)</code>. It takes a list of records and returns <strong>whatever you like</strong>: any structure that makes the rest of the lab easy and fast. We never test what it returns. All the other functions receive that structure as their first argument, and not the list of records.</p>
+<p>Why is it a separate function? Because it runs only <em>once</em> for each database, while the other functions may run thousands of times. Doing some extra work once, so that everything afterward is quick, is often a very good trade.</p>
+<p>What is a good structure? That depends on the questions you want to ask. Read sections 4 and 5 before you decide. You can always change your mind later, and many people do.</p>
+
+<h2>4) Part 1: Acting together</h2>
+<p>Write <code>acted_together(transformed_data, actor_id_1, actor_id_2)</code>. It returns <code>True</code> if the two actors were ever in the same film, and <code>False</code> if not. If an ID is not in the database at all, that actor has not acted with anyone.</p>
+<p>Once the tests for Part 1 pass, use your function to answer these questions:</p>
+<question id="together_1" kind="radio"><p>In <code>small.pickle</code>, have Mei Falberg and Enzo Quinosa acted together?</p><option>Yes</option><option>No</option></question>
+<question id="together_2" kind="radio"><p>In <code>small.pickle</code>, have Enzo Ralfeld and Aria Rosmore acted together?</p><option>Yes</option><option>No</option></question>
+<p class="lab-go"><a href="#workspace" data-run-part="Part 1">Go to the editor for Part 1</a></p>
+<ask>Choosing a representation is the heart of this lab, and there is more than one good answer. It is a great thing to talk through with others. Describe your idea in the <strong>6-3 group</strong>, in words, and ask what they think of it.</ask>
+
+<h2>5) Part 2: Bacon numbers</h2>
+<p>Next, we want to find everybody who has a certain Bacon number. The function is <code>actors_with_bacon_number(transformed_data, num)</code>, and it returns a <strong>set</strong> of ID numbers. If nobody has that number, the set is empty.</p>
+
+<h3>5.1) Tests first</h3>
+<p>Before you write the function, write tests for it. This may feel backward, but it makes you decide exactly what the right answer is, and you will know at once when your function works.</p>
+<p>Load <code>tiny.pickle</code> and print it. Draw the actors and their connections on paper, and work these out <strong>by hand</strong>:</p>
+<question id="tiny_0" kind="text"><p>In <code>tiny.pickle</code>, which actors have a Bacon number of 0? Write a Python set, such as <code>{1, 2}</code>.</p></question>
+<question id="tiny_1" kind="text"><p>Which actors have a Bacon number of 1?</p></question>
+<question id="tiny_2" kind="text"><p>Which actors have a Bacon number of 2?</p></question>
+<p>Now turn each answer into a test. Near the bottom of <code>lab.py</code>, you will find <code>test_tiny_bacon_number_00</code>, <code>_01</code> and <code>_02</code>. Each one says <code>assert False</code>, which always fails. Replace that line with an <code>assert</code> that calls your function on <code>db_tiny</code>, and compares the result with the right answer.</p>
+<p>We test your tests, too. A good test passes when the function is right, <em>and fails when it is wrong</em>. A test that always passes tells you nothing.</p>
+
+<h3>5.2) Writing the function</h3>
+<p>Look at the picture in section 2 again, and imagine that you know everybody with a Bacon number of 1. How could you find everybody with a Bacon number of 2? Who should <em>not</em> be included?</p>
+<p>When you see how to get from 1 to 2, try to describe a step that gets you from any number to the next one.</p>
+<p>Your function should be fast enough for the large database, and it should work for any number, not only small ones. In some databases, Bacon numbers go into the hundreds. And someone may ask for a number that is much larger than anybody has.</p>
+
+<h3>5.3) The large database</h3>
+<question id="far_actors" kind="text"><p>In <code>large.pickle</code>, who has a Bacon number of 9? Write a Python set of <strong>names</strong>, such as <code>{"Ada Holm", "Leo Marsen"}</code>.</p></question>
+<p class="lab-go"><a href="#workspace" data-run-part="Part 2">Go to the editor for Part 2</a></p>
+
+<h2>6) Part 3: Bacon paths</h2>
+<p>Knowing that someone has a Bacon number of 4 is nice, but <em>how</em> are they connected? Write <code>bacon_path(transformed_data, actor_id)</code>. It returns a list of ID numbers that starts with Kevin Bacon and ends with the given actor, where each actor in the list has acted with the next one. It must be as short as possible. If there is no such path, return <code>None</code>.</p>
+<p>There may be several shortest paths. Any of them is fine: the tests check that your path is real, and that no shorter one exists.</p>
+
+<h3>6.1) A test first</h3>
+<question id="tiny_path" kind="text"><p>In <code>tiny.pickle</code>, what is the shortest path from Kevin Bacon to actor 1205? Work it out by hand, and write it as a list of ID numbers.</p></question>
+<p>Turn this into a test, in <code>test_tiny_bacon_path</code>.</p>
+
+<h3>6.2) Writing the function</h3>
+<p>If you are not sure where to start, go back to the <a href="/fall26/readings/flood_fill">flood fill</a> reading. Flood fill spreads from one pixel to its neighbors, and from those to theirs. What are the "neighbors" here? And what else would you have to remember, to know how you got to each place?</p>
+<ask>This is the hardest step of the lab for most people. If your search works but you cannot see how to get the <em>path</em> out of it, you are in good company. Ask in the <strong>6-3 group</strong>, and tell them how far your version gets.</ask>
+
+<h3>6.3) The large database</h3>
+<question id="long_path" kind="text"><p>In <code>large.pickle</code>, what is the shortest path from Kevin Bacon to Uma Ralwell? (There is only one.) Write a Python list of names.</p></question>
+<p class="lab-go"><a href="#workspace" data-run-part="Part 3">Go to the editor for Part 3</a></p>
+
+<h2>7) Part 4: Between any two actors</h2>
+<p>What makes Kevin Bacon so special? Nothing, really. Write <code>actor_to_actor_path(transformed_data, actor_id_1, actor_id_2)</code>, which finds a shortest path between any two actors. As before, return a list of IDs with both ends included, or <code>None</code> if there is no path.</p>
+<p>First, write a test in <code>test_tiny_actor_to_actor_path</code>. Choose two different actors from <code>tiny.pickle</code> that are connected, neither of them Kevin Bacon, and work out the path by hand.</p>
+<question id="actor_path_names" kind="text"><p>In <code>large.pickle</code>, what is the shortest path from Simone Quinham to Selma Quinford? (Again, there is only one.) Write a Python list of names.</p></question>
+
+<h3>7.1) Tidying up</h3>
+<p>Now compare <code>actor_to_actor_path</code> with <code>bacon_path</code>. They are probably very similar. When you see the same code twice, it is time to <em>refactor</em>: rearrange your code so that the shared part is written once, without changing what it does. Run the tests after each small change. That is exactly what they are good for.</p>
+<p class="lab-go"><a href="#workspace" data-run-part="Part 4">Go to the editor for Part 4</a></p>
+
+<h2>8) Part 5: Any goal</h2>
+<p>So far, we always knew exactly whom we were looking for. But sometimes we want the shortest path to <em>any</em> actor of a certain kind: anybody from a list, for example, or anybody who was in some film.</p>
+<p>So let us make the goal a function. Write <code>actor_path(transformed_data, actor_id_1, goal_test_function)</code>. The last argument is a function that takes an actor ID, and returns <code>True</code> if that actor is a good place to end. Return a shortest path from <code>actor_id_1</code> to any actor that passes the test, or <code>None</code> if there is none.</p>
+<question id="goal_start" kind="radio"><p>What should <code>actor_path(data, 52, goal)</code> return if <code>goal(52)</code> is <code>True</code>?</p><option><code>None</code></option><option><code>[]</code></option><option><code>[52]</code></option><option>The path to the nearest <em>other</em> actor that passes the test</option></question>
+<p>Write a test for it in <code>test_tiny_actor_path</code>. It should check at least two things: a goal that can be reached, and a goal that cannot.</p>
+<p>Then look at your functions once more. Can one of them now do the work for the others?</p>
+<p class="lab-go"><a href="#workspace" data-run-part="Part 5">Go to the editor for Part 5</a></p>
+
+<h2>9) Part 6: From film to film</h2>
+<p>Here is a new kind of question: how is one <em>film</em> connected to another? Write <code>actors_connecting_films(transformed_data, film1, film2)</code>. It returns a list of actor IDs, as short as possible, that starts with somebody who was in the first film, and ends with somebody who was in the second. As always, each actor has to have acted with the next one. Return <code>None</code> if there is no such path, or if one of the films is not in the database.</p>
+<p>Before you start, think about which of your functions could help, and whether <code>transform_data</code> should remember something more.</p>
+<p class="lab-go"><a href="#workspace" data-run-part="Part 6">Go to the editor for Part 6</a></p>
+
+<h2>10) What should we watch?</h2>
+<p>Suppose you want to get from one actor to another by watching films: the first film has the first actor in it and also the next one on the path, and so on. Which films would you have to watch?</p>
+<p>Write some code that finds the shortest list of <strong>film titles</strong> connecting two actors. It is not tested, so you decide what the function is called and what it takes. The file <code>resources/movies.pickle</code> holds a dictionary from titles to film IDs.</p>
+<question id="movie_titles" kind="text"><p>In <code>large.pickle</code>, which films connect Wanda Quinton to Selma Kelstein? (There is only one shortest way.) Write a Python list of titles, in order.</p></question>
+
+<h2>11) Your code</h2>
+<lab-finish></lab-finish>
+<lab-workspace></lab-workspace>
+
+<h2>12) Talk about it</h2>
+<p>Find someone in the 6-3 group, go through your code together, and be ready to explain:</p>
+<ul>
+<li>What your <code>transform_data</code> returns, and why you chose that.</li>
+<li>How <code>actors_with_bacon_number</code> works, and what it does when the number is very large.</li>
+<li>How you wrote <code>bacon_path</code>, <code>actor_to_actor_path</code> and <code>actor_path</code> without repeating yourself.</li>
+<li>How <code>actors_connecting_films</code> works.</li>
+<li>How you turn names into IDs and back, and how you found the film titles in section 10.</li>
+<li>What your own tests check.</li>
+</ul>
+<lab-credit></lab-credit>

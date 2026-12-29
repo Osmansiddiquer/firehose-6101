@@ -95,7 +95,7 @@
     const reply = await fetch(`/lab-files/${slug}.json`).catch(() => null);
     const all = reply?.ok && await reply.json().catch(() => null);
     if (!all) throw Error("The tests could not be loaded. Reload the page and try again.");
-    for (const name in all) if (name.endsWith(".png")) all[name] = Uint8Array.from(atob(all[name]), c => c.charCodeAt(0)).buffer;
+    for (const name in all) if (/\.(png|pickle)$/.test(name)) all[name] = Uint8Array.from(atob(all[name]), c => c.charCodeAt(0)).buffer;
     return all;
   })().catch(err => { texts = null; throw err; });
   // Test names are read from cases.py, so parts can be chosen before running.
