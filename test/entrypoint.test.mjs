@@ -97,6 +97,14 @@ test('lab pages have a workspace and complete files; older labs keep their guide
  assert.equal((await get('/lab-files/image_processing/../../answers.json')).status,400);
  assert.equal((await route(rewritten('/lab-files/image_processing.zip'))).headers.get('content-type'),'text/html; charset=utf-8');
 });
+test('labs start with a table of contents that links to every section',async()=>{
+ const {LAB_PAGES}=await import('../lib/labs.mjs');
+ for(const [page,html] of Object.entries(LAB_PAGES)){
+  const contents=/<\/h1>\s*<nav class="lab-contents"[\s\S]*?<\/nav>/.exec(html)?.[0];assert.ok(contents,page);
+  const links=[...contents.matchAll(/href="#([^"]+)"/g)].map(m=>m[1]),ids=[...html.matchAll(/<h[23] id="(_[^"]+)"/g)].map(m=>m[1]);
+  assert.ok(links.length>3,page);assert.deepEqual(links,ids,page);assert.equal(new Set(ids).size,ids.length,page);
+ }
+});
 test('every link to the MIT site opens a notice first',async()=>{
  const {PAGES}=await import('../lib/data.mjs');const cookie=cookieOf(await enter()),get=u=>route(rewritten(...u.split('?')),{headers:{cookie}});
  let marked=0;
