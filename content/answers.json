@@ -1026,5 +1026,128 @@
    "10"
   ],
   "explain": "Everything before position 5 is 14, and everything before position 2 is 4. `14 - 4` is 10, the same as 4 + 1 + 5."
+ },
+ "image_processing_2/corr_value": {
+  "type": "text",
+  "answers": [
+   "40"
+  ],
+  "explain": "The middle pixel gives `50 * 3` = 150, the one to its right gives `60 * -2` = -120, and the one above and to the left gives `10 * 1` = 10. The total is 40."
+ },
+ "image_processing_2/kernel_shift": {
+  "type": "choice",
+  "values": [
+   "0"
+  ],
+  "explain": "Each new pixel takes the value of the pixel below it. So what was in row 5 is now in row 4: the picture moves up."
+ },
+ "image_processing_2/blur_weight": {
+  "type": "choice",
+  "values": [
+   "2"
+  ],
+  "explain": "An average of nine numbers is their sum divided by 9, so each one counts for one ninth."
+ },
+ "image_processing_2/corr_hand": {
+  "type": "text",
+  "answers": [
+   "[40, 70, 100, 0, 80, 100]"
+  ],
+  "explain": "In the top row: 40 + 0, 50 + 20 and 60 + 40. In the bottom row there is nothing below, so only the pixel to the left counts: 0, 80 and 100."
+ },
+ "image_processing_2/make_box": {
+  "type": "choice",
+  "values": [
+   "1",
+   "2",
+   "4"
+  ],
+  "explain": "`make_plain(128)` returns the inner function, which still needs a height and a width. Calling that returns a dictionary."
+ },
+ "image_processing_2/far_kernel": {
+  "type": "text",
+  "answers": [
+   "{(-4, 4): 1}"
+  ],
+  "explain": "The center of a 9-by-9 grid has 4 rows above it and 4 columns to its right. The top right corner is therefore 4 rows up and 4 columns to the right."
+ },
+ "image_processing_2/extend_far": {
+  "type": "text",
+  "answers": [
+   "100"
+  ],
+  "explain": "Row -4 is above the image, so use row 0. Column 7 is to the right of it, so use column 2. The pixel there is 100."
+ },
+ "image_processing_2/wrap_far": {
+  "type": "text",
+  "answers": [
+   "200"
+  ],
+  "explain": "`3 % 2` is 1 and `-2 % 3` is 1. The pixel at row 1, column 1 is 200."
+ },
+ "image_processing_2/why_function": {
+  "type": "choice",
+  "values": [
+   "1"
+  ],
+  "explain": "With parentheses, Python calls the function at once and passes the result, which is a number. Without them, the function itself is passed, and `correlate` can call it later."
+ },
+ "image_processing_2/sharpen_value": {
+  "type": "text",
+  "answers": [
+   "255"
+  ],
+  "explain": "`2 * 200 - 120` is 280, which is brighter than white, so it is clipped to 255."
+ },
+ "image_processing_2/edges_early": {
+  "type": "choice",
+  "values": [
+   "1"
+  ],
+  "explain": "Clipping turns negative numbers into 0. A negative result means that it gets darker in that direction, and squaring would have made it count."
+ },
+ "image_processing_2/returns_what": {
+  "type": "choice",
+  "values": [
+   "2"
+  ],
+  "explain": "A filter goes in and a filter comes out. The new one works on color images."
+ },
+ "image_processing_2/closure": {
+  "type": "choice",
+  "values": [
+   "1"
+  ],
+  "explain": "Each call makes a new function with its own frame, which remembers its own `kernel_size`. The second call does not affect the first."
+ },
+ "image_processing_2/cascade_order": {
+  "type": "text",
+  "answers": [
+   "40"
+  ],
+  "explain": "First `g`: 5 becomes 10. Then `f`: 20. Then `g` again: 40."
+ },
+ "image_processing_2/cascade_mixed": {
+  "type": "choice",
+  "values": [
+   "1"
+  ],
+  "explain": "The output of one filter is the input of the next. A greyscale filter would not know what to do with tuples, and a color filter would not know what to do with plain numbers."
+ },
+ "image_processing_2/cumulative_row": {
+  "type": "text",
+  "answers": [
+   "[7, 4, 8, 3]"
+  ],
+  "explain": "4 + 3, 2 + 2, 6 + 2 and 1 + 2. The first pixel can only come from 3 or 6, and the last one only from 2 or 5."
+ },
+ "image_processing_2/seam_set": {
+  "type": "text",
+  "answers": [
+   "1, 6, 11",
+   "{1, 6, 11}",
+   "[1, 6, 11]"
+  ],
+  "explain": "The smallest number in the last row is 3, in column 3, at position 11. Above it, 2 is smaller than 5, at position 6. Above that, 1 is the smallest, at position 1."
  }
 }

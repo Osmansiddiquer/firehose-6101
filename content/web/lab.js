@@ -78,6 +78,17 @@
   };
   find("reset").onclick = () => { if (confirm("Replace your code with the original starter file?")) set(starter); };
 
+  // Some labs continue an earlier one: put that code where the starter file asks for it.
+  const bring = root.querySelector("[data-lab-import]");
+  if (bring) bring.onclick = async () => {
+    const from = bring.dataset.labImport, marker = /^# >>> .*\n/m;
+    const old = await key.then(k => localStorage.getItem(k.replace(`/${slug}/`, `/${from}/`))).catch(() => null);
+    if (!old) return alert("No code from the earlier lab was found in this browser. If you have the file, open it, copy the code, and paste it here.");
+    if (!marker.test(area.value)) return alert("Your earlier code seems to be here already. To start over, press Reset first.");
+    const code = old.split(/^if __name__ ==/m)[0].trimEnd() + "\n";
+    set(area.value.replace(marker, () => code));
+  };
+
   /* ---- running ---- */
   let texts = null;
   const files = () => texts ||= (async () => {
@@ -204,7 +215,7 @@
       const context = el("canvas", {width, height}).getContext("2d");
       context.drawImage(image, 0, 0);
       const {data} = context.getImageData(0, 0, width, height);
-      const ok = await sha([...Array(width * height).keys()].map(i => data[4 * i]).join(",")) === box.dataset.sha;
+      const ok = await sha([...Array(width * height).keys()].flatMap(i => "color" in box.dataset ? [data[4 * i], data[4 * i + 1], data[4 * i + 2]] : [data[4 * i]]).join(",")) === box.dataset.sha;
       say(ok ? "Correct." : "Not quite. The size is right, but some pixels are wrong.", ok);
       if (ok) try { localStorage.setItem(await name, "1"); } catch { /* storage is blocked */ }
     };
