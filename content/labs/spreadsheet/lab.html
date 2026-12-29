@@ -205,9 +205,9 @@
 
 <h3>8.3) Cycles</h3>
 <p>What happens here?</p>
-<pre><code>&gt;&gt;&gt; s["B1"] = "D1 + 1"
-&gt;&gt;&gt; s["C1"] = "B1 + 1"
-&gt;&gt;&gt; s["D1"] = "C1 + 1"</code></pre>
+<pre><code>&gt;&gt;&gt; s["E1"] = "G1 + 1"
+&gt;&gt;&gt; s["F1"] = "E1 + 1"
+&gt;&gt;&gt; s["G1"] = "F1 + 1"</code></pre>
 <p>Each of these cells depends on the others. There are no values that would make all three formulas right, and our program probably goes round and round. We want to notice this, and raise a <code>CyclicalDefinition</code> exception.</p>
 <p>This needs only a small change. While we search, we also keep a set of all the cells on the <em>current path</em>. These are the cells whose helper call has begun, but is not finished. If we have <em>visited</em> a cell before, we can skip it. But if we find a cell that is on the current path, we have gone in a circle.</p>
 <p>So the whole search looks like this:</p>

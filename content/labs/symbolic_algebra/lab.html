@@ -1,0 +1,292 @@
+<h1 class="cs_content_header">Symbolic Algebra</h1>
+
+<h2>1) Getting started</h2>
+<p>This lab is about classes that inherit from each other. Read about <a href="/fall26/readings/inheritance">inheritance</a> before you start.</p>
+<lab-start></lab-start>
+<h3>1.1) Rules</h3>
+<ul>
+<li>Do not add any imports to <code>lab.py</code>.</li>
+<li>All the code in the lab should be your own.</li>
+<li>Each test may take up to 30 seconds in the browser.</li>
+</ul>
+
+<h2>2) Introduction</h2>
+<p>If you type <code>x + 2</code> into Python, it wants to know the value of <code>x</code> right away, and gives you a number. In algebra, we often do not want that. We want to keep <code>x + 2</code> as it is, and work with the expression itself.</p>
+<p>In this lab you write a small system that can do this. Programs like it are very useful, and you may have seen some of them: <a href="https://www.wolframalpha.com" target="_blank" rel="noopener">Wolfram Alpha</a>, for example, or <a href="https://www.sympy.org" target="_blank" rel="noopener">SymPy</a>, which is written in Python. Ours will be much smaller, but the idea is the same.</p>
+<p>We begin with variables, numbers, and the operations <code>+</code>, <code>-</code>, <code>*</code> and <code>/</code>. Then we add a way to find derivatives, and a way to make expressions simpler. In the end, you can do this:</p>
+<pre><code>&gt;&gt;&gt; x = Var('x')
+&gt;&gt;&gt; y = Var('y')
+&gt;&gt;&gt; print(x * y)
+x * y
+&gt;&gt;&gt; z = x * x + 3 * y
+&gt;&gt;&gt; print(z)
+x * x + 3 * y
+&gt;&gt;&gt; print(z.deriv('x'))              # the derivative of z with respect to x
+x * 1 + x * 1 + 3 * 0 + y * 0
+&gt;&gt;&gt; print(z.deriv('x').simplify())
+x + x
+&gt;&gt;&gt; print(z.deriv('y').simplify())   # the derivative of z with respect to y
+3
+&gt;&gt;&gt; z.evaluate({'x': 5, 'y': 2})     # the value of z, if x is 5 and y is 2
+31</code></pre>
+
+<h2>3) Style</h2>
+<p>In this lab, it matters a lot <em>how</em> you write your program. There are two ideas about inheritance that you should follow all the time:</p>
+<ul>
+<li>What is the same for all the subclasses belongs into the parent class. Then you do not have to write it more than once.</li>
+<li>What is special about one subclass belongs into that subclass. Then the parent class does not have to ask which kind of object it has.</li>
+</ul>
+<p>So it is a good idea to read a whole section before you write any code for it. Then make a plan:</p>
+<ul>
+<li>Which classes do you need? Which of them are subclasses of others?</li>
+<li>Which attributes does each class have? Do they belong to the class, or to every instance?</li>
+<li>Which methods does each class have?</li>
+</ul>
+
+<h3>3.1) Do not check types</h3>
+<p>There are only two places in this lab where your code may check the type of an object:</p>
+<ul>
+<li>in <code>__init__</code></li>
+<li>in <code>simplify</code></li>
+</ul>
+<p>Everywhere else it is not allowed. This does not only mean <code>type</code> and <code>isinstance</code>. If you look at some attribute only to find out which class an object belongs to, that is also a type check.</p>
+<p>Some of the tests look for this. They are not perfect. But if only the tests with <em>without checking types</em> in their names fail, your code probably has a type check where there should not be one. If you are not sure whether something counts as a type check, ask in the <strong>6-3 group</strong>.</p>
+
+<h3>3.2) No eval, exec or super</h3>
+<p>Do not use <code>eval</code>, <code>exec</code> or <code>super()</code> in this lab. If you want to call a method of a parent class, write the name of that class, as in <code>Parent.__init__(self, …)</code>.</p>
+
+<h2>4) Variables and numbers</h2>
+<p><code>lab.py</code> already contains three small classes:</p>
+<ul>
+<li><code>Expr</code> is the parent of all the others. Everything that is the same for all symbolic expressions should go in here.</li>
+<li><code>Var</code> is a variable, such as <code>x</code> or <code>y</code>.</li>
+<li><code>Num</code> is a number.</li>
+</ul>
+<p>Look at <code>Var</code> and <code>Num</code>. Both have the methods <code>__init__</code>, <code>__repr__</code> and <code>__str__</code>. You can add more to these classes, but keep the attributes <code>name</code> and <code>n</code> as they are, because the tests use them.</p>
+
+<h2>5) Binary operations</h2>
+<p>With only variables and numbers, we cannot do much. We have to combine them. Something like <code>x + 2</code> is a <em>binary operation</em>, because it has two operands.</p>
+<p>Write a class <code>BinOp</code> for binary operations. It is a kind of symbolic expression, so it is a subclass of <code>Expr</code>. Then write four subclasses of <code>BinOp</code>:</p>
+<ul>
+<li><code>Add</code> for an addition</li>
+<li><code>Sub</code> for a subtraction</li>
+<li><code>Mul</code> for a multiplication</li>
+<li><code>Div</code> for a division</li>
+</ul>
+<p>Every instance of these has two attributes, and both are instances of <code>Expr</code>:</p>
+<ul>
+<li><code>left</code> is the operand on the left side</li>
+<li><code>right</code> is the operand on the right side</li>
+</ul>
+<p>For example, <code>Sub(Mul(Var('x'), Num(4)), Num(7))</code> stands for <code>x * 4 - 7</code>. Its <code>left</code> is <code>Mul(Var('x'), Num(4))</code>, and its <code>right</code> is <code>Num(7)</code>.</p>
+<p>The instances should have only these two attributes, and no others. If you need to store something else, make it an attribute of the class.</p>
+<p>Think about <code>__init__</code> for a moment. How different would it be in these four classes? What does that tell you about where to write it?</p>
+<p>It should also be possible to use numbers and strings as arguments. For example, <code>Mul(4, 'y')</code> should be the same as <code>Mul(Num(4), Var('y'))</code>. In <code>__init__</code>, you may use <code>isinstance</code> or <code>type</code> to find out whether an argument is a number or a string.</p>
+<p>It is good style to write a docstring for a class, too. In this lab, one sentence that says what the class is for is enough.</p>
+
+<h2>6) Display</h2>
+<p>If you print an instance of <code>Add</code> now, you do not learn much from it. Let us change that.</p>
+<p>Python has two ways to turn an object into a string. <code>repr(obj)</code> calls <code>obj.__repr__()</code>. The result is meant for programmers: if you give it back to Python, you should get an equal object. <code>str(obj)</code> calls <code>obj.__str__()</code>. The result is meant to be nice to read. Compare the two methods in <code>Var</code> and <code>Num</code>. What is the difference?</p>
+
+<h3>6.1) __repr__</h3>
+<p>Write <code>__repr__</code> for the binary operations. The result should be a Python expression that makes the same symbolic expression again. Try not to repeat any code.</p>
+<pre><code>&gt;&gt;&gt; z = Mul(Var('a'), Add(Num(2), Var('b')))
+&gt;&gt;&gt; repr(z)
+"Mul(Var('a'), Add(Num(2), Var('b')))"</code></pre>
+<p>You can get the name of the class of any object like this:</p>
+<pre><code>&gt;&gt;&gt; z = Var('a')
+&gt;&gt;&gt; z.__class__.__name__
+'Var'</code></pre>
+
+<h3>6.2) __str__</h3>
+<p>Now write <code>__str__</code>. The result is the string for the left side, a space, the operator, another space, and the string for the right side:</p>
+<pre><code>&gt;&gt;&gt; z = Add(Mul(Num(2), Var('a')), Var('b'))
+&gt;&gt;&gt; repr(z)
+"Add(Mul(Num(2), Var('a')), Var('b'))"
+&gt;&gt;&gt; str(z)
+'2 * a + b'</code></pre>
+
+<h3>6.3) Parentheses</h3>
+<p>There is a problem with this. What about <code>Mul(Var('a'), Add(Var('b'), Var('c')))</code>? By the rule above, the result is <code>'a * b + c'</code>. But that means something else! It should be <code>'a * (b + c)'</code>.</p>
+<p>So sometimes we have to add parentheses. Multiplication and division have a higher <em>precedence</em> than addition and subtraction, as you know from school. Let <code>B</code> be the binary operation that we want to turn into a string. These are the rules:</p>
+<ul>
+<li>If <code>B.left</code> or <code>B.right</code> has a <strong>lower</strong> precedence than <code>B</code>, put parentheses around its string.</li>
+<li>There is one special case. If <code>B</code> is a subtraction or a division, and <code>B.right</code> has the <strong>same</strong> precedence as <code>B</code>, put parentheses around the string of <code>B.right</code>, too.</li>
+<li>There are never any parentheses around a single number or variable.</li>
+</ul>
+<p>Go through a few examples by hand to see why this works. Do these rules cover all the cases? Why do subtraction and division need a rule of their own?</p>
+<p>You have to do this without checking the type of <code>self</code>, <code>self.left</code> or <code>self.right</code>, both in <code>__repr__</code> and in <code>__str__</code>.</p>
+<p class="lab-go"><a href="#workspace" data-run-part="Display">Go to the editor for the display</a></p>
+<ask>No type checks, and still the right parentheses? This is where many people get stuck for a while. If you are one of them, ask in the <strong>6-3 group</strong>. Tell them which information your method needs, and where you would like to get it from.</ask>
+
+<h2>7) Operators</h2>
+<p>It is a lot of work to write <code>Add(Var('x'), Mul(Num(3), Var('y')))</code>. It would be so much nicer to write <code>Var('x') + 3 * Var('y')</code>. In Python, we can decide what the operators do with our own objects, using special methods. For any two symbolic expressions <code>E1</code> and <code>E2</code>:</p>
+<ul>
+<li><code>E1 + E2</code> should give <code>Add(E1, E2)</code>. The methods are <code>__add__</code> and <code>__radd__</code>.</li>
+<li><code>E1 - E2</code> should give <code>Sub(E1, E2)</code>. The methods are <code>__sub__</code> and <code>__rsub__</code>.</li>
+<li><code>E1 * E2</code> should give <code>Mul(E1, E2)</code>. The methods are <code>__mul__</code> and <code>__rmul__</code>.</li>
+<li><code>E1 / E2</code> should give <code>Div(E1, E2)</code>. The methods are <code>__truediv__</code> and <code>__rtruediv__</code>.</li>
+</ul>
+<p>You do not want to write these methods many times. Which class is the right place for them?</p>
+<p>At least one of the two sides has to be a symbolic expression. The other one can also be a number or a string:</p>
+<pre><code>&gt;&gt;&gt; Var('x') / Var('y')
+Div(Var('x'), Var('y'))
+&gt;&gt;&gt; 5 * Var('y')
+Mul(Num(5), Var('y'))
+&gt;&gt;&gt; Num(8) - 1
+Sub(Num(8), Num(1))
+&gt;&gt;&gt; Num(8) * 'y'
+Mul(Num(8), Var('y'))</code></pre>
+<p class="lab-note"><strong>What is the r for?</strong> In <code>x + y</code>, Python first looks at <code>x</code>. If <code>x</code> has a method <code>__add__</code> that knows what to do with <code>y</code>, it calls <code>x.__add__(y)</code>. If not, and <code>x</code> and <code>y</code> have different types, it looks at the right side, and calls <code>y.__radd__(x)</code>. For example, <code>Var('x') + 2</code> calls <code>__add__</code>. But in <code>2 + Var('x')</code>, there is an <code>int</code> on the left side, which knows nothing about our classes. So Python calls <code>__radd__</code> of <code>Var('x')</code>. The <a href="https://docs.python.org/3/reference/datamodel.html#emulating-numeric-types" target="_blank" rel="noopener">Python documentation</a> has more about this.</p>
+<p>You do not need any more type checks for this section.</p>
+<p class="lab-go"><a href="#workspace" data-run-part="Operators">Go to the editor for the operators</a></p>
+
+<h2>8) Evaluation</h2>
+<p>Next, we want to put in numbers for the variables. Write a method <code>evaluate</code>, so that <code>sym.evaluate(mapping)</code> returns the value of any symbolic expression <code>sym</code>. <code>mapping</code> is a dictionary that maps the names of variables to their values. The result is an <code>int</code> or a <code>float</code>, and not an instance of <code>Num</code>.</p>
+<pre><code>&gt;&gt;&gt; z = Sub(Mul(Var('a'), Var('b')), Num(4))
+&gt;&gt;&gt; z.evaluate({'a': 3, 'b': 5})
+11
+&gt;&gt;&gt; z.evaluate({'a': 1, 'b': 2})
+-2</code></pre>
+<p>What if there is no value for one of the variables? Then we want to raise an exception. Not one of Python's own, but one with the name <code>SymbolicEvaluationError</code>. To make a new kind of exception, write a class that inherits from <code>Exception</code>:</p>
+<pre><code>class SymbolicEvaluationError(Exception):
+    """Something went wrong while evaluating a symbolic expression."""</code></pre>
+<p>If a value is missing, raise this exception with a helpful message.</p>
+<p>Something like <code>x / 0</code> has no value, but it should still be possible to <em>write</em> such an expression without an error. The tests do not try to evaluate it.</p>
+<p class="lab-go"><a href="#workspace" data-run-part="Evaluate">Go to the editor for the evaluation</a></p>
+
+<h2>9) Derivatives</h2>
+<p>Now the computer does your calculus homework. These are the rules for derivatives. Here, <em>x</em> is the variable, <em>c</em> is a number or a <em>different</em> variable, and <em>u</em> and <em>v</em> are any expressions. We write <em>u′</em> for the derivative of <em>u</em> with respect to <em>x</em>.</p>
+<table class="fh-table">
+<tr><th>Expression</th><th>Its derivative</th></tr>
+<tr><td><em>c</em></td><td>0</td></tr>
+<tr><td><em>x</em></td><td>1</td></tr>
+<tr><td><em>u</em> + <em>v</em></td><td><em>u′</em> + <em>v′</em></td></tr>
+<tr><td><em>u</em> − <em>v</em></td><td><em>u′</em> − <em>v′</em></td></tr>
+<tr><td><em>u</em> · <em>v</em></td><td><em>u</em> · <em>v′</em> + <em>v</em> · <em>u′</em></td></tr>
+<tr><td><em>u</em> / <em>v</em></td><td>(<em>v</em> · <em>u′</em> − <em>u</em> · <em>v′</em>) / (<em>v</em> · <em>v</em>)</td></tr>
+</table>
+<p>Look at the last four rules. To find the derivative of a large expression, we need the derivatives of its parts. So these rules are recursive! That is a good hint for how to write them in Python.</p>
+<p>Write a method <code>deriv</code>. It takes the name of a variable as a string, and returns a new symbolic expression, which is the derivative. Do not make it any simpler, even if it looks silly:</p>
+<pre><code>&gt;&gt;&gt; x = Var('x')
+&gt;&gt;&gt; y = Var('y')
+&gt;&gt;&gt; z = 4*x + x*y
+&gt;&gt;&gt; print(z.deriv('x'))   # this is 4 + y
+4 * 1 + x * 0 + x * 0 + y * 1
+&gt;&gt;&gt; print(z.deriv('y'))   # this is x
+4 * 0 + x * 0 + x * 1 + y * 0
+&gt;&gt;&gt; w = Div(y, x)
+&gt;&gt;&gt; print(w.deriv('x'))
+(x * 0 - y * 1) / (x * x)
+&gt;&gt;&gt; w.deriv('x')
+Div(Sub(Mul(Var('x'), Num(0)), Mul(Var('y'), Num(1))), Mul(Var('x'), Var('x')))</code></pre>
+<p>The result always has to be a symbolic expression, even if it is just a number.</p>
+<p class="lab-go"><a href="#workspace" data-run-part="Derivatives">Go to the editor for the derivatives</a></p>
+<ask>You have not had calculus yet, or it is long ago? No problem. You only have to follow the rules in the table, and do not need to know why they are true. If a rule is not clear, ask in the <strong>6-3 group</strong> for an example with numbers.</ask>
+
+<h2>10) Simplification</h2>
+<p>The results are right, but they are hard to read. Nobody writes <code>4 * 1 + x * 0 + x * 0 + y * 1</code> when they mean <code>4 + y</code>. So we add a method <code>simplify</code>. It has no arguments, and returns a simpler form of the expression. These are the rules:</p>
+<ul>
+<li>An operation on two numbers becomes one number, the result.</li>
+<li>Adding 0 to an expression E, or subtracting 0 from it, gives E.</li>
+<li>Multiplying an expression E by 1, or dividing it by 1, gives E.</li>
+<li>Multiplying any expression by 0 gives 0.</li>
+<li>Dividing 0 by any expression gives 0.</li>
+<li>A single number or a single variable stays as it is.</li>
+</ul>
+<p>Work through some examples by hand first. Do these rules always lead to a sensible result? What if there are operations inside other operations?</p>
+<p>Use only these rules. In something like <code>3 + (x + 2)</code>, you could put the two numbers together, but they are in different parts of the expression, so our rules do not do it. If you add more rules, some of the tests will fail. (After the lab, it is a nice exercise!)</p>
+<p>With the same <code>z</code> as above:</p>
+<pre><code>&gt;&gt;&gt; print(z.simplify())
+4 * x + x * y
+&gt;&gt;&gt; print(z.deriv('x').simplify())
+4 + y
+&gt;&gt;&gt; print(z.deriv('y').simplify())
+x
+&gt;&gt;&gt; Mul(Sub(Num(9), Num(8)), Add(Num(0), Var('y'))).simplify()
+Var('y')</code></pre>
+<p class="lab-note"><strong>Be careful when you compare with 0 and 1.</strong> Python does not know when two of your objects are equal. If you make <code>a = Num(1)</code> and <code>b = Num(1)</code>, then <code>a == b</code> is <code>False</code>. There are different ways to deal with this. For example, you can add a method of your own, or write a method <code>__eq__</code>, which tells Python what <code>==</code> should do.</p>
+<p>Two more things:</p>
+<ul>
+<li><code>simplify</code> must not change the original expression.</li>
+<li>The result always has to be a symbolic expression.</li>
+</ul>
+<p>In this method, you may check whether an expression is a <code>Num</code>.</p>
+<p class="lab-go"><a href="#workspace" data-run-part="Simplify">Go to the editor for the simplification</a></p>
+
+<h2>11) From strings to expressions</h2>
+<p>There is one more way in which we would like to write expressions: as a simple string.</p>
+<pre><code>&gt;&gt;&gt; make_expression('((a + 2) * b)')
+Mul(Add(Var('a'), Num(2)), Var('b'))</code></pre>
+<p>Write a function <code>make_expression</code>, outside of all the classes. It takes a string, which is one of these:</p>
+<ul>
+<li>the name of a variable</li>
+<li>a number</li>
+<li>an operation with parentheses around it, of the form <code>(E1 op E2)</code>. Here <code>E1</code> and <code>E2</code> are again strings of this kind, and <code>op</code> is one of <code>+</code>, <code>-</code>, <code>*</code> and <code>/</code>.</li>
+</ul>
+<p>You do not have to look for mistakes in the string. There are always parentheses around every operation. But there can be operations inside operations, as deep as you like.</p>
+<p>This is usually done in two steps. First, we cut the string into pieces (<em>tokenizing</em>). Then we build the expression from the pieces (<em>parsing</em>).</p>
+
+<h3>11.1) Tokenizing</h3>
+<p>It is a good idea to write a helper function <code>tokenize</code>. It takes a string, and returns a list of all the <em>tokens</em> in it. These are the parentheses, the names of variables, the numbers and the operators:</p>
+<pre><code>&gt;&gt;&gt; tokenize("((a + 2) * b)")
+['(', '(', 'a', '+', '2', ')', '*', 'b', ')']</code></pre>
+<p>The name of a variable is always a single letter. A number can be an integer or a float, and it can be negative. There are always spaces around the operators.</p>
+<p>Numbers can have more than one digit. For example, <code>-31.75</code> is a single token, <code>'-31.75'</code>.</p>
+
+<h3>11.2) Parsing</h3>
+<p>A second helper function, <code>parse</code>, can turn this list into an expression:</p>
+<pre><code>&gt;&gt;&gt; parse(['(', '(', 'a', '+', '2', ')', '*', 'b', ')'])
+Mul(Add(Var('a'), Num(2)), Var('b'))</code></pre>
+<p>For our little language, there is a nice recursive way to do it. It is called a <em>recursive-descent parser</em>. You can organize it like this:</p>
+<pre><code>def parse(tokens):
+    def parse_expression(index):
+        ...  # your code
+    expression, next_index = parse_expression(0)
+    return expression</code></pre>
+<p>The inner function <code>parse_expression</code> gets an index in the list, where an expression begins. It returns two things:</p>
+<ul>
+<li>the expression that begins there, as an instance of one of our classes</li>
+<li>the index right <em>after</em> this expression. For example, if its last token has the index 6, this is 7.</li>
+</ul>
+<p>There are three cases. Let us look at the token at that index:</p>
+<ul>
+<li><strong>It is a number.</strong> Make a <code>Num</code>, and return it together with <code>index + 1</code>, because a number is only one token.</li>
+<li><strong>It is a variable.</strong> Make a <code>Var</code>, and return it together with <code>index + 1</code>.</li>
+<li><strong>It is anything else.</strong> Then it can only be <code>(</code>, and here begins something of the form <code>(E1 op E2)</code>. Parse the two parts with recursion, make the right kind of <code>BinOp</code> from them, and return it, together with the index after the closing parenthesis.</li>
+</ul>
+<p>Before you write the code, write some tests for <code>make_expression</code> and for your helper functions, as doctests or as test functions in <code>lab.py</code>. Then write the functions.</p>
+<p>Do not use <code>eval</code>, <code>exec</code>, <code>type</code> or <code>isinstance</code> for this. To find out whether a string is a number, you can just try to turn it into one:</p>
+<pre><code>&gt;&gt;&gt; float("-31.75")
+-31.75
+&gt;&gt;&gt; float("a")
+Traceback (most recent call last):
+  …
+ValueError: could not convert string to float: 'a'</code></pre>
+<p class="lab-go"><a href="#workspace" data-run-part="Parse">Go to the editor for the parser</a></p>
+<ask>The confusing part is usually the second value that <code>parse_expression</code> returns. Take <code>(a + (b * 2))</code>, write numbers under the tokens, and follow the calls by hand. If you still get lost, do it together with someone from the <strong>6-3 group</strong>. It is worth it: you will need exactly this idea again in the next lab.</ask>
+
+<h2>12) Your code</h2>
+<lab-finish></lab-finish>
+<lab-workspace></lab-workspace>
+
+<h2>13) Talk about it</h2>
+<p>Go through your code with someone in the 6-3 group, and be ready to explain:</p>
+<ul>
+<li>The tests that you wrote for <code>make_expression</code> and its helper functions.</li>
+<li>How you decide where to put parentheses.</li>
+<li>Where you wrote methods like <code>__add__</code> and <code>__radd__</code>, and why.</li>
+<li>How <code>evaluate</code>, <code>deriv</code> and <code>simplify</code> work.</li>
+<li>How <code>make_expression</code> turns a string into tokens, and tokens into an expression.</li>
+</ul>
+
+<h2>14) If you want more</h2>
+<p>There are many ways to go on from here. Some of these would make the tests fail, so finish the lab first and keep a copy.</p>
+<ul>
+<li>Add more operations, such as powers, with their derivatives.</li>
+<li>Add more rules to <code>simplify</code>. For example, <code>u / u</code> could become 1.</li>
+<li>Find a way to simplify something like <code>3 + (x + 2)</code>, or to turn <code>x + x + x</code> into <code>3 * x</code>.</li>
+<li>Write a representation for polynomials.</li>
+<li>Solve systems of linear equations.</li>
+</ul>
+<lab-credit></lab-credit>
