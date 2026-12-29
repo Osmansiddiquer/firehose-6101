@@ -85,8 +85,8 @@
     if (!reply.ok) throw Error("Could not load " + name);
     return [name, name.endsWith(".png") ? await reply.arrayBuffer() : await reply.text()];
   })).then(Object.fromEntries).catch(err => { texts = null; throw err; });
-  // Test names are read from tests.py, so parts can be chosen before running.
-  const names = files().then(f => [...f["tests.py"].matchAll(/^@test\("([^"]+)", "([^"]+)"/gm)].map(m => ({part: m[1], name: `${m[1]}: ${m[2]}`})));
+  // Test names are read from cases.py, so parts can be chosen before running.
+  const names = files().then(f => [...f["cases.py"].matchAll(/^@test\("([^"]+)", "([^"]+)"/gm)].map(m => ({part: m[1], name: `${m[1]}: ${m[2]}`})));
   names.then(list => new Set(list.map(t => t.part)).forEach(p => part.append(el("option", {value: p, textContent: p})))).catch(() => {});
 
   const row = test => {
@@ -109,7 +109,7 @@
       save.disabled = true;
       const failed = done.length - passed;
       const reply = await fetch("/api/runs", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({
-        version: 1, lab: slug, python: "3 (browser)", suite_sha256: await sha((await files())["tests.py"]), exit_code: failed ? 1 : 0,
+        version: 1, lab: slug, python: "3 (browser)", suite_sha256: await sha((await files())["cases.py"]), exit_code: failed ? 1 : 0,
         collection_errors: 0, deselected: (await names).length - done.length, duration_ms: seconds,
         counts: {passed, failed, skipped: 0, xfailed: 0, error: 0}, tests: done.map(t => ({name: t.name, outcome: t.outcome, ms: 0})), profile: []})}).catch(() => null);
       note.textContent = reply?.ok ? " Saved." : " " + ((await reply?.json().catch(() => null))?.error || "Could not save. Try again.");
@@ -169,7 +169,7 @@
     results.replaceChildren();
     const pictures = el("div", {className: "lab-pictures"});
     const reply = await python({source: area.value, only_run: true}, ({picture, label}) =>
-      pictures.append(el("figure", {}, el("img", {src: "data:image/png;base64," + picture, alt: label}), el("figcaption", {textContent: label}))));
+      pictures.append(el("figure", {}, el("img", {src: "data:image/png;base64," + picture, alt: label}), el("figcaption", {}, label + " ", el("a", {href: "data:image/png;base64," + picture, download: label.replace(/\W+/g, "_") + ".png", textContent: "Download"})))));
     if (reply.message) note(reply.message, reply.output);
     else note(reply.output ? "Output:" : pictures.children.length ? "Pictures:" : "Your code ran and printed nothing.", reply.output);
     results.append(pictures);
@@ -181,6 +181,32 @@
   find("test").onclick = start(runTests);
   find("run").onclick = start(runFile);
   find("stop").onclick = () => control?.abort();
+  /* ---- picture checks: compare a hash of the pixels ---- */
+  document.querySelectorAll("[data-picture-check]").forEach(box => {
+    const verdict = box.querySelector(".fh-verdict"), name = key.then(k => k.replace("lab.py", box.dataset.pictureCheck));
+    const say = (text, ok) => {
+      verdict.textContent = text;
+      box.classList.toggle("fh-right", ok);
+      box.classList.toggle("fh-wrong", !ok);
+    };
+    name.then(k => { if (localStorage.getItem(k)) say("Solved earlier.", true); }).catch(() => {});
+    box.querySelector("input").onchange = async ({target}) => {
+      const file = target.files[0];
+      target.value = "";
+      if (!file) return;
+      const image = await createImageBitmap(file, {colorSpaceConversion: "none"}).catch(() => null);
+      if (!image) return say("That file could not be read as a picture.", false);
+      const width = Number(box.dataset.width), height = Number(box.dataset.height);
+      if (image.width !== width || image.height !== height) return say(`Your picture is ${image.width} by ${image.height} pixels. It should be ${width} by ${height}. Did you use the right file?`, false);
+      const context = el("canvas", {width, height}).getContext("2d");
+      context.drawImage(image, 0, 0);
+      const {data} = context.getImageData(0, 0, width, height);
+      const ok = await sha([...Array(width * height).keys()].map(i => data[4 * i]).join(",")) === box.dataset.sha;
+      say(ok ? "Correct." : "Not quite. The size is right, but some pixels are wrong.", ok);
+      if (ok) try { localStorage.setItem(await name, "1"); } catch { /* storage is blocked */ }
+    };
+  });
+
   // Links in the write-up such as <a href="#workspace" data-run-part="Part 2">.
   document.querySelectorAll("[data-run-part]").forEach(link => link.addEventListener("click", () => { part.value = link.dataset.runPart; }));
 })();

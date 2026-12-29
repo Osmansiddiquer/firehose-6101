@@ -22,7 +22,7 @@ Answers are sent to the browser so that checking works without a server. Treat t
 Labs are being rebuilt one at a time in `content/labs/<lab>/`. A lab found there replaces the older guide.
 
 - `lab.html` is the write-up. `<question>` tags become exercise boxes, with answers in `content/answers.json`.
-- `lab.py` is the starter code and `tests.py` holds the tests. Students get the same files on the page and in the ZIP download, which the server builds on request.
+- `lab.py` is the starter code and `cases.py` holds the tests. Students get the same files on the page and in the ZIP download, which the server builds on request.
 - `content/grader/labs.py` runs the tests, `meter.py` counts steps for speed tests, and `labkit.py` reads and shows pictures.
 
 Reference solutions are not in this repository, because it is public. `LAB_SOLUTIONS=<folder> npm test` checks them, along with common wrong answers.

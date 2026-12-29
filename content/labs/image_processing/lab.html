@@ -2,18 +2,54 @@
 
 <p>A black-and-white photograph is a grid of numbers. Once you see it that way, changing the picture becomes ordinary work with lists and loops. In this first lab you will repair a broken filter that swaps light and dark, and then write a filter that blurs. It is shorter than the labs that follow, so that you have time to get used to the tools.</p>
 
-<figure class="lab-figure"><div class="lab-row"><img src="/media/image_processing/original.png" width="270" height="180" alt="A striped lighthouse at night, with a beam of light over the sea"><img src="/media/image_processing/inverted.png" width="270" height="180" alt="The same picture with light and dark swapped"><img src="/media/image_processing/blurred_9.png" width="270" height="180" alt="The same picture, blurred, with darker borders"></div><figcaption>The original, inverted, and blurred. You will finish both filters.</figcaption></figure>
+<figure class="lab-figure"><div class="lab-row"><img src="/media/image_processing/lighthouse.png" width="270" height="180" alt="A striped lighthouse at night, with a beam of light over the sea"><img src="/media/image_processing/lighthouse_inverted.png" width="270" height="180" alt="The same picture with light and dark swapped"><img src="/media/image_processing/lighthouse_blurred_9.png" width="270" height="180" alt="The same picture, blurred, with darker borders"></div><figcaption>The original, inverted, and blurred. You will finish both filters.</figcaption></figure>
+
+<p class="lab-note">This page has everything you need. If you would like to compare, MIT's own version of this lab is <a href="https://py.mit.edu/fall26/labs/image_processing">on their course site</a>. It asks for the same functions, but uses other examples and tests.</p>
 
 <h2>1) Getting started</h2>
 <p>Write your code in <code>lab.py</code>. You can work in either place, or move between them:</p>
 <ul>
-<li><strong>On this page.</strong> Use the <a href="#workspace">editor at the bottom</a>. Your code is saved in this browser as you type.</li>
-<li><strong>On your computer.</strong> <a href="/lab-files/image_processing.zip" download>Download the lab files</a>, edit <code>lab.py</code>, and run <code>python3 tests.py</code>. The tests are the same.</li>
+<li><strong>On this page.</strong> Use the <a href="#workspace">editor at the bottom</a>. There is nothing to install, and your code is saved in this browser as you type.</li>
+<li><strong>On your computer.</strong> <a href="/lab-files/image_processing.zip" download>Download the lab files</a> and follow the setup below. The tests are the same.</li>
 </ul>
-<p>This lab uses ideas from the readings on <a href="/fall26/readings/environment_model">the environment model</a> and <a href="/fall26/readings/functions">functions</a>. Do not import anything beyond what is already at the top of <code>lab.py</code>. The functions there are only for loading, saving and looking at pictures.</p>
-<p>Some tests check speed. They count the steps your program takes instead of timing it, so the result does not depend on your computer. An answer that is right but does far more work than it needs to will fail those tests, with a message that says so.</p>
+<p>We recommend that you set up your computer during this first lab, even if you like the editor here. Later labs are larger, and a good setup saves time.</p>
+
+<h3>1.1) Setting up your computer</h3>
+<p>You need three things:</p>
+<ol>
+<li><strong>Python 3.10 or newer.</strong> Get it from <a href="https://www.python.org/downloads/">python.org</a>.</li>
+<li><strong>A text editor made for code.</strong> Any will do. VS Code and Sublime Text are common choices.</li>
+<li><strong>A few tools.</strong> <em>pytest</em> runs tests, <em>Pylint</em> points out likely mistakes and style problems, and <em>Ruff</em> formats code neatly.</li>
+</ol>
+<p>You install the tools, and run your programs, from the <em>command line</em>: a window where you type commands instead of clicking. On a Mac, open the app named Terminal. On Windows, open PowerShell. If this is new to you, read <a href="/fall26/readings/command_line">the reading on the command line</a> first.</p>
+<p>First check that Python works:</p>
+<pre><code class="language-text">python3 --version</code></pre>
+<p>On Windows, the command is usually <code>py</code> or <code>python</code> instead of <code>python3</code>. Use the same word in the commands below. Now install the tools:</p>
+<pre><code class="language-text">python3 -m pip install pytest pylint ruff</code></pre>
+
+<h3>1.2) Running the lab</h3>
+<p>Unzip the lab files and use <code>cd</code> to move into the new folder. For example, if it is in your Downloads folder:</p>
+<pre><code class="language-text">cd Downloads/image_processing</code></pre>
+<p>These are the commands you will use most:</p>
+<table class="fh-table fh-left"><tr><th>Command</th><th>What it does</th></tr>
+<tr><td><code>python3 lab.py</code></td><td>Runs your own experiments at the bottom of the file</td></tr>
+<tr><td><code>pytest test.py</code></td><td>Runs every test</td></tr>
+<tr><td><code>pytest -k blurred test.py</code></td><td>Runs only tests with "blurred" in their name</td></tr>
+<tr><td><code>python3 test.py</code></td><td>Runs the tests without pytest</td></tr>
+<tr><td><code>pylint lab.py</code></td><td>Lists possible mistakes and style problems</td></tr>
+<tr><td><code>ruff format lab.py</code></td><td>Tidies the spacing and layout of your code</td></tr></table>
+<p>If your computer cannot find <code>pytest</code>, <code>pylint</code> or <code>ruff</code>, put <code>python3 -m</code> in front, as in <code>python3 -m pytest test.py</code>.</p>
+<p>The tests are in <code>cases.py</code>. Read them! They are examples of exactly what each function should do. When a test fails, find it there and try the same call yourself.</p>
+
+<h3>1.3) Rules</h3>
+<ul>
+<li>Do not import anything beyond what is already at the top of <code>lab.py</code>. The functions there are only for loading, saving and looking at pictures.</li>
+<li>Some tests check speed. They count the steps your program takes instead of timing it, so the result does not depend on your computer. An answer that is right but does far more work than it needs to will fail those tests, with a message that says so.</li>
+</ul>
+<p>This lab uses ideas from the readings on <a href="/fall26/readings/environment_model">the environment model</a> and <a href="/fall26/readings/functions">functions</a>.</p>
 
 <h2>2) Pictures as dictionaries</h2>
+<p>Look at any digital picture closely enough and you will find small squares of a single color, called <em>pixels</em>. File formats such as PNG and JPEG use clever tricks to store them in less space, but once a picture is loaded, it is a grid of pixels again. So to describe a picture we need its height, its width, and the brightness of each pixel.</p>
 <p>We store an image as a dictionary with four keys:</p>
 <pre><code class="language-py">image = {
     "mode": "greyscale",
@@ -21,12 +57,18 @@
     "width": 3,
     "pixels": [0, 50, 100, 150, 200, 250],
 }</code></pre>
-<p>In this lab the mode is always <code>"greyscale"</code>. Color comes next week. Each number in <code>"pixels"</code> is a brightness: 0 is black, 255 is white, and the numbers between are shades of grey. The list holds the whole top row from left to right, then the whole next row, and so on. This is called <em>row-major order</em>.</p>
+<p>In this lab the mode is always <code>"greyscale"</code>. Color comes next week. Each number in <code>"pixels"</code> is a brightness: 0 is black, 255 is white, and the numbers between are shades of grey. (Why 255? It is the largest number that fits in one byte, which is how much space image files usually give each value.) The list holds the whole top row from left to right, then the whole next row, and so on. This is called <em>row-major order</em>.</p>
 <figure class="lab-figure"><img src="/media/image_processing/row_major.svg" width="640" height="250" alt="A grid with 2 rows and 3 columns. Row 0 holds 0, 50, 100 and becomes list entries 0 to 2. Row 1 holds 150, 200, 250 and becomes entries 3 to 5."></figure>
 <p>We name places by row first and then column, both counted from 0. So the pixel at row 0, column 2 has brightness 100.</p>
 
 <question id="index_general" kind="text"><p>An image has <code>height</code> 4 and <code>width</code> 7. At what position in the <code>"pixels"</code> list is the pixel at row 2, column 3?</p></question>
 <question id="index_back" kind="text"><p>In the same image (4 rows, 7 columns), which place does position 20 belong to? Write a tuple <code>(row, col)</code>.</p></question>
+
+<question id="wrong_length" kind="radio"><p>An image has height 3 and width 5. How many entries must its <code>"pixels"</code> list have?</p>
+<option>3</option>
+<option>5</option>
+<option>8</option>
+<option>15</option></question>
 
 <h3>2.1) Loading, saving and looking</h3>
 <p>These functions are already imported in <code>lab.py</code>:</p>
@@ -36,11 +78,22 @@
 <li><code>print_values(image)</code> prints the numbers in a grid. Use it on very small images.</li>
 <li><code>show(image, label)</code> displays the picture on this page. On your computer it saves the picture in a folder named <code>output</code>.</li>
 </ul>
-<p>Try them in the block at the bottom of <code>lab.py</code> that starts with <code>if __name__ == "__main__":</code>. That block runs when you run <code>lab.py</code> itself, but not when the tests load it, so it is the right place for your own experiments.</p>
+<p>Try them in the block at the bottom of <code>lab.py</code> that starts with <code>if __name__ == "__main__":</code>. That block runs when you run <code>lab.py</code> itself, but not when the tests load it, so it is the right place for your own experiments. For example:</p>
+<pre><code class="language-py">if __name__ == "__main__":
+    dot = load_image("images/dot.png")
+    print_values(dot)
+    show(dot, "dot")</code></pre>
+<p>Five pictures come with the lab, in the <code>images</code> folder: <code>lighthouse.png</code>, <code>skyline.png</code>, <code>tiles.png</code>, <code>fern.png</code>, and the tiny <code>dot.png</code>, which is black except for one white pixel in the middle.</p>
 
 <h2>3) Part 1: Repair the inversion filter</h2>
 <p>Inverting a picture swaps light and dark. Black (0) becomes white (255), 1 becomes 254, 200 becomes 55, and so on. Film negatives look like this.</p>
+<figure class="lab-figure"><div class="lab-row"><img src="/media/image_processing/skyline.png" width="270" height="180" alt="A dark city skyline at night with lit windows"><img src="/media/image_processing/skyline_inverted.png" width="270" height="180" alt="The skyline inverted: a pale city with dark windows"></div><div class="lab-row" style="margin-top:1em"><img src="/media/image_processing/tiles.png" width="270" height="180" alt="A checkerboard with circles, triangles, squares and crosses"><img src="/media/image_processing/tiles_inverted.png" width="270" height="180" alt="The checkerboard inverted: dark squares are light and light squares are dark"></div><figcaption>Two of the pictures, before and after. Very dark and very bright places change the most. The mid-grey shapes in the lower picture change much less.</figcaption></figure>
 <question id="invert_hand" kind="text"><p>An image has height 1, width 4 and pixels <code>[12, 100, 200, 255]</code>. What is the list of pixels after inverting it? Work it out by hand.</p></question>
+<question id="fixed_point" kind="radio"><p>Is there a brightness that stays exactly the same when it is inverted?</p>
+<option>Yes, 127</option>
+<option>Yes, 128</option>
+<option>Yes, both 0 and 255</option>
+<option>No</option></question>
 <p>The code for this filter is already in <code>lab.py</code>, but someone wrote it in a hurry, and it has <strong>five bugs</strong>. They are spread over three functions:</p>
 <ul>
 <li><code>get_pixel(image, row, col)</code> returns the brightness at one place.</li>
@@ -53,9 +106,19 @@
 <ol>
 <li><strong>Pick a tiny input</strong> whose answer you can work out by hand. A 2-by-3 image is much better than a photograph.</li>
 <li><strong>Write down what should happen</strong> before you run anything.</li>
-<li><strong>Compare.</strong> If the result differs, find the earliest step where it went wrong. Printing inside a loop is fine.</li>
+<li><strong>Compare.</strong> If the result differs, find the earliest step where it went wrong. Printing inside a loop is fine, and <code>print_values</code> helps with whole images.</li>
 <li><strong>Explain the bug</strong> in a sentence before you fix it. If you cannot explain it, you may be hiding it instead.</li>
 </ol>
+<p>Start with the smallest functions. <code>inverted</code> calls <code>get_pixel</code> and <code>set_pixel</code>, so while those are broken, you cannot tell what else is wrong. Here is one way to test <code>get_pixel</code> alone:</p>
+<pre><code class="language-py">small = {
+    "mode": "greyscale",
+    "height": 2,
+    "width": 3,
+    "pixels": [0, 50, 100, 150, 200, 250],
+}
+print(get_pixel(small, 0, 2), "should be 100")
+print(get_pixel(small, 1, 0), "should be 150")</code></pre>
+<p>Some bugs stop the program with an error message. Read the <em>last</em> line of the message first: it names the problem. The lines above it tell you where it happened. Other bugs are quieter and only give a wrong answer, which is why writing down the right one first matters.</p>
 <p>Choose the shape of your example with care. Here is what happens if you only try square images:</p>
 
 <question id="square_hides" kind="radio"><p>The starter code for <code>get_pixel</code> looks up position <code>row * image["height"] + col</code>. For which images does it give the right answer at every place?</p>
@@ -76,14 +139,26 @@ print(first["pixels"])</code></pre>
 <h3>3.3) Fix it</h3>
 <p>Find and fix the bugs. Next to each fix, leave a short comment that says what was wrong. You will want those notes when you explain your work to someone.</p>
 <p>When Part 1 passes, look at the result on a real picture. At the bottom of <code>lab.py</code>, remove the <code>#</code> from the line that shows the inverted lighthouse, and press <strong>Run lab.py</strong>.</p>
+<picture-check id="inverted_fern" width="180" height="120" sha="f3af7f90a64f5189c002680e2d9f534434f85e572864cb6ddb4c6e47b288077d"><p>Now invert <code>images/fern.png</code>, which is not in the tests. On this page, <code>show</code> your result, press <strong>Run lab.py</strong>, and use the <strong>Download</strong> link under the picture. On your computer, use <code>save_image</code>. Then choose the file here.</p></picture-check>
 <p class="lab-go"><a href="#workspace" data-run-part="Part 1">Go to the editor for Part 1</a></p>
 
 <h2>4) Part 2: Box blur</h2>
 <p>So far, each new pixel came from one old pixel. A blur mixes each pixel with its neighbors, so small details disappear into their surroundings. In a <em>box blur</em> of size 3, each new pixel is the average of the 3-by-3 square of old pixels centered on it. Size 5 uses a 5-by-5 square, and so on. The size is always a positive odd number, so that the square has a middle.</p>
+<figure class="lab-figure"><div class="lab-row"><img src="/media/image_processing/lighthouse_blurred_3.png" width="200" height="133" alt="The lighthouse slightly blurred"><img src="/media/image_processing/lighthouse_blurred_9.png" width="200" height="133" alt="The lighthouse clearly blurred"><img src="/media/image_processing/lighthouse_blurred_21.png" width="200" height="133" alt="The lighthouse so blurred that only soft shapes remain"></div><figcaption>Box blurs of size 3, 9 and 21.</figcaption></figure>
+<p>Here is one pixel worked out in full. Suppose the 3-by-3 square around it holds these numbers, with the pixel itself in the middle:</p>
+<table class="fh-table"><tr><td>10</td><td>20</td><td>30</td></tr><tr><td>10</td><td><strong>200</strong></td><td>30</td></tr><tr><td>10</td><td>20</td><td>40</td></tr></table>
+<p>The nine numbers add up to 370, and 370 / 9 is about 41.1, so the new pixel is 41. The bright 200 has been spread thinly over its neighborhood. Each of its eight neighbors also has the 200 in <em>its</em> square, so they all become a little brighter.</p>
+<p>In general, for size 3, the new pixel at row <em>r</em>, column <em>c</em> is the average of the old pixels in rows <em>r</em> − 1 to <em>r</em> + 1 and columns <em>c</em> − 1 to <em>c</em> + 1.</p>
+<question id="blur_range" kind="text"><p>For a blur of size 7, the square around row 10 covers rows 7 through which row?</p></question>
+<question id="blur_new" kind="radio"><p>Suppose you write each average back into the <em>same</em> image as you go. What happens?</p>
+<option>The result is the same, and you save memory.</option>
+<option>Later pixels are computed from pixels that are already blurred, so the result is wrong.</option>
+<option>Python stops with an error.</option>
+<option>Only the borders are wrong.</option></question>
 <p>You will write this as <code>blurred(image, blur_size)</code>. Two details need a decision first.</p>
 
 <h3>4.1) Rounding</h3>
-<p>An average is often not a whole number, but pixels must be. Use Python's built-in <code>round</code> on each average, and only once, at the very end. Rounding each piece before you add them up gives a different answer.</p>
+<p>An average is often not a whole number, but pixels must be. Use Python's built-in <code>round</code> on each average, and only once, at the very end. Rounding each piece before you add them up gives a different answer. For example, nine pixels of brightness 4 have an average of 4. But 4 / 9 rounds to 0, so adding up nine rounded pieces gives 0.</p>
 
 <h3>4.2) Falling off the edge</h3>
 <p>The square around a border pixel hangs outside the picture, where there are no pixels. In this lab, <strong>every place outside the image counts as 0</strong>. Next week you will compare this with other choices.</p>
@@ -98,6 +173,8 @@ print(first["pixels"])</code></pre>
 
 <h3>4.3) A first version</h3>
 <p>Write a simple version first. For each pixel, add up its square with <code>get_pixel</code>, divide by the number of cells in the square, and round. Remember to divide by the full number of cells even at the borders, because the places outside count as pixels of brightness 0.</p>
+<p>Your code must work for any positive odd size, so do not write out the nine cells of a 3-by-3 square one by one. Let loops do it, and work out where they start and stop from <code>blur_size</code>.</p>
+<p>Good first checks: size 1 should change nothing, an all-black image should stay black, and <code>dot.png</code> blurred with size 3 should have a 3-by-3 square of 28s, because 255 / 9 rounds to 28.</p>
 <p>Run the tests for Part 2. If your version is right, every test passes except the last one, which checks speed.</p>
 
 <h3>4.4) A version that is fast at any size</h3>
@@ -117,18 +194,23 @@ print(first["pixels"])</code></pre>
 <p>Write a helper function that builds this table. It should look at each pixel only once. If you find yourself adding up a whole rectangle for each entry, look for an entry you have already computed that contains most of the answer.</p>
 <p>Then change <code>blurred</code> to use the table. Squares that hang outside the image are easy this time: places outside add nothing to the sum, so you can cut the square down to the part that is inside. The number you divide by does not change.</p>
 <p>Keep your simple version until you are done, and compare the two on small random images. Checking a clever solution against a simple one is one of the best tests there is.</p>
+<picture-check id="blurred_fern" width="180" height="120" sha="afbc887419f188f7527797b9cf90edd2ffd7766e5db44777eee91143b8be8273"><p>Blur <code>images/fern.png</code> with size 13, and choose your saved picture here.</p></picture-check>
 <p class="lab-go"><a href="#workspace" data-run-part="Part 2">Go to the editor for Part 2</a></p>
 
 <h2>5) Your code</h2>
-<p><strong>Run tests</strong> checks your functions. <strong>Run lab.py</strong> runs the block at the end of the file and displays any image you pass to <code>show</code>.</p>
+<p><strong>Run tests</strong> checks your functions. <strong>Run lab.py</strong> runs the block at the end of the file and displays any image you pass to <code>show</code>. When everything passes, press <strong>Save to Progress</strong> to keep a record.</p>
 <lab-workspace></lab-workspace>
 
 <h2>6) Talk about it</h2>
 <p>Passing tests is only part of the work. Go through your code with a classmate or a member of the course staff, and be ready to explain:</p>
 <ul>
 <li>What each of the bugs was, and which small example shows it.</li>
-<li>How your blur works, and why a large size costs about as much as a small one.</li>
+<li>Why a test on square images would have missed one of them.</li>
+<li>How your blur works, how it treats the borders, and why a large size costs about as much as a small one.</li>
 <li>Where you avoided writing the same code twice. The reading on <a href="/fall26/readings/style">style</a> has good questions to ask yourself.</li>
 </ul>
+<p>If you set up your computer, also run <code>pylint lab.py</code> and read what it says. You do not need a perfect score, and you may disagree with it. But for each message, decide whether it has a point.</p>
+
+<h2>7) What comes next</h2>
 <p>Keep your <code>lab.py</code>. Next week's lab builds on it, with more filters, other ways to treat the borders, and color.</p>
 <footer class="fh-credit"><p>This lab, its pictures and its tests were written for Firehose. It asks for the same functions as MIT's 6.101 lab of the same name, but the text, code and tests are not MIT's, and Firehose is not affiliated with MIT.</p></footer>

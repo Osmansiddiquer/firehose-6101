@@ -17,7 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent / "content"
-LABS = sorted(p.parent for p in (ROOT / "labs").glob("*/tests.py"))
+LABS = sorted(p.parent for p in (ROOT / "labs").glob("*/cases.py"))
 SOLUTIONS = os.environ.get("LAB_SOLUTIONS")
 
 
@@ -26,11 +26,11 @@ def run(lab, source=None):
     with tempfile.TemporaryDirectory() as folder:
         work = Path(folder) / "lab"
         shutil.copytree(lab, work)
-        for tool in ("labs.py", "labkit.py", "meter.py"):
+        for tool in ("labs.py", "labkit.py", "meter.py", "test.py"):
             shutil.copy(ROOT / "grader" / tool, work)
         if source is not None:
             (work / "lab.py").write_text(source)
-        done = subprocess.run([sys.executable, "tests.py"], cwd=work, capture_output=True, text=True, timeout=120)
+        done = subprocess.run([sys.executable, "test.py"], cwd=work, capture_output=True, text=True, timeout=120)
         return done.stdout + done.stderr
 
 
@@ -39,7 +39,7 @@ class Labs(unittest.TestCase):
         for lab in LABS:
             with self.subTest(lab.name):
                 out = run(lab)
-                count = len(re.findall(r'^@test\("[^"]+", "[^"]+"', (lab / "tests.py").read_text(), re.M))
+                count = len(re.findall(r'^@test\("[^"]+", "[^"]+"', (lab / "cases.py").read_text(), re.M))
                 self.assertIn(f"of {count} tests passed", out)
                 self.assertNotIn("Traceback", out)
                 self.assertGreaterEqual(out.count("\nFAIL") + out.startswith("FAIL"), count * 0.7)

@@ -111,7 +111,7 @@ try {
   await editor.fill(starter);
   await page.click("[data-lab-test]");
   await finish();
-  assert.match(await summary(), /^[0-2] of 6 tests passed$/);
+  assert.match(await summary(), /^[0-2] of 8 tests passed$/);
   if (shots) await page.locator("#workspace").screenshot({path: shots + "/lab-fail.png"});
   await page.click("[data-lab-run]");
   await page.locator(".lab-pictures img").waitFor();
@@ -130,12 +130,31 @@ try {
     const [passed, total] = (await summary()).match(/\d+/g);
     assert.equal(passed, total);
     // The local server has no storage, so check the report against the real validator.
-    const [request] = await Promise.all([page.waitForRequest("**/api/runs"), page.getByText("Save to Progress").click()]);
+    const [request] = await Promise.all([page.waitForRequest("**/api/runs"), page.getByRole("button", {name: "Save to Progress"}).click()]);
     const {validatedReport} = await import("../lib/app.mjs");
     assert.ok(validatedReport(request.postDataJSON(), lab), "the saved report is valid");
     await page.click("[data-lab-run]");
     await page.waitForFunction(() => document.querySelectorAll(".lab-pictures img").length === 3, null, {timeout: 60000});
     if (shots) await page.locator("#workspace").screenshot({path: shots + "/lab-pass.png"});
+    // Picture checks accept a picture downloaded from the page, and nothing else.
+    const code = await editor.inputValue();
+    await editor.fill(code + '    fern = load_image("images/fern.png")\n    show(inverted(fern), "one")\n    show(blurred(fern, 13), "two")\n');
+    await page.click("[data-lab-run]");
+    await page.waitForFunction(() => document.querySelectorAll(".lab-pictures img").length === 5, null, {timeout: 60000});
+    const files = [];
+    for (const name of ["one", "two"]) {
+      const [download] = await Promise.all([page.waitForEvent("download"), page.click(`.lab-pictures a[download="${name}.png"]`)]);
+      files.push(await download.path());
+    }
+    const upload = async (id, file, want) => {
+      const box = page.locator(`[data-picture-check="${id}"]`);
+      await box.locator("input").setInputFiles({name: "x.png", mimeType: "image/png", buffer: readFileSync(file)});
+      await box.getByText(want).waitFor({timeout: 5000});
+    };
+    await upload("inverted_fern", files[1], /Not quite/);
+    await upload("inverted_fern", files[0], /^Correct/);
+    await upload("blurred_fern", files[1], /^Correct/);
+    await upload("blurred_fern", new URL("../content/labs/image_processing/images/dot.png", import.meta.url), /should be 180 by 120/);
   }
   if (shots) {
     await page.setViewportSize({width: 390, height: 800});
@@ -144,6 +163,14 @@ try {
     await page.setViewportSize({width: 1100, height: 900});
     await page.screenshot({path: shots + "/lab-page.png", fullPage: true});
   }
+  // Links to MIT's site show a notice first.
+  await page.goto(`${site}/fall26/labs/${lab}`);
+  await page.getByText("on their course site").click();
+  await page.getByText("You are leaving Firehose").waitFor();
+  if (shots) await page.screenshot({path: shots + "/leaving.png"});
+  assert.equal(await page.getByText("Continue to MIT's site").getAttribute("href"), "https://py.mit.edu/fall26/labs/image_processing");
+  await page.getByText("Stay on Firehose").click();
+  await page.waitForURL("**/fall26/labs/image_processing");
   console.log("ok lab workspace");
   assert.deepEqual(problems, []);
 } finally {

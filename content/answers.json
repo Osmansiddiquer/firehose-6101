@@ -984,5 +984,33 @@
    "1"
   ],
   "explain": "The squares at the borders include places that count as 0, which is black. That pulls the average down, so blurring adds a dark frame."
+ },
+ "image_processing/wrong_length": {
+  "type": "choice",
+  "values": [
+   "3"
+  ],
+  "explain": "There is one entry for each pixel, and `3 * 5` is 15. If a filter returns a list of another length, something was skipped or added twice."
+ },
+ "image_processing/fixed_point": {
+  "type": "choice",
+  "values": [
+   "3"
+  ],
+  "explain": "It would need `v == 255 - v`, so `v` would be 127.5, which is not a whole number. The closest pair is 127 and 128, which trade places."
+ },
+ "image_processing/blur_range": {
+  "type": "text",
+  "answers": [
+   "13"
+  ],
+  "explain": "The square reaches `7 // 2` = 3 rows in each direction: from 10 - 3 = 7 to 10 + 3 = 13. That is 7 rows, counting row 10 itself."
+ },
+ "image_processing/blur_new": {
+  "type": "choice",
+  "values": [
+   "1"
+  ],
+  "explain": "The square of the next pixel overlaps the one you just changed. Read from the old image and write to a new one."
  }
 }

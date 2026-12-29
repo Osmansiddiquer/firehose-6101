@@ -1,4 +1,4 @@
-"""Tests for the Image Processing lab. Run them all with: python3 tests.py"""
+"""Tests for the Image Processing lab. Run them all with: pytest test.py"""
 import json
 import random
 
@@ -99,9 +99,24 @@ def _(lab):
     unchanged(lab.inverted, picture(2, 3, SMALL["pixels"]), "inverted")
 
 
-@test("Part 1", "inverted on the lighthouse")
+def check_picture(lab, name, func, expected, call):
+    got = unchanged(func, load_image(f"images/{name}.png"), call)
+    same_image(got, load_image(f"expected/{expected}.png"), f"{call} on {name}.png")
+
+
+@test("Part 1", "inverted on the lighthouse picture")
 def _(lab):
-    same_image(lab.inverted(load_image("images/lighthouse.png")), load_image("expected/inverted.png"), "inverted(lighthouse)")
+    check_picture(lab, "lighthouse", lab.inverted, "lighthouse_inverted", "inverted")
+
+
+@test("Part 1", "inverted on the skyline picture")
+def _(lab):
+    check_picture(lab, "skyline", lab.inverted, "skyline_inverted", "inverted")
+
+
+@test("Part 1", "inverted on the tiles picture")
+def _(lab):
+    check_picture(lab, "tiles", lab.inverted, "tiles_inverted", "inverted")
 
 
 @test("Part 2", "get_pixel returns 0 outside the image")
@@ -119,6 +134,16 @@ def _(lab):
     same_image(lab.blurred(picture(3, 4, [0] * 12), 5), picture(3, 4, [0] * 12), "blurred(a black image, 5)")
 
 
+@test("Part 2", "blurred on a single bright pixel")
+def _(lab):
+    dot = load_image("images/dot.png")
+    for size in (1, 3, 5, 7):
+        reach = size // 2
+        value = round(255 / size**2)
+        want = [value if abs(r - 5) <= reach and abs(c - 5) <= reach else 0 for r in range(11) for c in range(11)]
+        same_image(lab.blurred(dot, size), picture(11, 11, want), f"blurred(dot.png, {size})")
+
+
 @test("Part 2", "blurred at the borders")
 def _(lab):
     same_image(lab.blurred(picture(2, 2, [90, 90, 90, 90]), 3), picture(2, 2, [40] * 4), "blurred(a 2-by-2 image of 90s, 3)")
@@ -134,9 +159,34 @@ def _(lab):
             same_image(got, picture(*EXPECTED[f"blur {size} {n}"]), call)
 
 
-@test("Part 2", "blurred on the lighthouse")
+@test("Part 2", "blurred on the lighthouse picture, size 3")
 def _(lab):
-    same_image(lab.blurred(load_image("images/lighthouse.png"), 9), load_image("expected/blurred_9.png"), "blurred(lighthouse, 9)")
+    check_picture(lab, "lighthouse", lambda image: lab.blurred(image, 3), "lighthouse_blurred_3", "blurred(image, 3)")
+
+
+@test("Part 2", "blurred on the lighthouse picture, size 9")
+def _(lab):
+    check_picture(lab, "lighthouse", lambda image: lab.blurred(image, 9), "lighthouse_blurred_9", "blurred(image, 9)")
+
+
+@test("Part 2", "blurred on the skyline picture, size 3")
+def _(lab):
+    check_picture(lab, "skyline", lambda image: lab.blurred(image, 3), "skyline_blurred_3", "blurred(image, 3)")
+
+
+@test("Part 2", "blurred on the skyline picture, size 9")
+def _(lab):
+    check_picture(lab, "skyline", lambda image: lab.blurred(image, 9), "skyline_blurred_9", "blurred(image, 9)")
+
+
+@test("Part 2", "blurred on the tiles picture, size 3")
+def _(lab):
+    check_picture(lab, "tiles", lambda image: lab.blurred(image, 3), "tiles_blurred_3", "blurred(image, 3)")
+
+
+@test("Part 2", "blurred on the tiles picture, size 9")
+def _(lab):
+    check_picture(lab, "tiles", lambda image: lab.blurred(image, 9), "tiles_blurred_9", "blurred(image, 9)")
 
 
 @test("Part 2", "a large blur costs about as much as a small one", speed=True)
@@ -154,8 +204,3 @@ def _(lab):
             "Adding up every square from scratch repeats most of the work. See section 4.4 of the lab."
         )
 
-
-if __name__ == "__main__":
-    import labs
-
-    labs.main()

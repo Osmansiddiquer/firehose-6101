@@ -81,6 +81,25 @@ def attempt(func):
     return outcome, message, clip(out.getvalue())
 
 
+def collect():
+    """Return the lab's tests, which are registered when cases.py is loaded."""
+    importlib.import_module("cases")
+    return TESTS
+
+
+def load_both(source):
+    """Load lab.py twice: as written, and as a copy that counts steps."""
+    return {False: load(source), True: load(source, speed=True)}
+
+
+def run_case(case):
+    """Run one test on the lab.py in this folder. Used by pytest."""
+    def run():
+        with open("lab.py", encoding="utf-8") as file:
+            case["func"](load(file.read(), case["speed"]))
+    return attempt(run)
+
+
 def grade(source, names=None, only_run=False):
     """Yield one result at a time through EMIT and return a summary."""
     def emit(**value):
@@ -93,19 +112,12 @@ def grade(source, names=None, only_run=False):
         return {"message": message, "output": output}
 
     labkit.DISPLAY = lambda png, label: None
-    if not TESTS:
-        importlib.import_module("tests")
     loaded = {}
-
-    def load_both():
-        loaded[False] = load(source)
-        loaded[True] = load(source, speed=True)
-
-    outcome, message, output = attempt(load_both)
+    outcome, message, output = attempt(lambda: loaded.update(load_both(source)))
     if outcome != "passed":
         return {"message": "lab.py could not be loaded.\n" + message, "output": output, "tests": []}
     results = []
-    for case in TESTS:
+    for case in collect():
         if names is not None and case["name"] not in names:
             continue
         emit(starting=case["name"])
@@ -116,11 +128,9 @@ def grade(source, names=None, only_run=False):
 
 
 def main():
-    """Command line: python3 tests.py [words to match in test names]"""
-    TESTS.clear()  # running tests.py directly has already registered them once
-    importlib.import_module("tests")
+    """Command line: python3 test.py [words to match in test names]"""
     wanted = [w.lower() for w in sys.argv[1:]]
-    names = [t["name"] for t in TESTS if all(w in t["name"].lower() for w in wanted)]
+    names = [t["name"] for t in collect() if all(w in t["name"].lower() for w in wanted)]
     with open("lab.py", encoding="utf-8") as file:
         result = grade(file.read(), names)
     if result["message"]:

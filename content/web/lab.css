@@ -29,3 +29,7 @@
 .lab-row { display: flex; flex-wrap: wrap; gap: 1em; justify-content: center; }
 .lab-figure figcaption, .lab-pictures figcaption { font-size: .9em; margin-top: .3em; }
 .lab-go { font-weight: 600; }
+.lab-picture-check { border-left: 4px solid #8a94a6; padding-left: 1em; padding-bottom: .5em; }
+.lab-picture-check .lab-upload { display: inline-block; padding: .3em .8em; }
+.fh-left th, .fh-left td { text-align: left; }
+.lab-note { border-left: 4px solid #0550ae; padding: .2em 1em; }
