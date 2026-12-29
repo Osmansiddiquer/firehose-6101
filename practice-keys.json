@@ -296,5 +296,461 @@
       "{0,108}",
       "{108,0}"
     ]
+  },
+  "environment_model/diagram1": {
+    "kind": "radio",
+    "answers": [
+      "0"
+    ]
+  },
+  "environment_model/q000010": {
+    "kind": "select",
+    "answers": [
+      "1"
+    ]
+  },
+  "environment_model/append_aliases": {
+    "kind": "checkbox",
+    "answers": [
+      [
+        "0",
+        "1"
+      ]
+    ]
+  },
+  "environment_model/q000018": {
+    "kind": "checkbox",
+    "answers": [
+      [
+        "1",
+        "6"
+      ]
+    ]
+  },
+  "functions/q000000": {
+    "kind": "radio",
+    "answers": [
+      "1"
+    ]
+  },
+  "functions/q000006": {
+    "kind": "select",
+    "answers": [
+      "0"
+    ]
+  },
+  "functions/q000009": {
+    "kind": "select",
+    "answers": [
+      "0"
+    ]
+  },
+  "functions/q000010": {
+    "kind": "select",
+    "answers": [
+      "1"
+    ]
+  },
+  "functions/q000011": {
+    "kind": "select",
+    "answers": [
+      "4"
+    ]
+  },
+  "functions/q000012": {
+    "kind": "select",
+    "answers": [
+      "2"
+    ]
+  },
+  "functions/q000013": {
+    "kind": "select",
+    "answers": [
+      "5"
+    ]
+  },
+  "functions/q000014": {
+    "kind": "select",
+    "answers": [
+      "4"
+    ]
+  },
+  "functions/q000015": {
+    "kind": "select",
+    "answers": [
+      "5"
+    ]
+  },
+  "functions/q000016": {
+    "kind": "select",
+    "answers": [
+      "1"
+    ]
+  },
+  "functions/q000017": {
+    "kind": "select",
+    "answers": [
+      "5"
+    ]
+  },
+  "functions/q000018": {
+    "kind": "select",
+    "answers": [
+      "4"
+    ]
+  },
+  "classes/vector_3_example": {
+    "kind": "checkbox",
+    "answers": [
+      [
+        "2"
+      ]
+    ]
+  },
+  "classes/q000000": {
+    "kind": "select",
+    "answers": [
+      "2"
+    ]
+  },
+  "classes/how_call_magnitude": {
+    "kind": "checkbox",
+    "answers": [
+      [
+        "1"
+      ]
+    ]
+  },
+  "classes/calling_error": {
+    "kind": "radio",
+    "answers": [
+      "2"
+    ]
+  },
+  "classes/get_iterative_bugs": {
+    "kind": "checkbox",
+    "answers": [
+      [
+        "0"
+      ]
+    ]
+  },
+  "classes/set_recursive_bugs": {
+    "kind": "checkbox",
+    "answers": [
+      [
+        "0",
+        "2"
+      ]
+    ]
+  },
+  "classes/empty_linked_list": {
+    "kind": "checkbox",
+    "answers": [
+      [
+        "4"
+      ]
+    ]
+  },
+  "inheritance/example_a_1": {
+    "kind": "radio",
+    "answers": [
+      "8"
+    ]
+  },
+  "inheritance/example_a_2": {
+    "kind": "radio",
+    "answers": [
+      "1"
+    ]
+  },
+  "inheritance/example_a_3": {
+    "kind": "radio",
+    "answers": [
+      "1"
+    ]
+  },
+  "inheritance/q000000": {
+    "kind": "radio",
+    "answers": [
+      "2"
+    ]
+  },
+  "inheritance/q000001": {
+    "kind": "radio",
+    "answers": [
+      "0"
+    ]
+  },
+  "inheritance/q000002": {
+    "kind": "checkbox",
+    "answers": [
+      [
+        "4",
+        "5",
+        "6"
+      ]
+    ]
+  },
+  "inheritance/example_b_2": {
+    "kind": "radio",
+    "answers": [
+      "2"
+    ]
+  },
+  "inheritance/example_b_3": {
+    "kind": "radio",
+    "answers": [
+      "3"
+    ]
+  },
+  "inheritance/example_b_4": {
+    "kind": "radio",
+    "answers": [
+      "2"
+    ]
+  },
+  "inheritance/example_b_5": {
+    "kind": "radio",
+    "answers": [
+      "0"
+    ]
+  },
+  "inheritance/example_c_1": {
+    "kind": "radio",
+    "answers": [
+      "0"
+    ]
+  },
+  "inheritance/example_c_2": {
+    "kind": "radio",
+    "answers": [
+      "4"
+    ]
+  },
+  "flood_fill/zip1": {
+    "kind": "radio",
+    "answers": [
+      "1"
+    ]
+  },
+  "flood_fill/zip2": {
+    "kind": "radio",
+    "answers": [
+      "2"
+    ]
+  },
+  "flood_fill/ff_code_assessment": {
+    "kind": "radio",
+    "answers": [
+      "3"
+    ]
+  },
+  "flood_fill/hashability": {
+    "kind": "checkbox",
+    "answers": [
+      [
+        "0",
+        "1",
+        "3"
+      ]
+    ]
+  },
+  "graph_search/fifteen_scale": {
+    "kind": "radio",
+    "answers": [
+      "7"
+    ]
+  },
+  "graph_search/usa_bfs_dfs": {
+    "kind": "select",
+    "answers": [
+      "1"
+    ]
+  },
+  "graph_search/ff_bfs": {
+    "kind": "select",
+    "answers": [
+      "1"
+    ]
+  },
+  "graph_search/ff_dfs": {
+    "kind": "select",
+    "answers": [
+      "2"
+    ]
+  },
+  "graph_search/ff_random": {
+    "kind": "select",
+    "answers": [
+      "0"
+    ]
+  },
+  "graph_search/code_what_kind_of_search": {
+    "kind": "select",
+    "answers": [
+      "0"
+    ]
+  },
+  "graph_search/state_reps": {
+    "kind": "checkbox",
+    "answers": [
+      [
+        "1",
+        "3",
+        "4"
+      ]
+    ]
+  },
+  "graph_search/dfs_bfs_properties": {
+    "kind": "checkbox",
+    "answers": [
+      [
+        "1",
+        "3",
+        "4",
+        "5"
+      ]
+    ]
+  },
+  "recursion/env1": {
+    "kind": "select",
+    "answers": [
+      "0"
+    ]
+  },
+  "recursion/subsequences_redundant_recursion": {
+    "kind": "radio",
+    "answers": [
+      "2"
+    ]
+  },
+  "recursion/number_to_string_base_case": {
+    "kind": "checkbox",
+    "answers": [
+      [
+        "2",
+        "3"
+      ]
+    ]
+  },
+  "recursion2/factorial_iterative_negative": {
+    "kind": "radio",
+    "answers": [
+      "1"
+    ]
+  },
+  "recursion2/factorial_recursive_negative": {
+    "kind": "radio",
+    "answers": [
+      "3"
+    ]
+  },
+  "recursion2/factorial_iterative_1001": {
+    "kind": "radio",
+    "answers": [
+      "0"
+    ]
+  },
+  "recursion2/factorial_recursive_1001": {
+    "kind": "radio",
+    "answers": [
+      "3"
+    ]
+  },
+  "recursion2/sum_list_left_right_decomposition": {
+    "kind": "radio",
+    "answers": [
+      "3"
+    ]
+  },
+  "recursion2/bfs_or_dfs": {
+    "kind": "radio",
+    "answers": [
+      "1"
+    ]
+  },
+  "recursion2/howmany": {
+    "kind": "select",
+    "answers": [
+      "8"
+    ]
+  },
+  "backtracking/first_error_decoding": {
+    "kind": "radio",
+    "answers": [
+      "2"
+    ]
+  },
+  "backtracking/truthiness_bug": {
+    "kind": "select",
+    "answers": [
+      "1"
+    ]
+  },
+  "backtracking/bfs_dfs": {
+    "kind": "select",
+    "answers": [
+      "0"
+    ]
+  },
+  "functional_programming/repeat_n_times": {
+    "kind": "select",
+    "answers": [
+      "3"
+    ]
+  },
+  "functional_programming/counter": {
+    "kind": "select",
+    "answers": [
+      "2"
+    ]
+  },
+  "functional_programming/fib_local_cache": {
+    "kind": "select",
+    "answers": [
+      "1"
+    ]
+  },
+  "recursion/subsequences_returned_by_first_recursive_call": {
+    "kind": "exact",
+    "answers": [
+      "{(), (2,), (3,), (2, 3)}"
+    ]
+  },
+  "classes/example_linkedlist": {
+    "kind": "exact",
+    "answers": [
+      "LinkedList(9, LinkedList(7, LinkedList(8)))",
+      "LinkedList(9, LinkedList(7, LinkedList(8, None)))"
+    ]
+  },
+  "flood_fill/listcomp2": {
+    "kind": "exact",
+    "answers": [
+      "[n**2 for n in y]",
+      "[n*n for n in y]",
+      "[val**2 for val in y]",
+      "[val*val for val in y]",
+      "[x**2 for x in y]",
+      "[x*x for x in y]",
+      "[v**2 for v in y]",
+      "[v*v for v in y]",
+      "[i**2 for i in y]",
+      "[i*i for i in y]",
+      "[a**2 for a in y]",
+      "[a*a for a in y]"
+    ]
+  },
+  "flood_fill/listcomp1": {
+    "kind": "exact",
+    "answers": [
+      "[-val for val in x if val<0]",
+      "[-v for v in x if v<0]",
+      "[-n for n in x if n<0]",
+      "[-i for i in x if i<0]",
+      "[-a for a in x if a<0]",
+      "[-z for z in x if z<0]"
+    ]
   }
 }

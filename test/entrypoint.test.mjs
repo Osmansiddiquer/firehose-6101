@@ -72,7 +72,7 @@ test('all reading exercises and standalone labs restored',async()=>{
   for(const re of [/data-lab-guide/,/data-editor/,/data-start-lab/,/data-export-code/])assert.match(h,re);assert.ok(h.length>15000);
  }
  assert.equal(Object.keys(p.downloads).length,11);assert.equal((await route(rewritten('/api/starter-zip','lab=image_processing'))).status,401);
- const keys=await (await route(rewritten('/assets/practice-keys.json'),{headers:{cookie}})).json();assert.equal(keys['environment_model/q000001'].answers[0],'1');assert.equal(Object.keys(keys).length,46);
+ const keys=await (await route(rewritten('/assets/practice-keys.json'),{headers:{cookie}})).json();assert.equal(keys['environment_model/q000001'].answers[0],'1');assert.equal(Object.keys(keys).length,113);assert.deepEqual(keys['flood_fill/zip1'].answers,['1']);assert.deepEqual(keys['flood_fill/zip2'].answers,['2']);assert.deepEqual(keys['flood_fill/hashability'].answers,[['0','1','3']]);const fill=await (await route(rewritten('/fall26/readings/flood_fill'),{headers:{cookie}})).text();assert.match(fill,/data-fh-practice="zip1"[^>]*data-fh-checkable="yes"/);assert.match(fill,/Self-assessment only; no verified answer key/);
 });
 test('starter relay is allowlisted, session gated and streams large responses',async()=>{
  const cookie=cookieOf(await enter());const big=Buffer.alloc(6812775);big[0]=80;big[1]=75;let calls=0;

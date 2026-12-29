@@ -4,7 +4,7 @@ Fundamentals of Programming (6.101), an independent course platform for the Fire
 
 ## What it includes
 
-- Genuine CAT-SOOP-rendered course interface; 15 licensed readings with 131 restored interactive practice controls and 46 independently derived practice checks. Other prompts support self-assessment. Input is saved locally in the browser.
+- Genuine CAT-SOOP-rendered course interface; 15 licensed readings with 131 restored interactive practice controls and 113 independently derived practice checks, including objective radio, dropdown and checkbox questions. Remaining open-ended or ambiguous prompts are explicitly labeled self-assessment. Input is saved locally in the browser.
 - All 11 labs have independently written implementation guides, a local Python editor, autosave/export, and browser-based execution of the original publicly distributed tests using Pyodide.
 - Start lab transfers the official starter ZIP on demand from the course provider. No ZIP archives or student solutions are stored in this repository; a manual import fallback is available.
 - Invitation-only access and optional private server-side records of test outcomes. Student source and answers stay on the device. Local test ratio defaults to 1. Remote grading is not configured; private staff tests are not reproduced. The efficiency rule currently calibrated for image inversion uses machine-neutral operation growth, not wall-clock thresholds.

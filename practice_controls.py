@@ -118,6 +118,8 @@ def insert_controls(fragment,qid,spec,key):
     status=add('span',{'data-fh-status':'','role':'status','aria-live':'polite'});buttons[0].append(status)
     if key:
         feedback=add('p',{'data-fh-feedback':'','role':'status','aria-live':'polite'});root.append(feedback)
+    else:
+        note=add('span',{'class':'fh-practice-self'});note.text=' Self-assessment only; no verified answer key.';buttons[0].append(note)
     loading=root.xpath('.//*[@id="'+qid+'_loading_wrapper"]')
     for x in loading:x.drop_tree()
     root.set('data-fh-checkable','yes' if key else 'no')
