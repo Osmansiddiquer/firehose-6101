@@ -13,6 +13,8 @@ Fundamentals of Programming (6.101), an independent course platform for the Fire
 
 Each reading is a plain HTML file in `content/readings/`; changes show up without a build step. `content/media/` holds figures and videos, `content/answers.json` holds answers and explanations, and `content/grader/` checks the exercises where students write Python. The grader counts steps instead of timing, and rejects answers that do far more work than needed. The older `source-base/readings/`, `practice_controls.py`, `practice-controls.json` and `practice-keys.json` are only inputs to the original bundle and no longer affect the reading pages.
 
+`content/notes.json` holds the "Firehose note" reminders shown in the readings: for each reading, a section anchor and the text that goes at the end of that section. In labs, write them as `<ask>…</ask>`.
+
 Answers are sent to the browser so that checking works without a server. Treat these exercises as practice, not graded work.
 
 `npm run dev` starts a local copy. `npm test` runs the server and grader tests. `npm run test:browser` answers every exercise in Chromium (needs Playwright).

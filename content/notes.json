@@ -1,0 +1,96 @@
+{
+ "environment_model": {
+  "_environment_diagrams": "These diagrams feel slow and strange at first, and then one day they click. If yours does not match the one here, post a photo of your drawing in the 6-3 group and ask where it goes wrong.",
+  "_indexing_and_item_assignment": "Two names for one list confuses nearly everyone the first time. If you cannot see why a change shows up in both places, ask in the 6-3 group. Someone else is probably wondering too.",
+  "_list_slicing_and_copying": "Not sure when you have a copy and when you have the same list? That is a great question for the 6-3 group. Bring a three-line example.",
+  "_concatenation": "The difference between <code>+</code> and <code>+=</code> on lists is a subtle one. If it still feels like magic after a second read, ask about it in the 6-3 group.",
+  "_tuples": "If tuples seem like lists with a feature missing, you are not alone. The 6-3 group is a good place to talk about when each one is the better choice."
+ },
+ "functions": {
+  "_calling_a_function": "There are a lot of steps here, and the order matters. If you lose track of which frame you are in, draw it as far as you can and share the drawing in the 6-3 group.",
+  "_functions_are_first_class_objects": "A function without parentheses is just a value that you can pass around. If that sentence feels odd, talk it through with people in the 6-3 group.",
+  "_function_definition_with_lambda": "Many people need a few days to get used to <code>lambda</code>. If you cannot rewrite one as a normal <code>def</code>, ask for help in the 6-3 group.",
+  "_understanding_last_time_s_mystery": "This is one of the hardest puzzles so far. Read it twice, draw it once, and if it still does not add up, bring it to the 6-3 group.",
+  "_closures": "Closures are hard for almost everyone on the first day. Please do not struggle with them alone. Ask in the 6-3 group, or try to explain them there to someone else, which helps just as much."
+ },
+ "command_line": {
+  "_navigating_with_cd": "Lost in your folders? It happens to everyone. Copy what your terminal shows into the 6-3 group, and someone can tell you where you are.",
+  "_installing_python_packages_with_pip": "Installing things goes wrong in a hundred ways, and most of them are not your fault. Post the full error message in the 6-3 group. Another student may have solved the same one already.",
+  "_running_pytest": "If <code>pytest</code> will not start, or you cannot make sense of what it prints, ask in the 6-3 group. Say which computer you use, and which command you typed."
+ },
+ "style": {
+  "_boolean_laundering": "If the shorter version looks less clear to you, that is worth discussing. Ask in the 6-3 group how others read it.",
+  "_avoid_superfluous_special_cases": "It takes practice to see which special cases you can remove. If you suspect that you have one too many, describe it in the 6-3 group and ask for ideas.",
+  "_avoid_monolithic_functions": "Where should you cut a long function in two? There is often more than one good answer, so it makes a good conversation for the 6-3 group."
+ },
+ "flood_fill": {
+  "_the_unpacking_operator": "That little star does a lot of work. If you cannot predict what a line with <code>*</code> will do, try it out, and then ask about the result in the 6-3 group.",
+  "_list_comprehensions": "If comprehensions are hard to read, write the same thing as a loop first. Stuck on the translation? Someone in the 6-3 group will be happy to do one with you.",
+  "_high_level_strategy": "Try to explain this strategy in your own words, without any code. If you get stuck halfway, that is the exact spot to ask about in the 6-3 group.",
+  "_interpreting_errors": "Error messages become easier to read with practice. Until then, paste the ones that puzzle you into the 6-3 group, together with the line they point to.",
+  "_using_the_right_data_structure": "Why is it so much faster to look something up in a set than in a list? It is a big idea, and a fair thing to ask about in the 6-3 group.",
+  "_finding_a_path_through_a_maze": "Going from \"which places can I reach?\" to \"how do I get there?\" is a real step up. If you lost the thread, ask in the 6-3 group before you move on."
+ },
+ "graph_search": {
+  "_what_is_a_graph": "There are many new words in this section. If you mix up some of them, ask in the 6-3 group. It is much easier to sort them out now than in the middle of the search code.",
+  "_another_example_the_15_puzzle": "How can a puzzle be a graph? If this example does not sit right yet, ask someone in the 6-3 group to explain it their way.",
+  "_example_one_replace_first_path_on_agenda_with_its_children": "Follow the agenda with pencil and paper, one step at a time. If your list differs from the one here, share both in the 6-3 group.",
+  "_order_matters_summary": "Breadth-first and depth-first are easy to swap by accident. If you are unsure which is which, ask in the 6-3 group how others remember it.",
+  "_pathfinding_in_python": "This is a lot of code to take in at once. Pick the one line that puzzles you most, and ask about that line in the 6-3 group.",
+  "_revisiting_the_representation_of_a_graph_15_puzzle": "A graph that is a function, and not a dictionary, is a new way of thinking. It is fine if it takes a while. The 6-3 group can help."
+ },
+ "recursion": {
+  "_definitions": "Defining a thing by using the thing itself sounds like cheating. If you are not convinced that it works, say so in the 6-3 group. It makes a good discussion.",
+  "_recursion_in_the_environment_model": "Many frames, all with the same variable names: this is where most people get lost. Draw them, and show the drawing in the 6-3 group if something does not fit.",
+  "_getting_the_base_cases_right": "Is your function calling itself forever? That usually means a base case is missing or never reached. If you cannot find it, ask for a second pair of eyes in the 6-3 group.",
+  "_summing_a_nested_list": "Lists inside lists inside lists can make your head spin. Start with a very small example, and if it still does not work out, walk through it with someone from the 6-3 group.",
+  "_one_way_to_do_subsequences": "It takes a leap of faith to trust the recursive call. If you are not there yet, that is normal. Ask people in the 6-3 group how it started to make sense for them.",
+  "_choosing_the_right_recursive_subproblem": "There is no recipe for finding the right smaller problem, and it gets easier with each one you see. When you have no idea where to start, ask for a nudge in the 6-3 group."
+ },
+ "recursion2": {
+  "_trees": "If the picture of a tree and the dictionary for it look like two different things, ask in the 6-3 group. Matching them up is half the battle.",
+  "_a_recursive_attempt": "Stuck on what the recursive call gives back? Say out loud what the function promises to return, and then check with someone in the 6-3 group.",
+  "_an_iterative_alternative": "It is not obvious why this version visits the whole tree. Try it on three nodes by hand, and ask in the 6-3 group if you lose track.",
+  "_common_mistakes_in_recursion": "Everyone in the 6-3 group has made these mistakes, probably this week. If your recursive function misbehaves, show it to them.",
+  "_generators": "A function that pauses and then carries on later is a strange idea. If you cannot follow what runs when, ask in the 6-3 group.",
+  "_the_yield_from_keyword": "Forgetting <code>yield from</code> in a recursive generator is very common, and it fails without an error. If your generator gives you nothing, the 6-3 group will know that feeling."
+ },
+ "backtracking": {
+  "_the_mixtape": "There is a lot going on in one small function. If you cannot say what each recursive call is trying, work through a tiny mixtape together with someone in the 6-3 group.",
+  "_aside_default_arguments_with_a_python_pitfall": "This pitfall catches experienced programmers too. If you wonder why Python behaves this way, ask in the 6-3 group.",
+  "_an_iterative_mixtape_version": "Compare this version with the recursive one, line by line. If you cannot see how they match, that is a good question for the 6-3 group.",
+  "_sudoku": "The code is short, but it does a lot: guess, go deeper, and come back when a guess fails. If you cannot follow what happens after a wrong guess, walk through a nearly full board with someone in the 6-3 group.",
+  "_improving_efficiency_mutation": "Changing one board in place is fast, but now every wrong guess has to be undone. That step is easy to miss. If this part feels slippery, go through it with others in the 6-3 group."
+ },
+ "classes": {
+  "_custom_types_and_the_environment_model": "Classes, instances and frames look alike in a diagram, but they play different roles. If you mix them up, post your drawing in the 6-3 group.",
+  "_calling_methods": "Where does the extra argument come from? If that question bothers you, good, it should. Ask about it in the 6-3 group if the answer has not settled yet.",
+  "_the_nature_of_self": "<code>self</code> puzzles almost everyone at first. There is nothing silly about asking \"but what <em>is</em> it?\" in the 6-3 group.",
+  "_variable_lookup_vs_attribute_lookup": "Two kinds of lookup, with different rules. This is a common place to get stuck, so ask in the 6-3 group if you cannot tell which one Python is using.",
+  "_recursively": "Recursion and classes at the same time is a lot to hold in your head. If you need a hand, the 6-3 group is there for you.",
+  "_looping_over_a_linked_list": "How does a <code>for</code> loop know what to do with your own class? If the answer is still foggy, ask in the 6-3 group."
+ },
+ "inheritance": {
+  "_inheritance": "If you are not sure where Python looks first, and where it looks next, draw the arrows and check them with someone in the 6-3 group.",
+  "_adding_an_init_method": "Instance, class, parent class: with <code>__init__</code> in the mix, there is one more place where a value can come from. If your answer was not what you expected, compare diagrams with someone in the 6-3 group.",
+  "_adding_another_class": "The more classes there are, the easier it is to lose your place. Take it one lookup at a time, and bring the confusing one to the 6-3 group.",
+  "_center_and_the_property_decorator": "A method that looks like an attribute can be confusing. If you wonder when to use one, ask in the 6-3 group.",
+  "_union": "Shapes made of other shapes are recursion in disguise. If you do not see it, ask someone in the 6-3 group to point it out."
+ },
+ "functional_programming": {
+  "_more_iteration_to_recursion": "Turning a loop into recursion gets easier with every one you do. If you are stuck on one, share your loop in the 6-3 group.",
+  "_classes_to_functions": "Building something like a class out of nothing but functions can feel like a magic trick. If you cannot see how it is done, ask in the 6-3 group.",
+  "_aside_nonlocal": "Not sure why the code breaks without <code>nonlocal</code>? Draw the frames. If that does not settle it, the 6-3 group can help.",
+  "_memoization": "This puts closures, dictionaries and recursion together, so it is fine to need help. Ask in the 6-3 group, and say which of the three is giving you trouble."
+ },
+ "efficiency": {
+  "_find_and_run_a_benchmark": "If your measurements jump around, or you do not know what they tell you, share the numbers in the 6-3 group and ask what others make of them.",
+  "_failing_to_cache": "Knowing what is worth remembering takes some experience. If you are unsure about your own code, ask in the 6-3 group.",
+  "_slow_data_structure": "List, set or dictionary? If you cannot decide which fits, describe in the 6-3 group what you need to do with the data.",
+  "_repeatedly_solving_subproblems": "Code can look harmless and still do the same work thousands of times. If you cannot find where yours does, ask for another pair of eyes in the 6-3 group."
+ },
+ "design": {
+  "_make_a_plan": "Staring at an empty file? Tell the 6-3 group what your plan is so far, even if it is only half a plan. Explaining it often shows you the next step.",
+  "_look_back": "Once your program works, ask others in the 6-3 group how they approached the same problem. You will be surprised how different the answers are."
+ }
+}

@@ -41,3 +41,4 @@
 .fh-credit { border-top: 1px solid #aaa; margin-top: 3em; font-size: .9em; }
 .cs_page_body video, .cs_page_body img { max-width: 100%; height: auto; }
 .cs_page_body table#collections { display: block; overflow-x: auto; }
+.fh-ask { clear: both; margin: 1.2em 0; padding: .7em 1em; background: #fff8e6; border-left: 4px solid #d99a00; border-radius: 0 4px 4px 0; }

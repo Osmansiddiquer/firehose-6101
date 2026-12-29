@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import test from "node:test";
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
@@ -104,6 +105,21 @@ test('labs start with a table of contents that links to every section',async()=>
   const links=[...contents.matchAll(/href="#([^"]+)"/g)].map(m=>m[1]),ids=[...html.matchAll(/<h[23] id="(_[^"]+)"/g)].map(m=>m[1]);
   assert.ok(links.length>3,page);assert.deepEqual(links,ids,page);assert.equal(new Set(ids).size,ids.length,page);
  }
+});
+test('reminders to ask for help sit between paragraphs, in every reading with sections',async()=>{
+ const {READING_PAGES}=await import('../lib/readings.mjs'),{LAB_PAGES}=await import('../lib/labs.mjs');
+ const notes=JSON.parse(readFileSync(new URL('../content/notes.json',import.meta.url),'utf8')),seen=new Set();
+ const VOID=/^(area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/;
+ for(const [page,html] of Object.entries({...READING_PAGES,...LAB_PAGES})){
+  const slug=page.split('/').pop(),want=Object.keys(notes[slug]??{}).length,found=(html.match(/<aside class="fh-ask">/g)||[]).length;
+  if(LAB_PAGES[page])assert.ok(found>=3,page);else{assert.equal(found,want,page);if(/class="cs_permalink"/.test(html))assert.ok(want>=2,page);}
+  const open=[];
+  for(const [,close,tag,rest] of html.replace(/<!--[\s\S]*?-->|<(script|style|svg|textarea)\b[\s\S]*?<\/\1>/g,'').matchAll(/<(\/?)(\w+)([^>]*)>/g)){
+   if(!close&&tag==='aside'&&/fh-ask/.test(rest))assert.ok(!open.some(t=>/^(p|ul|ol|li|table|pre|details|figure|h\d)$/.test(t)),page+' '+open.join('>'));
+   if(close){const i=open.lastIndexOf(tag);if(i>=0)open.length=i;}else if(!VOID.test(tag)&&!rest.endsWith('/'))open.push(tag);
+  }
+ }
+ for(const text of Object.values(notes).flatMap(Object.values)){assert.match(text,/6-3 group/);assert.ok(!seen.has(text),text);seen.add(text);}
 });
 test('every link to the MIT site opens a notice first',async()=>{
  const {PAGES}=await import('../lib/data.mjs');const cookie=cookieOf(await enter()),get=u=>route(rewritten(...u.split('?')),{headers:{cookie}});
