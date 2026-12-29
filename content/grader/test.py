@@ -2,7 +2,8 @@
 Runs the tests for this lab. The tests themselves are in cases.py.
 
     pytest test.py              run every test
-    pytest -k blurred test.py   run only tests with "blurred" in their name
+    pytest -k part1 test.py     run only the tests for Part 1
+    pytest -x test.py           stop at the first test that fails
     python3 test.py             the same tests, without needing pytest
 """
 import os
@@ -20,9 +21,10 @@ else:
 
     CASES = labs.collect()
 
-    @pytest.mark.parametrize("case", CASES, ids=[case["name"] for case in CASES])
+    @pytest.mark.parametrize("case", CASES, ids=[case["name"].replace("Part ", "part", 1) for case in CASES])
     def test_lab(case):
         outcome, message, output = labs.run_case(case)
-        print(output)
+        if output:
+            print(output)
         if outcome != "passed":
             pytest.fail(message, pytrace=False)

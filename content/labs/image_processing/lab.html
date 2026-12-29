@@ -38,15 +38,43 @@
 <p>These are the commands you will use most:</p>
 <table class="fh-table fh-left"><tr><th>Command</th><th>What it does</th></tr>
 <tr><td><code>python3 lab.py</code></td><td>Runs your own experiments at the bottom of the file</td></tr>
-<tr><td><code>pytest test.py</code></td><td>Runs every test</td></tr>
-<tr><td><code>pytest -k blurred test.py</code></td><td>Runs only tests with "blurred" in their name</td></tr>
-<tr><td><code>python3 test.py</code></td><td>Runs the tests without pytest</td></tr>
+<tr><td><code>pytest test.py</code></td><td>Runs every test (more about this below)</td></tr>
+<tr><td><code>python3 test.py</code></td><td>Runs the same tests, if you do not have pytest</td></tr>
 <tr><td><code>pylint lab.py</code></td><td>Lists possible mistakes and style problems</td></tr>
 <tr><td><code>ruff format lab.py</code></td><td>Tidies the spacing and layout of your code</td></tr></table>
 <p>If your computer cannot find <code>pytest</code>, <code>pylint</code> or <code>ruff</code>, put <code>python3 -m</code> in front, as in <code>python3 -m pytest test.py</code>.</p>
-<p>The tests are in <code>cases.py</code>. Read them! They are examples of exactly what each function should do. When a test fails, find it there and try the same call yourself.</p>
 
-<h3>1.3) Rules</h3>
+<h3>1.3) Testing with pytest</h3>
+<p>Every lab comes with tests. A test calls one of your functions and compares the answer with the right one. A program named <em>pytest</em> runs them all and tells you which ones passed. You will use it in every lab, so let us try it now. Move into the lab folder and type:</p>
+<pre><code class="language-text">pytest test.py</code></pre>
+<p>You will see a wall of failures. <strong>That is exactly right.</strong> You have not written anything yet! Look at the line near the top that starts with <code>test.py</code>. It has one character for each test: a dot is a pass, and an <code>F</code> is a failure. The very last line counts them:</p>
+<pre><code class="language-text">========================= 19 failed, 1 passed in 0.15s =========================</code></pre>
+<p>Your goal in this lab is to turn every <code>F</code> into a dot, a few at a time.</p>
+<p>Nineteen messages are too many to read at once, so ask for less. With <code>-x</code>, pytest stops at the first failure. With <code>-k</code>, it runs only the tests that have a certain word in their name. Try both together:</p>
+<pre><code class="language-text">pytest -x -k part1 test.py</code></pre>
+<p>Now there is just one failure to look at:</p>
+<pre><code class="language-text">get_pixel(a 2-by-3 image, 1, 0) returned 100
+but it should be 150</code></pre>
+<p>It tells you what the test called, what your function returned, and what it should have returned. That is everything you need to try the same call yourself. You will fix this very bug in Part 1.</p>
+<p>Here are the versions you will use most:</p>
+<table class="fh-table fh-left"><tr><th>Command</th><th>When to use it</th><th>On this page</th></tr>
+<tr><td><code>pytest -x -k part1 test.py</code></td><td>While you work on one part: show only the next problem</td><td>Choose Part 1, then <strong>Run tests</strong></td></tr>
+<tr><td><code>pytest -k inverted test.py</code></td><td>To check one function</td><td></td></tr>
+<tr><td><code>pytest -v test.py</code></td><td>To see the name of every test</td><td></td></tr>
+<tr><td><code>pytest test.py</code></td><td>When you finish a part, and before you say you are done</td><td>Choose All parts, then <strong>Run tests</strong></td></tr></table>
+<p>The reading on the command line has <a href="/fall26/readings/command_line#_running_pytest">more about pytest</a>.</p>
+<p><strong>Run the tests often.</strong> It is one of the best habits you can take from this course:</p>
+<ol>
+<li>Change one small thing.</li>
+<li>Run the tests for the part you are working on.</li>
+<li>If something that used to work is now broken, you know the reason: it is the small thing you just changed.</li>
+<li>When the part is finished, run <em>all</em> the tests. A change in one place can break another. In this lab, for example, both parts use <code>get_pixel</code>.</li>
+</ol>
+<p>If you change fifty lines before you test, any of the fifty could be the problem. If you change two, there is not much to search.</p>
+<p>The tests themselves are in <code>cases.py</code>. You are welcome to read them. The short ones are good examples of what each function should do.</p>
+<ask>Does pytest print something you cannot make sense of? Copy the first failure into the 6-3 group, along with the command you typed. Reading test output is a skill, and it gets easier quickly.</ask>
+
+<h3>1.4) Rules</h3>
 <ul>
 <li>Do not import anything beyond what is already at the top of <code>lab.py</code>. The functions there are only for loading, saving and looking at pictures.</li>
 <li>You can run the tests as often as you like. A failing test costs nothing. It is only there to show you what to look at next.</li>
@@ -164,7 +192,7 @@
 <option>Square images, and images with only one row</option>
 <option>All of them</option></question>
 <p>This is why our small picture has 2 rows and 3 columns, and not 3 and 3. With a square picture, the mistake would have stayed hidden.</p>
-<p>Once you can say in a sentence what is wrong, fix it, and run <code>lab.py</code> again. Then choose <strong>Part 1</strong> next to <strong>Run tests</strong>. The first test should pass. The others may still fail, and that is fine.</p>
+<p>Once you can say in a sentence what is wrong, fix it, and run <code>lab.py</code> again. Then choose <strong>Part 1</strong> next to <strong>Run tests</strong>, or type <code>pytest -k part1 test.py</code> on your computer. The first test should pass. The others may still fail, and that is fine.</p>
 <p>Now do the same for <code>set_pixel</code>: change one pixel of <code>small</code>, print the picture with <code>print_values(small)</code>, and see whether the right pixel changed.</p>
 <details class="lab-hint-box"><summary>What if I get an error message?</summary><p>An error message is Python telling you where it got stuck. It looks alarming, but it is the most helpful kind of failure.</p>
 <ul><li>Read the <strong>last line</strong> first. It names the problem. For example, <code>IndexError: list index out of range</code> means that the code asked for a position beyond the end of a list.</li>
@@ -191,6 +219,7 @@ print(first["pixels"])</code></pre>
 <li>Run the code, and compare. Which pixel is the first one that is wrong?</li>
 <li>Look at that pixel only. Is its value a little off, or was it never changed at all?</li>
 <li>Explain the bug in one sentence. Then fix it.</li>
+<li>Run the tests for Part 1 again, before you look for the next bug.</li>
 </ol>
 <p>Next to each fix, leave a short comment about what was wrong. It will help you when you explain your work to someone else.</p>
 <details class="lab-hint-box"><summary>I found some, but not all five</summary><p>There is one in <code>get_pixel</code>, one in <code>set_pixel</code>, and three in <code>inverted</code>. Of those three, one is about which list is used, one is about which places are visited, and one is about the arithmetic.</p></details>
@@ -263,7 +292,7 @@ print(first["pixels"])</code></pre>
 <li>A completely black picture should stay black.</li>
 <li><code>dot.png</code> with size 3 should give a 3-by-3 square of 28s, because 255 / 9 rounds to 28.</li>
 </ul>
-<p>Then run the tests for Part 2. If your function is right, all of them pass except the last one, which checks speed. Be proud when you get there! You have written a real image filter.</p>
+<p>Then run the tests for Part 2 (<code>pytest -k part2 test.py</code>). If your function is right, all of them pass except the last one, which checks speed. Be proud when you get there! You have written a real image filter.</p>
 
 <h3>4.6) Make it fast</h3>
 <p>This last step is a little harder than the rest. Take it slowly, and come back to it tomorrow if you like.</p>
@@ -288,13 +317,20 @@ print(first["pixels"])</code></pre>
 <ask>Why do we add A back? If the picture has not convinced you, ask in the 6-3 group. It is much easier to see when someone points at the squares with you.</ask>
 <p><strong>Building the table.</strong> Write a helper function for this. Each entry can be made from ones you already have. Look at <code>totals[2][2]</code> again. It is 400. The entry right above it is 50, which covers everything in the rows before. The rest is what row 1 holds up to that point: 150 + 200 = 350. And 50 + 350 is 400. So if you keep a running sum as you move along a row, each entry takes just one more addition.</p>
 <p><strong>Using it.</strong> Now change <code>blurred</code> so that it gets each sum from the table. If a square hangs over the edge, shrink it to the part inside the picture. The places outside are all 0, so they add nothing. But still divide by the full number of places, just as before.</p>
-<p>Keep your first version under another name while you work. Then you can run both on the same small pictures, and see whether they agree. A slow function that you trust is a wonderful way to test a fast one.</p>
+<p>Keep your first version under another name while you work. Then you can run both on the same small pictures, and see whether they agree. Run the tests after each step, too: first when the table is done, and again when <code>blurred</code> uses it. A slow function that you trust is a wonderful way to test a fast one.</p>
 <ask>This is the hardest part of the lab, and plenty of people need help with it. If your two versions disagree, find the smallest picture where they do, and bring it to the 6-3 group.</ask>
 <picture-check id="blurred_fern" width="180" height="120" sha="afbc887419f188f7527797b9cf90edd2ffd7766e5db44777eee91143b8be8273"><p>Blur <code>images/fern.png</code> with size 13, and choose your saved picture here.</p></picture-check>
 <p class="lab-go"><a href="#workspace" data-run-part="Part 2">Go to the editor for Part 2</a></p>
 
 <h2>5) Your code</h2>
-<p><strong>Run tests</strong> checks your functions. <strong>Run lab.py</strong> runs the block at the end of the file and displays any image you pass to <code>show</code>. When everything passes, press <strong>Save to Progress</strong> to keep a record.</p>
+<p><strong>Run tests</strong> checks your functions. <strong>Run lab.py</strong> runs the block at the end of the file and displays any image you pass to <code>show</code>. </p>
+<p><strong>Before you call it finished</strong>, go through this short list:</p>
+<ol>
+<li>Run the <strong>full</strong> set of tests one last time: <code>pytest test.py</code> on your computer, or <strong>All parts</strong> here. Do this even if you only changed a comment or tidied a name. Small last-minute edits break programs surprisingly often.</li>
+<li>Check that the last line says that every test passed.</li>
+<li>If you worked on your computer, bring your file here with <strong>Open a file</strong>, and run the tests again.</li>
+<li>Press <strong>Save to Progress</strong> to keep a record.</li>
+</ol>
 <lab-workspace></lab-workspace>
 
 <h2>6) Talk about it</h2>
