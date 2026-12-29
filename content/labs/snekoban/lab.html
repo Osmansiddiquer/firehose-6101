@@ -1,0 +1,132 @@
+<h1 class="cs_content_header">Snekoban</h1>
+
+<h2>1) Getting started</h2>
+<p>In this lab you will build a complete puzzle game, and play it in your browser. Then you will write a program that solves the puzzles for you. Before you start, read <a href="/fall26/readings/graph_search">graph search</a>, which you need for the second half. The reading on <a href="/fall26/readings/efficiency">efficiency</a> will help you with the larger puzzles.</p>
+<lab-start></lab-start>
+<p>This lab has two groups of tests: <strong>Rules</strong> and <strong>Solver</strong>. On your computer, use <code>pytest -k Rules test.py</code> and <code>pytest -k Solver test.py</code>.</p>
+<h3>1.1) Rules</h3>
+<ul>
+<li>Do not add any imports to <code>lab.py</code>, apart from <code>json</code> if you want to load puzzles yourself.</li>
+<li>All the code should be your own. There are many Sokoban solvers on the internet, and they will not help you learn this.</li>
+</ul>
+
+<h2>2) Introduction</h2>
+<p><em>Sokoban</em> is a classic puzzle game from Japan. The name means "warehouse keeper". You walk around a warehouse and push boxes, until every box is where it should be. It sounds easy, but you can only push, never pull, and it is surprisingly simple to get stuck.</p>
+<p>In our version, <strong>Snekoban</strong>, the player is a small python 🐍. It pushes computers 💻 through a room with walls, until there is a computer on every target (the yellow squares):</p>
+<div class="lab-boards"><table class="lab-board" role="img" aria-label="row 0: wall, wall, wall, wall, wall, wall, wall; row 1: wall, target, empty, wall, empty, empty, wall; row 2: wall, empty, empty, computer, empty, empty, wall; row 3: wall, empty, empty, player, computer, target, wall; row 4: wall, wall, wall, wall, wall, wall, wall"><tr><td class="wall"></td><td class="wall"></td><td class="wall"></td><td class="wall"></td><td class="wall"></td><td class="wall"></td><td class="wall"></td></tr><tr><td class="wall"></td><td class="target"></td><td></td><td class="wall"></td><td></td><td></td><td class="wall"></td></tr><tr><td class="wall"></td><td></td><td></td><td>💻</td><td></td><td></td><td class="wall"></td></tr><tr><td class="wall"></td><td></td><td></td><td>🐍</td><td>💻</td><td class="target"></td><td class="wall"></td></tr><tr><td class="wall"></td><td class="wall"></td><td class="wall"></td><td class="wall"></td><td class="wall"></td><td class="wall"></td><td class="wall"></td></tr></table></div>
+<p>First you will write the rules of the game. After that comes the solver: a program that takes a puzzle, and finds the shortest list of moves that wins it.</p>
+
+<h2>3) The game</h2>
+<p>Read all of section 3 before you write any code. You are free to choose how your program represents the game, and it is hard to choose well until you know everything it has to do.</p>
+
+<h3>3.1) The board</h3>
+<p>The board is a grid. We write a place as a tuple <code>(row, col)</code>, where <code>(0, 0)</code> is the top left corner. A cell can hold several objects at once: for example, the player can stand on a target.</p>
+<p>The tests and the game page use one fixed form for a board: a list of rows, where each row is a list of cells, and each cell is a list of strings. This small board:</p>
+<div class="lab-boards"><table class="lab-board" role="img" aria-label="row 0: wall, wall, wall, wall, wall, wall; row 1: wall, empty, computer, empty, empty, wall; row 2: wall, empty, empty, empty, player on target, wall; row 3: wall, wall, wall, wall, wall, wall"><tr><td class="wall"></td><td class="wall"></td><td class="wall"></td><td class="wall"></td><td class="wall"></td><td class="wall"></td></tr><tr><td class="wall"></td><td></td><td>💻</td><td></td><td></td><td class="wall"></td></tr><tr><td class="wall"></td><td></td><td></td><td></td><td class="target">🐍</td><td class="wall"></td></tr><tr><td class="wall"></td><td class="wall"></td><td class="wall"></td><td class="wall"></td><td class="wall"></td><td class="wall"></td></tr></table></div>
+<p>is written like this:</p>
+<pre><code>[
+    [["wall"], ["wall"], ["wall"],     ["wall"], ["wall"],             ["wall"]],
+    [["wall"], [],       ["computer"], [],       [],                   ["wall"]],
+    [["wall"], [],       [],           [],       ["target", "player"], ["wall"]],
+    [["wall"], ["wall"], ["wall"],     ["wall"], ["wall"],             ["wall"]],
+]</code></pre>
+<p>We call this the <em>standard form</em>. It is easy to read, but that does not mean it is a good form to <em>compute</em> with. Inside your program, you can use anything you like. When you decide, ask yourself: which questions about the board will my program have to answer again and again? Your representation should make those quick.</p>
+
+<h3>3.2) The objects</h3>
+<ul>
+<li><strong>The player</strong> 🐍 tries to move one step at a time: up, down, left or right. There is always exactly one.</li>
+<li><strong>Walls</strong> never move, and nothing can move into them. If something would, it stays where it is.</li>
+<li><strong>Computers</strong> 💻 can be pushed. If the player moves into a cell with a computer, the computer moves one step in the same direction. But if there is a wall or another computer behind it, then nothing moves at all, and the player stays put, too.</li>
+<li><strong>Targets</strong> never move. The player and the computers can go onto them and off again.</li>
+</ul>
+<p>The game is won when there is a computer on every target. There are always as many computers as targets. If a board has no targets, it can never be won.</p>
+<p>Every room is surrounded by walls, so you do not have to think about what happens when the player walks off the board.</p>
+<p>Here are three examples. In each one, the player tries to move <strong>down</strong>.</p>
+<div class="lab-boards"><table class="lab-board" role="img" aria-label="row 0: wall, wall, wall, wall, wall; row 1: wall, empty, player, empty, wall; row 2: wall, empty, computer, empty, wall; row 3: wall, empty, empty, empty, wall; row 4: wall, wall, wall, wall, wall"><tr><td class="wall"></td><td class="wall"></td><td class="wall"></td><td class="wall"></td><td class="wall"></td></tr><tr><td class="wall"></td><td></td><td>🐍</td><td></td><td class="wall"></td></tr><tr><td class="wall"></td><td></td><td>💻</td><td></td><td class="wall"></td></tr><tr><td class="wall"></td><td></td><td></td><td></td><td class="wall"></td></tr><tr><td class="wall"></td><td class="wall"></td><td class="wall"></td><td class="wall"></td><td class="wall"></td></tr></table><span>→</span><table class="lab-board" role="img" aria-label="row 0: wall, wall, wall, wall, wall; row 1: wall, empty, empty, empty, wall; row 2: wall, empty, player, empty, wall; row 3: wall, empty, computer, empty, wall; row 4: wall, wall, wall, wall, wall"><tr><td class="wall"></td><td class="wall"></td><td class="wall"></td><td class="wall"></td><td class="wall"></td></tr><tr><td class="wall"></td><td></td><td></td><td></td><td class="wall"></td></tr><tr><td class="wall"></td><td></td><td>🐍</td><td></td><td class="wall"></td></tr><tr><td class="wall"></td><td></td><td>💻</td><td></td><td class="wall"></td></tr><tr><td class="wall"></td><td class="wall"></td><td class="wall"></td><td class="wall"></td><td class="wall"></td></tr></table></div>
+<div class="lab-boards"><table class="lab-board" role="img" aria-label="row 0: wall, wall, wall, wall, wall; row 1: wall, empty, player, empty, wall; row 2: wall, empty, computer, empty, wall; row 3: wall, empty, computer, empty, wall; row 4: wall, empty, empty, empty, wall; row 5: wall, wall, wall, wall, wall"><tr><td class="wall"></td><td class="wall"></td><td class="wall"></td><td class="wall"></td><td class="wall"></td></tr><tr><td class="wall"></td><td></td><td>🐍</td><td></td><td class="wall"></td></tr><tr><td class="wall"></td><td></td><td>💻</td><td></td><td class="wall"></td></tr><tr><td class="wall"></td><td></td><td>💻</td><td></td><td class="wall"></td></tr><tr><td class="wall"></td><td></td><td></td><td></td><td class="wall"></td></tr><tr><td class="wall"></td><td class="wall"></td><td class="wall"></td><td class="wall"></td><td class="wall"></td></tr></table><span>→ nothing moves, because two computers are too heavy</span></div>
+<div class="lab-boards"><table class="lab-board" role="img" aria-label="row 0: wall, wall, wall, wall, wall; row 1: wall, empty, player, empty, wall; row 2: wall, empty, computer, empty, wall; row 3: wall, wall, wall, wall, wall"><tr><td class="wall"></td><td class="wall"></td><td class="wall"></td><td class="wall"></td><td class="wall"></td></tr><tr><td class="wall"></td><td></td><td>🐍</td><td></td><td class="wall"></td></tr><tr><td class="wall"></td><td></td><td>💻</td><td></td><td class="wall"></td></tr><tr><td class="wall"></td><td class="wall"></td><td class="wall"></td><td class="wall"></td><td class="wall"></td></tr></table><span>→ nothing moves, because of the wall</span></div>
+<p>Let us check that the rules are clear. The first two questions are about the small board from section 3.1.</p>
+<question id="won_yet" kind="radio"><p>Has the player won on that board?</p><option>Yes</option><option>No</option></question>
+<question id="can_win" kind="radio"><p>Is it possible to win from there?</p><option>Yes</option><option>No</option></question>
+<p>The next four are about this board. The player is at <code>(2, 3)</code>.</p>
+<div class="lab-boards"><table class="lab-board" role="img" aria-label="row 0: wall, wall, wall, wall, wall, wall, wall; row 1: wall, empty, empty, computer, empty, empty, wall; row 2: wall, target, computer, player, empty, target, wall; row 3: wall, empty, empty, computer, empty, empty, wall; row 4: wall, empty, empty, computer, empty, target, wall; row 5: wall, target, empty, empty, empty, empty, wall; row 6: wall, wall, wall, wall, wall, wall, wall"><tr><td class="wall"></td><td class="wall"></td><td class="wall"></td><td class="wall"></td><td class="wall"></td><td class="wall"></td><td class="wall"></td></tr><tr><td class="wall"></td><td></td><td></td><td>💻</td><td></td><td></td><td class="wall"></td></tr><tr><td class="wall"></td><td class="target"></td><td>💻</td><td>🐍</td><td></td><td class="target"></td><td class="wall"></td></tr><tr><td class="wall"></td><td></td><td></td><td>💻</td><td></td><td></td><td class="wall"></td></tr><tr><td class="wall"></td><td></td><td></td><td>💻</td><td></td><td class="target"></td><td class="wall"></td></tr><tr><td class="wall"></td><td class="target"></td><td></td><td></td><td></td><td></td><td class="wall"></td></tr><tr><td class="wall"></td><td class="wall"></td><td class="wall"></td><td class="wall"></td><td class="wall"></td><td class="wall"></td><td class="wall"></td></tr></table></div>
+<question id="go_up" kind="text"><p>Where is the player after trying to move <strong>up</strong>? Write a tuple <code>(row, col)</code>.</p></question>
+<question id="go_down" kind="text"><p>And, from the same board, after trying to move <strong>down</strong>?</p></question>
+<question id="go_left" kind="text"><p>After <strong>left</strong>?</p></question>
+<question id="go_right" kind="text"><p>After <strong>right</strong>?</p></question>
+<ask>Unsure about a rule? Someone in the <strong>6-3 group</strong> has probably wondered about the same case. It is much cheaper to ask now than to find out after writing the code.</ask>
+
+<h3>3.3) The functions</h3>
+<p>Your game consists of four functions:</p>
+<ul>
+<li><code>make_new_game(level_description)</code> takes a board in the standard form, and returns a game in <em>your</em> representation.</li>
+<li><code>step_game(game, direction)</code> takes a game in your representation and one of <code>"up"</code>, <code>"down"</code>, <code>"left"</code> and <code>"right"</code>. It returns a <strong>new</strong> game, in the same representation, after that one step. It must not change the game that was passed in.</li>
+<li><code>victory_check(game)</code> returns <code>True</code> if the game is won, and <code>False</code> if not.</li>
+<li><code>dump_game(game)</code> goes the other way: from your representation back to the standard form. The tests and the game page use it to look at your game.</li>
+</ul>
+<p>Write as many helper functions as you like.</p>
+
+<h3>3.4) Playing the game</h3>
+<p>You can play the game with your own code, right here. Press <strong>Start</strong>, and use the buttons or the arrow keys. With the starter code, nothing moves yet. After you change <code>lab.py</code>, press <strong>Restart</strong>.</p>
+<lab-gui></lab-gui>
+<p>On your computer, run <code>python3 server.py</code> in the lab folder, and open <code>http://localhost:6101</code>.</p>
+<p>The same page helps you when a test fails. The message shows the board just before the step that went wrong. Copy it, open <strong>Load a board of your own</strong>, paste it, and press the arrow yourself.</p>
+
+<h3>3.5) Writing it, one piece at a time</h3>
+<p>This is too much to think about all at once, so let us not try. Here is an order that works well. You do not have to follow it.</p>
+<ol>
+<li>Get the player moving, and ignore everything else. The dictionary <code>DIRECTION_VECTOR</code> in <code>lab.py</code> is handy here.</li>
+<li>Let walls stop the player.</li>
+<li>Add pushing. First make it work when nothing is in the way, and then handle walls and other computers.</li>
+<li>Write the victory check.</li>
+</ol>
+<p>Run the tests after every step. They are roughly in this order, too. Do not worry about speed yet. It is fine to begin with the standard form as your representation, get everything right, and improve it later.</p>
+<p class="lab-go"><a href="#workspace" data-run-part="Rules">Go to the editor for the rules</a></p>
+<ask>If a test says that you <em>changed the game that was given</em>, and you cannot see how, that is a classic. The reading on <a href="/fall26/readings/environment_model">the environment model</a> explains it, and so will the <strong>6-3 group</strong>. A small drawing of your lists helps a lot.</ask>
+
+<h2>4) The solver</h2>
+<p>You have a working game! Go and enjoy it for a while. Some of the puzzles are hard. Would it not be nice to have a program that solves them?</p>
+<p>Write <code>solve_puzzle(game)</code>. It takes a game in your representation, and returns a list of directions, such as <code>["down", "up", "left"]</code>, that wins the game. The list must be <strong>as short as possible</strong>. If the game cannot be won from here, return <code>None</code>.</p>
+<p>There may be several shortest solutions. Any of them is fine.</p>
+<question id="try_solve" kind="radio"><p>What should <code>solve_puzzle</code> return for a game that is already won?</p><option><code>None</code></option><option><code>[]</code></option><option><code>["up", "down"]</code></option><option>It should raise an error.</option></question>
+
+<h3>4.1) Some advice</h3>
+<p>This is a graph search, like the ones in the reading. Before you write any code, answer three questions on paper: What are the states? What are the neighbors of a state? How do you know that you have arrived?</p>
+<p>A few things make it harder than the examples you have seen:</p>
+<ul>
+<li>The result is a list of <em>moves</em>, not a list of states.</li>
+<li>If your representation uses lists or dictionaries, you cannot put it into a set, so it is not obvious how to remember the visited states.</li>
+<li>Much of the board never changes. Copying all of it for every state takes a lot of time.</li>
+</ul>
+<p>We suggest this order:</p>
+<ol>
+<li>Write a search that returns a list of <em>states</em>, and a separate function that turns such a list into moves.</li>
+<li>At first, do not remember which states you have visited at all. That is enough for most of the tiny puzzles, and it tells you whether the idea works.</li>
+<li>Then add a visited set. One way is a helper function that takes a game, and returns something that can go into a set, with just enough information to tell two states apart.</li>
+<li>If the medium and large puzzles are still too slow, look at your representation again. What does <code>step_game</code> loop over, and does it have to?</li>
+</ol>
+<p>In the game page, <strong>Solve it</strong> runs your solver on the current board. Then press <strong>Next step</strong> to watch the solution.</p>
+<p class="lab-go"><a href="#workspace" data-run-part="Solver">Go to the editor for the solver</a></p>
+<ask>Does your solver work on the tiny puzzles, but never finish on the others? Almost everybody gets to this point, and it is a good one to share. Tell the <strong>6-3 group</strong> what a state looks like in your program, and how you remember the ones you have seen. That is usually where the answer is.</ask>
+
+<h2>5) Your code</h2>
+<lab-finish></lab-finish>
+<lab-workspace></lab-workspace>
+
+<h2>6) Talk about it</h2>
+<p>Find someone in the 6-3 group, go through your code together, and be ready to explain:</p>
+<ul>
+<li>Your representation of the game, and why you chose it.</li>
+<li>How pushing works in <code>step_game</code>.</li>
+<li>How <code>solve_puzzle</code> is a graph search: the states, the neighbors and the goal.</li>
+<li>Which operations your solver does most often, and how fast each one is.</li>
+</ul>
+
+<h2>7) If you want more: a faster solver</h2>
+<p>Writing really good Sokoban solvers is a research topic. But you can get quite far with simple ideas:</p>
+<ul>
+<li>Look for loops over the whole board. Could you store something that answers the same question at once?</li>
+<li>Look for copies that you do not need.</li>
+<li>Are there places where you should <em>never</em> push a computer, because you could not win any more? If your solver knew them, how much could it skip?</li>
+</ul>
+<lab-credit></lab-credit>

@@ -36,3 +36,10 @@
 h2[id], h3[id] { scroll-margin-top: 5em; }
 .lab-hint-box { margin: 1em 0; border: 1px solid #c5cbd6; border-radius: 4px; padding: .5em 1em; }
 .lab-hint-box summary { cursor: pointer; color: #0550ae; }
+.lab-gui { border: 1px solid #c5cbd6; border-radius: 6px; padding: 1em; margin: 1em 0; overflow-x: auto; }
+.lab-gui button, .lab-gui select, .lab-gui input, .lab-gui textarea { font: inherit; }
+.lab-board { border-collapse: collapse; margin: 0 auto; }
+.lab-board td { width: 2em; height: 2em; padding: 0; text-align: center; border: 1px solid #ddd; line-height: 1; }
+.lab-board .wall { background: #6b7280; }
+.lab-board .target { background: #ffe08a; }
+.lab-boards { display: flex; flex-wrap: wrap; gap: .5em 1.5em; align-items: center; justify-content: center; margin: 1.2em 0; }

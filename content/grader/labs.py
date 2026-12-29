@@ -100,12 +100,28 @@ def run_case(case):
     return attempt(run)
 
 
-def grade(source, names=None, only_run=False):
+CURRENT = {}
+
+
+def use_gui(source, request):
+    """Answer one request from the lab's page (gui.js), using the student's code."""
+    def answer():
+        if CURRENT.get("source") != source:
+            CURRENT.update(source=source, lab=load(source))
+        CURRENT["view"] = importlib.import_module("gui").respond(CURRENT["lab"], request)
+    CURRENT["view"] = None
+    _, message, output = attempt(answer)
+    return {"message": message, "output": output, "view": None if message else CURRENT["view"]}
+
+
+def grade(source, names=None, only_run=False, gui=None):
     """Yield one result at a time through EMIT and return a summary."""
     def emit(**value):
         if EMIT:
             EMIT(json.dumps(value))
 
+    if gui is not None:
+        return use_gui(source, gui)
     if only_run:
         labkit.DISPLAY = lambda png, label: emit(picture=base64.b64encode(png).decode(), label=label)
         _, message, output = attempt(lambda: load(source, name="__main__"))

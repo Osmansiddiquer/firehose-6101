@@ -1,0 +1,10 @@
+[
+  [["wall"], ["wall"], ["wall"], ["wall"], ["wall"], ["wall"], ["wall"], ["wall"]],
+  [["wall"], [], ["wall"], [], ["wall"], ["wall"], ["wall"], ["wall"]],
+  [["wall"], [], ["target", "computer"], [], ["target"], ["wall"], ["player"], ["wall"]],
+  [["wall"], [], [], [], ["computer"], ["computer"], [], ["wall"]],
+  [["wall"], [], [], ["wall"], [], ["wall"], [], ["wall"]],
+  [["wall"], [], [], [], [], ["wall"], [], ["wall"]],
+  [["wall"], ["target"], ["wall"], [], [], [], [], ["wall"]],
+  [["wall"], ["wall"], ["wall"], ["wall"], ["wall"], ["wall"], ["wall"], ["wall"]]
+]

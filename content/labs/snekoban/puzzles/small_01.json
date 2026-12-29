@@ -1,0 +1,8 @@
+[
+  [["wall"], ["wall"], ["wall"], ["wall"], ["wall"], ["wall"]],
+  [["wall"], [], [], [], [], ["wall"]],
+  [["wall"], [], [], [], [], ["wall"]],
+  [["wall"], ["player"], ["computer"], ["wall"], ["target"], ["wall"]],
+  [["wall"], ["wall"], [], [], [], ["wall"]],
+  [["wall"], ["wall"], ["wall"], ["wall"], ["wall"], ["wall"]]
+]

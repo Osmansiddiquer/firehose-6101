@@ -195,6 +195,33 @@
   find("test").onclick = start(runTests);
   find("run").onclick = start(runFile);
   find("stop").onclick = () => control?.abort();
+  /* ---- trying the code in a small page of its own (gui.js) ---- */
+  const gui = document.querySelector("[data-lab-gui]");
+  if (gui) gui.querySelector("button").onclick = async ({target}) => {
+    const say = gui.querySelector("span"), problem = gui.querySelector("pre");
+    target.disabled = true;
+    say.textContent = "Loading…";
+    if (!window.firehoseGui) await new Promise((resolve, reject) => document.head.append(el("script", {src: `/lab-files/${slug}/gui.js`, onload: resolve, onerror: reject}))).catch(() => {});
+    target.hidden = true;
+    let last = Promise.resolve();
+    const ask = request => last = last.catch(() => {}).then(async () => {
+      const show = text => { problem.textContent = text; problem.hidden = !text; };
+      try {
+        const reply = await firehosePython({module: "labs", files, request: {source: area.value, gui: request}, status: text => { say.textContent = text; }});
+        show([reply.message, reply.output && "Your code printed:\n" + reply.output].filter(Boolean).join("\n\n"));
+        if (reply.message) throw Error(reply.message);
+        return reply.view;
+      } catch (err) {
+        if (problem.hidden) show(err.message);
+        throw err;
+      } finally {
+        say.textContent = "";
+      }
+    });
+    if (window.firehoseGui) firehoseGui(gui.querySelector("div"), ask);
+    else say.textContent = "This could not be loaded. Reload the page and try again.";
+  };
+
   /* ---- picture checks: compare a hash of the pixels ---- */
   document.querySelectorAll("[data-picture-check]").forEach(box => {
     const verdict = box.querySelector(".fh-verdict"), name = key.then(k => k.replace("lab.py", box.dataset.pictureCheck));
