@@ -123,6 +123,7 @@ def grade(source, names=None, only_run=False, gui=None):
     if gui is not None:
         return use_gui(source, gui)
     if only_run:
+        sys.stdin = io.StringIO()  # nobody can type here, so input() ends at once
         labkit.DISPLAY = lambda png, label: emit(picture=base64.b64encode(png).decode(), label=label)
         _, message, output = attempt(lambda: load(source, name="__main__"))
         return {"message": message, "output": output}

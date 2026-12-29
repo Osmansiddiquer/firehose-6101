@@ -1,0 +1,477 @@
+<h1 class="cs_content_header">LISP Interpreter, Part 1</h1>
+
+<h2>1) Getting started</h2>
+<p>This lab is about how a programming language works. The reading about the <a href="/fall26/readings/environment_model">environment model</a> is the most important one to know well. The readings about <a href="/fall26/readings/functional_programming">functional programming</a> and <a href="/fall26/readings/classes">classes</a> help, too.</p>
+<lab-start></lab-start>
+<h3>1.1) Rules</h3>
+<ul>
+<li>Do not add any imports to <code>lab.py</code>.</li>
+<li>Do not use Python's <code>eval</code> or <code>exec</code>.</li>
+<li>All the code in the lab should be your own.</li>
+<li>Each test may take up to 30 seconds in the browser.</li>
+</ul>
+
+<h2>2) Introduction</h2>
+<p>In this course, we have drawn a lot of environment diagrams to find out what Python does with a program. But maybe you have wondered: who does all of this? Who makes the frames, and who looks up the names?</p>
+<p>The answer is another program. It is called the Python <em>interpreter</em>. It reads your source code, and then it does what the code says.</p>
+<p>In this lab, you write an interpreter yourself. It will not be for Python, but for a dialect of <a href="https://en.wikipedia.org/wiki/Lisp_(programming_language)" target="_blank" rel="noopener">LISP</a>. LISP is one of the oldest programming languages that people still use. John McCarthy invented it at MIT in 1958. One of its dialects is called <em>Scheme</em>, and for more than thirty years it was the first language that MIT students learned. Our language is a small version of Scheme.</p>
+<p>It is much smaller than Python, and the whole interpreter fits into one Python file. But do not think that it is a toy. In principle, you could use it to solve every problem that a computer can solve, so you could write all the other labs of this course in it. And while you build it, you will see that a big part of it is something you already know: the environment model.</p>
+
+<h3>2.1) LISP and Scheme</h3>
+<p>The syntax of Scheme is a lot simpler than the syntax of Python. There are only two kinds of expressions:</p>
+<ul>
+<li><strong>Atomic expressions</strong> are numbers, such as <code>1</code>, and symbols, such as <code>x</code>. We cannot split them into smaller parts. Symbols are what you would call names in Python. But in Scheme, <code>+</code> and <code>&gt;</code> are symbols as well, and there is no difference between them and names like <code>x</code> or <code>fib</code>.</li>
+<li><strong>S-expressions</strong> are everything else. An S-expression begins with <code>(</code>, then there are zero or more expressions, and it ends with <code>)</code>. The first expression inside decides what it means:
+<ul>
+<li>If it is a keyword, as in <code>(lambda …)</code>, we have a <em>special form</em>. Each keyword has its own rules. In this lab, you will write <code>lambda</code>, which makes functions, and <code>define</code>, which defines variables.</li>
+<li>If it is not a keyword, as in <code>(fib …)</code>, we have a <em>function call</em>. The first expression says which function to call. It does not have to be a name. It can be any expression, as long as its value is a function.</li>
+</ul></li>
+</ul>
+<p>That is already the whole syntax!</p>
+<p>Let us look at an example. Here is a Python function that finds Fibonacci numbers:</p>
+<pre><code>def fib(n):
+    if n &lt;= 1:
+        return n
+    return fib(n - 1) + fib(n - 2)</code></pre>
+<p>In Scheme, we can write it like this:</p>
+<pre><code class="nohighlight">(define (fib n)
+  (if (&lt;= n 1)
+    n
+    (+ (fib (- n 1)) (fib (- n 2)))
+  )
+)</code></pre>
+<p>And this is what it looks like to work with a Scheme interpreter. After <code>in&gt;</code> is what we type, and after <code>out&gt;</code> is the answer:</p>
+<pre><code class="nohighlight">in&gt; (+ 4 5)
+  out&gt; 9
+in&gt; (define (double n) (+ n n))
+  out&gt; (lambda (n) (+ n n))
+in&gt; (define (quadruple n) (double (double n)))
+  out&gt; (lambda (n) (double (double n)))
+in&gt; (quadruple 2.5)
+  out&gt; 10.0
+in&gt; (* 2 (- 7 8))
+  out&gt; -2</code></pre>
+<p>There are a few important differences from Python:</p>
+<ul>
+<li>There are no statements in Scheme. Everything is an expression, and every expression has a value.</li>
+<li>Scheme uses <em>prefix notation</em>. The operator comes first, so we write <code>(+ 4 5)</code> and not <code>4 + 5</code>.</li>
+<li>The syntax is simpler, but there are a lot more parentheses.</li>
+</ul>
+<p>It may take you a while to get used to all these parentheses. That is normal, and it happens to everybody. They are the reason why the language is so simple.</p>
+
+<h2>3) The plan</h2>
+<p>Even an interpreter for a small language has quite a few parts. So we begin with a very small language, and then we add to it, piece by piece, until there is nothing missing.</p>
+<p>Like most interpreters, ours works in three steps:</p>
+<ol>
+<li>The <strong>tokenizer</strong> takes a string and returns a list of <em>tokens</em>. Tokens are the smallest pieces of a program that mean something.</li>
+<li>The <strong>parser</strong> takes the list of tokens and returns a representation of the program that shows its structure.</li>
+<li>The <strong>evaluator</strong> takes the result of the parser and runs the program.</li>
+</ol>
+
+<h2>4) Tokenizer</h2>
+<p>We begin with <code>tokenize</code>. It gets a program, which is one string, and returns a list of strings, the tokens. For example:</p>
+<pre><code>&gt;&gt;&gt; tokenize("(half (of 9.5))")
+['(', 'half', '(', 'of', '9.5', ')', ')']</code></pre>
+<p>In Python, it matters how you indent your code. In Scheme, it does not. So these two programs have exactly the same tokens:</p>
+<pre><code>program_1 = """
+(define box-volume
+  (lambda (side)
+    (* side (* side side))
+  )
+)
+"""
+
+program_2 = "(define box-volume (lambda (side) (* side (* side side))))"
+
+assert tokenize(program_1) == tokenize(program_2)
+# Both are:
+# ['(', 'define', 'box-volume', '(', 'lambda', '(', 'side', ')',
+#  '(', '*', 'side', '(', '*', 'side', 'side', ')', ')', ')', ')']</code></pre>
+<p>There can also be comments. In Scheme, a comment begins with a semicolon (<code>;</code>) and goes on to the end of the line. The semicolon and everything after it on that line are not part of the program. So even something as strange as this has the same tokens as <code>(half (of 9.5))</code>:</p>
+<pre><code>strange = """  (half; this is ignored
+;
+(  of
+9.5) )  ; and so is this
+; (- 5 1) """
+
+assert tokenize(strange) == tokenize("(half (of 9.5))")</code></pre>
+
+<h3>4.1) Examples</h3>
+<question id="tokens_1" kind="text"><p>What should <code>tokenize("(red (green (blue)))")</code> return?</p></question>
+<question id="tokens_2" kind="text"><p>What is the list of tokens of this program?</p>
+<pre><code class="nohighlight">; multiply 6 by 7
+(* ; here it begins
+ 6      ; the first number
+ 7 ; the second
+)</code></pre></question>
+<p>This tokenizer is a lot like the one that you wrote in the <a href="/fall26/labs/symbolic_algebra">Symbolic Algebra lab</a>. What is the same, and what is different? What do you have to change, so that it works here?</p>
+<p>Now write <code>tokenize</code>. Some of the methods of strings are useful for this. And remember that the character between two lines is <code>'\n'</code>.</p>
+<p class="lab-go"><a href="#workspace" data-run-part="Tokenize">Go to the editor for the tokenizer</a></p>
+<p>When the tests pass, explain to someone in the 6-3 group what your <code>tokenize</code> does with the program in the last question. If you can explain it step by step, you are ready to go on.</p>
+
+<h2>5) Parser</h2>
+<p>Next, we turn the list of tokens into an <em>abstract syntax tree</em>, which shows the structure of the expression. That is the job of <code>parse</code>. It takes a list of tokens, as <code>tokenize</code> returns it, and returns a tree like this:</p>
+<ul>
+<li>A number is a number in Python. Whole numbers become an <code>int</code>, and numbers with a decimal point become a <code>float</code>.</li>
+<li>A symbol is a string.</li>
+<li>An S-expression is a list of the expressions in it, after they were parsed, too.</li>
+</ul>
+<p>For example, the program with <code>box-volume</code> becomes:</p>
+<pre><code>['define', 'box-volume', ['lambda', ['side'], ['*', 'side', ['*', 'side', 'side']]]]</code></pre>
+<p>The syntax is similar to the one in the Symbolic Algebra lab, so your parser can have a similar structure. But there is one big difference. In that lab, there were always two expressions inside of parentheses. Here there can be any number of them.</p>
+<p>In this lab, all the expressions that <code>tokenize</code> and <code>parse</code> get are written correctly. In <a href="/fall26/labs/lisp_2">Part 2</a> we will also find mistakes in the syntax.</p>
+<p>Your parser may not use <code>eval</code> or <code>exec</code>, and neither may any other part of this lab.</p>
+<p><code>lab.py</code> imports a function called <code>number_or_symbol</code>. It takes a string, and if the string is a number, it returns this number as an <code>int</code> or a <code>float</code>. If not, it returns the string. This is useful for telling numbers and symbols apart.</p>
+<p>Before you write any code, answer these questions. They would also make good doctests.</p>
+
+<h3>5.1) Examples</h3>
+<question id="parse_1" kind="text"><p>What should <code>parse(tokenize("(red (green (blue)))"))</code> return?</p></question>
+<question id="parse_2" kind="text"><p>What should <code>parse(['8'])</code> return?</p></question>
+<question id="parse_3" kind="text"><p>What should <code>parse(['total'])</code> return?</p></question>
+<question id="parse_4" kind="text"><p>What should <code>parse(['(', '*', '4', '(', '+', '1', '6', ')', '9', '0', ')'])</code> return?</p></question>
+<p class="lab-go"><a href="#workspace" data-run-part="Parse">Go to the editor for the parser</a></p>
+<ask>If your parser works for small expressions but not for longer ones, you are in good company. Take one of the examples, and go through your code with a pencil: which token is next, and what has been collected so far? If that does not help, go through it together with someone in the <strong>6-3 group</strong>.</ask>
+
+<h2>6) Evaluator</h2>
+<p>After parsing, the program has a form that is easy to work with. So now we can run it. This is the job of the evaluator.</p>
+<p>The evaluator will become the biggest part of the interpreter. So we begin with something small, and add to it step by step. Sometimes we will have to go back and change something that we wrote before. That is part of the plan, so do not worry about it.</p>
+<p>For this reason, <strong>keep a copy of <code>lab.py</code> whenever something works</strong>, for example every time a few more tests pass. Then you can always go back if something breaks. On this page, the button <strong>Download lab.py</strong> does this.</p>
+
+<h3>6.1) A calculator</h3>
+<p>We leave out variables and functions for a while. Our first evaluator is only a small calculator, which knows <code>+</code> and <code>*</code>.</p>
+<p>Write the function <code>evaluate</code>. It takes a tree, as <code>parse</code> returns it, and returns the value of the expression:</p>
+<ul>
+<li>If the expression is a symbol, return the object that belongs to this symbol in <code>SCHEME_BUILTINS</code>.</li>
+<li>If it is a number, return this number.</li>
+<li>If it is a list, which means an S-expression, evaluate everything in the list. The value of the first element is a function. Call it with the other values as its arguments, and return the result.</li>
+</ul>
+<p>For example:</p>
+<ul>
+<li><code>evaluate('*')</code> returns the function for multiplication.</li>
+<li><code>evaluate(9.5)</code> returns <code>9.5</code>.</li>
+<li><code>evaluate(['*', 5, 2, 3])</code> returns 30. This is <code>(* 5 2 3)</code> in Scheme, and <code>5 * 2 * 3</code> in Python.</li>
+<li><code>evaluate(['*', 5, ['+', 2, 6]])</code> returns 40. This is <code>(* 5 (+ 2 6))</code> in Scheme, and <code>5 * (2 + 6)</code> in Python.</li>
+</ul>
+
+<h4>Examples</h4>
+<question id="calc_1" kind="text"><p>Write the Python expression <code>-7 + (2 * 8 * 5)</code> in Scheme.</p></question>
+<question id="calc_2" kind="text"><p>Write the Python expression <code>4 * (9 + (6 * 2) + 1) * 5</code> in Scheme.</p></question>
+<p>Now write <code>evaluate</code> with the rules above. It should work for expressions inside of other expressions, no matter how deep they are.</p>
+
+<h3>6.2) Try it: the REPL</h3>
+<p>It is not much fun to write all these lists by hand each time you want to try something. So there is a <em>REPL</em> for Scheme. The name means "read, evaluate, print, loop", and that is what it does. Again and again, it</p>
+<ol>
+<li>reads a line that you type,</li>
+<li>tokenizes and parses it,</li>
+<li>evaluates it, and</li>
+<li>prints the result.</li>
+</ol>
+<p>Here you can use it with the code that is in the editor at the bottom of this page:</p>
+<lab-gui></lab-gui>
+<p>On your computer, change <code>run_repl</code> to <code>True</code> at the end of <code>lab.py</code>, and then run <code>python3 lab.py</code>. If you type <code>QUIT</code>, it stops. The code for this is in <code>scheme_utils.py</code>. You do not have to understand it.</p>
+<p>A short session can look like this:</p>
+<pre><code class="nohighlight">in&gt; (+ 4 5)
+  out&gt; 9
+in&gt; (+ 4 (* 5 6))
+  out&gt; 34
+in&gt; (+ 1.5 2 2)
+  out&gt; 5.5
+in&gt; (* 3 (+ -6 1 2))
+  out&gt; -9</code></pre>
+<p>In the REPL, an expression has to be on one line.</p>
+<p>From now on, the REPL should be one of your most important tools. Type in lines from the tests and look at what comes out, or write your own small programs. If you change <code>lab.py</code> on your computer, start the REPL again, because it still has the old code. The one on this page notices by itself, and begins a new session.</p>
+
+<h3>6.3) More operations</h3>
+<p>Add two more operations:</p>
+<ul>
+<li><code>-</code> takes two or more numbers. It subtracts them one after the other, from left to right.</li>
+<li><code>/</code> takes two or more numbers. It divides the first number by all the others, one after the other.</li>
+</ul>
+<p>Where do you have to put them, so that the interpreter can use them?</p>
+<p>Then try them in the REPL. For example:</p>
+<pre><code class="nohighlight">in&gt; (- 9 4 3)
+  out&gt; 2
+in&gt; (/ 24 (/ 6 2))
+  out&gt; 8.0</code></pre>
+<p>By the way, <code>builtin_mul</code> has <code>*args</code> as its parameter. The star means that a function takes any number of arguments, and gets them as one tuple:</p>
+<pre><code>&gt;&gt;&gt; def show(*args):
+...     return args
+...
+&gt;&gt;&gt; show()
+()
+&gt;&gt;&gt; show(8, 9)
+(8, 9)
+&gt;&gt;&gt; show([8, 9])
+([8, 9],)
+&gt;&gt;&gt; show(*[8, 9])
+(8, 9)</code></pre>
+<p>In the last call, the star does the opposite. It takes a list apart, and every element becomes an argument of its own.</p>
+
+<h2>7) Errors</h2>
+<p>Our interpreter should not only run correct programs. If something is wrong with a Scheme program, it should also say so in a helpful way. A Python exception that has nothing to do with Scheme is not helpful, and doing nothing is even worse.</p>
+<p>So <code>scheme_utils.py</code> has some exceptions of its own, which are all kinds of <code>SchemeError</code>. Change <code>evaluate</code>, so that it raises these two:</p>
+<ul>
+<li>If a symbol is not in <code>SCHEME_BUILTINS</code>, raise a <code>SchemeNameError</code>.</li>
+<li>If the expression is a list, and the value of its first element is not a function that we can call, raise a <code>SchemeEvaluationError</code>.</li>
+</ul>
+<p>For example:</p>
+<ul>
+<li><code>evaluate([9.5])</code> raises a <code>SchemeEvaluationError</code>, because 9.5 is not a function. In Python, this would be <code>9.5()</code>.</li>
+<li><code>evaluate(['total', 3, 4])</code> raises a <code>SchemeNameError</code>, because there is nothing with the name <code>total</code>.</li>
+</ul>
+<p>Whenever you raise an exception, write a message that says what is wrong. For example: <code>raise SchemeEvaluationError(f"{value} is not a function")</code>. Later, this can save you a lot of time, because you see at once which of your <code>raise</code> statements it was.</p>
+<p>Also, be careful with big <code>try</code> / <code>except</code> blocks. They can hide real bugs in your code. If you need one, put only a few lines into it, and catch only the kind of exception that you expect:</p>
+<pre><code>try:
+    total = 5 + "five"
+except TypeError:
+    print("These two cannot be added.")</code></pre>
+<p class="lab-go"><a href="#workspace" data-run-part="Calculator">Go to the editor for the calculator</a></p>
+
+<h2>8) Variables</h2>
+<p>Now comes our first special form. It is called <code>define</code>, and it defines a variable. Read all of section 8 and answer the questions before you write any code for it.</p>
+<p>It looks like this:</p>
+<pre><code class="nohighlight">(define NAME EXPR)</code></pre>
+<p><code>NAME</code> is a symbol, and <code>EXPR</code> can be any expression. Scheme evaluates <code>EXPR</code>, and then the variable <code>NAME</code> has this value. The <code>define</code> expression itself also has a value. It is the value of <code>EXPR</code>. (In Python, <code>:=</code> does the same.)</p>
+<pre><code class="nohighlight">in&gt; (define length 8)
+  out&gt; 8
+in&gt; (define width 2.5)
+  out&gt; 2.5
+in&gt; (* length width)
+  out&gt; 20.0</code></pre>
+<p>Did you notice the difference from a function call? In a function call, everything in the list is evaluated. <code>define</code> evaluates only the expression, but not the name before it. That is why it is a special form, and why your evaluator has to treat it in a different way.</p>
+<p>But where do we store the variable? For this we need <em>frames</em>.</p>
+
+<h3>8.1) Frames</h3>
+<p>You know frames from environment diagrams. A frame has</p>
+<ul>
+<li>names with their values, and</li>
+<li>maybe a <em>parent</em>, which is another frame.</li>
+</ul>
+<p>We say that a name is <em>bound</em> in a frame if the frame has a value for this name. We can do two things with a frame: look up a name, and bind a name to a value.</p>
+<p>Frames are very important for the evaluator. An expression like <code>(+ x 1)</code> does not mean anything on its own. We have to know the value of <code>x</code>, and this depends on the frame. Even for <code>(+ 1 1)</code> we have to know that <code>+</code> means addition. So from now on, we always evaluate an expression <em>in some frame</em>.</p>
+<p>The names of all the built-in functions are bound in a frame, too. We call it the <em>built-ins frame</em>. For example, <code>+</code> is bound to our function for addition there.</p>
+<p>To <strong>look up a name</strong> in a frame, follow these steps:</p>
+<ol>
+<li>If the name is bound in this frame, return its value.</li>
+<li>If it is not, but the frame has a parent, look up the name in the parent, with the same steps.</li>
+<li>If it is not, and the frame has no parent, raise a <code>SchemeNameError</code>.</li>
+</ol>
+<p>It is a bit like looking up a key in a dictionary. But if the key is not there, we go on in the parent, and then in the parent of the parent, until we find it or there are no more frames.</p>
+<p>You will write a class for frames. Which attributes should it have? Which methods? This is up to you. The tests do not look at your class. They only look at the results of your evaluator.</p>
+
+<h4>An example</h4>
+<p>Here are four frames. Each arrow points to the parent of a frame. So F1 is the parent of F2 and F3, and F3 is the parent of F4. F1 does not have a parent.</p>
+<figure class="lab-figure"><img src="/media/lisp_1/frames.svg" width="560" height="300" alt="Four frames. F1 has x = 4, y = 9 and z = 6, and no parent. F2 has x = 1 and y = 2, and its parent is F1. F3 has x = 8, and its parent is F1. F4 has a = 3, and its parent is F3."></figure>
+<p>To look up a name, we follow the arrows until we find it. For example, if we look up <code>a</code> in F4, we get 3. If we look up <code>z</code> in F4, we get 6.</p>
+<p>So the value of an expression can be different in different frames:</p>
+<question id="x_1" kind="text"><p>What is the value of <code>x</code> in F1?</p></question>
+<question id="x_2" kind="text"><p>What is the value of <code>x</code> in F2?</p></question>
+<question id="x_3" kind="text"><p>What is the value of <code>x</code> in F3?</p></question>
+<question id="x_4" kind="text"><p>What is the value of <code>x</code> in F4?</p></question>
+<p><code>define</code> always binds the name in the frame in which it is evaluated. So if we evaluate <code>(define y 5)</code> in F4, there is a new name in F4. Nothing changes in its parents:</p>
+<figure class="lab-figure"><img src="/media/lisp_1/frames_define.svg" width="560" height="300" alt="The same four frames. The only change is that F4 now also has y = 5."></figure>
+<question id="y_1" kind="text"><p>What is the value of <code>y</code> in F1 now?</p></question>
+<question id="y_2" kind="text"><p>What is the value of <code>y</code> in F2 now?</p></question>
+<question id="y_3" kind="text"><p>What is the value of <code>y</code> in F3 now?</p></question>
+<question id="y_4" kind="text"><p>What is the value of <code>y</code> in F4 now?</p></question>
+
+<h4>Where we begin</h4>
+<p>A program usually has more than one expression, and we evaluate them one after the other in the same frame. So let us think about which frames there are at the beginning. There are two:</p>
+<ul>
+<li>the built-ins frame, with functions such as <code>+</code></li>
+<li>the <em>initial frame</em>, for everything that the program defines. Its parent is the built-ins frame.</li>
+</ul>
+<p>Every line that we type into the REPL is evaluated in the initial frame. For example, after these two lines:</p>
+<pre><code class="nohighlight">in&gt; (define x 6)
+  out&gt; 6
+in&gt; (define y 11)
+  out&gt; 11</code></pre>
+<p>the frames look like this:</p>
+<figure class="lab-figure"><img src="/media/lisp_1/initial.svg" width="500" height="190" alt="Two frames. The built-ins frame has the names +, -, * and /, each with a built-in function. It is the parent of the initial frame, which has x = 6 and y = 11."></figure>
+<question id="initial_1" kind="radio"><p>What do we get if we evaluate <code>y</code> in the initial frame?</p><option>6</option><option>11</option><option>a built-in function</option><option>a <code>SchemeNameError</code></option><option>a <code>SchemeEvaluationError</code></option><option>something else</option></question>
+<question id="initial_2" kind="radio"><p>What do we get if we evaluate <code>/</code> in the initial frame?</p><option>6</option><option>11</option><option>a built-in function</option><option>a <code>SchemeNameError</code></option><option>a <code>SchemeEvaluationError</code></option><option>something else</option></question>
+<question id="initial_3" kind="radio"><p>What do we get if we evaluate <code>len</code> in the initial frame?</p><option>6</option><option>11</option><option>a built-in function</option><option>a <code>SchemeNameError</code></option><option>a <code>SchemeEvaluationError</code></option><option>something else</option></question>
+<ask>Frames are the heart of this lab, and everything after this uses them. If one of these questions surprised you, draw the frames on paper and follow the arrows with a pencil. Then compare your drawing with someone in the <strong>6-3 group</strong>.</ask>
+
+<h3>8.2) What to change</h3>
+<p>To add variables to your interpreter, do the following:</p>
+<ul>
+<li>Write a class for frames, with a way to look up a name and a way to bind one, as described above. The names can be anything that is not a number and has no parentheses, whitespace or semicolons in it. So <code>2-3</code> and <code>!</code> are fine as names.</li>
+<li>Write a function called <code>make_initial_frame</code>. It has no parameters, and it returns a new initial frame. This is an empty frame, and its parent is a frame with everything that is in <code>SCHEME_BUILTINS</code>.</li>
+<li>In the last line of <code>lab.py</code>, change <code>repl_frame=None</code> to <code>repl_frame=make_initial_frame()</code>.</li>
+<li>Give <code>evaluate</code> a second parameter, which is optional: the frame in which to evaluate the expression. If there is none, make a new initial frame and use that.</li>
+<li>Make <code>evaluate</code> work for <code>define</code>. It evaluates the expression, and stores the result in the frame that was passed to <code>evaluate</code>.</li>
+<li>Change what <code>evaluate</code> does with symbols. It should now look them up in the frame.</li>
+</ul>
+<p>After that, all the lines in the REPL are evaluated in the same frame, and you can use variables from earlier lines:</p>
+<pre><code class="nohighlight">in&gt; (define x 30)
+  out&gt; 30
+in&gt; (- x 4)
+  out&gt; 26
+in&gt; (/ x (- x 27))
+  out&gt; 10.0</code></pre>
+
+<h3>8.3) About the tests</h3>
+<p>From here on, the tests run small programs. Each program has a few expressions, which are evaluated one after the other in the same frame, as if you typed them into a new REPL. A test does this:</p>
+<ol>
+<li>It calls <code>make_initial_frame</code>.</li>
+<li>It calls <code>evaluate</code> for each expression, and always passes the frame from step 1.</li>
+</ol>
+<p>The programs are in the folder <code>test_inputs</code>, with one expression on each line. Behind each expression is a comment with the result it should have. If a test fails, first try to find out yourself why the results are what they are. Then type the lines into the REPL, one by one, and look for the first one that is different.</p>
+<p>The programs may give new values to built-in functions such as <code>+</code> or <code>-</code>. But they never do this with the keywords of special forms, such as <code>define</code>. In Python it is the same: you can write <code>sum = 3</code>, but not <code>if = 3</code>.</p>
+<p>Here are two things that are not needed for the tests, but they make your life easier:</p>
+<ul>
+<li>Write a <code>__str__</code> method for your class, so that you can print a frame and see what is in it.</li>
+<li>Write an <code>__iter__</code> method that yields the names that are bound in the frame, without their values. Then the REPL on your computer can complete names if you press the Tab key.</li>
+</ul>
+
+<h4>Examples</h4>
+<p>Imagine that we type all these expressions into the same REPL, one after the other.</p>
+<question id="var_1" kind="text"><p>Write this Python expression in Scheme: <code>5 + 2 + 3 + (1 - 4 - 6)</code></p></question>
+<question id="var_2" kind="text"><p>What is the value of the expression above?</p></question>
+<question id="var_3" kind="text"><p>Write this Python statement in Scheme: <code>x = 6</code></p></question>
+<question id="var_4" kind="text"><p>What is the value of the expression above?</p></question>
+<question id="var_5" kind="text"><p>Write this Python statement in Scheme: <code>area = x * x</code></p></question>
+<question id="var_6" kind="text"><p>What is the value of the expression above?</p></question>
+<question id="var_7" kind="radio"><p>What is the result of <code>(define + 3)</code>?</p><option>3</option><option>18</option><option>a built-in function</option><option>a <code>SchemeNameError</code></option><option>a <code>SchemeEvaluationError</code></option><option>something else</option></question>
+<question id="var_8" kind="radio"><p>And after that, what is the result of <code>(* x +)</code>?</p><option>3</option><option>18</option><option>a built-in function</option><option>a <code>SchemeNameError</code></option><option>a <code>SchemeEvaluationError</code></option><option>something else</option></question>
+<p>When your code is ready, these are nice examples to try in the REPL.</p>
+<p class="lab-go"><a href="#workspace" data-run-part="Variables">Go to the editor for variables</a></p>
+
+<h2>9) Functions</h2>
+<p>Now we have quite a nice calculator. But something important is missing before we can call it a programming language: we cannot write our own functions yet. This is what we add now.</p>
+<p>Again, read all of this section before you write any code.</p>
+
+<h3>9.1) Making functions</h3>
+<p>There is a special form that makes a function. It is called <code>lambda</code>:</p>
+<pre><code class="nohighlight">(lambda (PARAM1 PARAM2 ...) EXPR)</code></pre>
+<p>Its value is an object that represents the function. Note that this only <em>makes</em> the function. It does not call it.</p>
+<p>What do we have to remember about a function?</p>
+<ul>
+<li>its body. In our language, this is always one expression, and its value is what the function returns.</li>
+<li>the names of its parameters</li>
+<li>the frame in which the function was made. This is called its <em>enclosing frame</em>.</li>
+</ul>
+<p>Write a class for functions that are made in this way. How it looks is again up to you, but its instances have to store these three things. Also, your evaluator has to be able to tell them apart from the other objects. (If you like, you can give the class a <code>__call__</code> method, so that its instances can be called like Python functions. You do not have to.)</p>
+<p>For example, if we evaluate <code>(lambda (a b) (- a b))</code> in the initial frame, we get an object that knows:</p>
+<ul>
+<li>The parameters are <code>a</code> and <code>b</code>, in this order.</li>
+<li>The body is <code>(- a b)</code>.</li>
+<li>The function was made in the initial frame.</li>
+</ul>
+
+<h3>9.2) Calling functions</h3>
+<p>Now we also have to be able to call these functions. If the first element of an S-expression evaluates to one of them, do the following:</p>
+<ol>
+<li>Evaluate all the arguments in the current frame. This is the frame from which the function is called.</li>
+<li>Make a new frame. Its parent is the <strong>enclosing frame</strong> of the function. (This is called <em>lexical scoping</em>.)</li>
+<li>In this new frame, bind the parameters of the function to the arguments.</li>
+<li>Evaluate the body of the function in this new frame.</li>
+</ol>
+<p>If the program tries to call something that is not a function, or calls a function with the wrong number of arguments, raise a <code>SchemeEvaluationError</code>.</p>
+<p>Does this look familiar? Python does the same when it calls a function. So the reading about the <a href="/fall26/readings/environment_model">environment model</a> is useful here.</p>
+
+<h3>9.3) Examples</h3>
+<p>In the first example, we make a function, give it a name, and then use the name to call it. After that, we call a function without giving it a name at all:</p>
+<pre><code class="nohighlight">in&gt; (define triple (lambda (n) (* 3 n)))
+  out&gt; function object
+in&gt; (triple 5)
+  out&gt; 15
+in&gt; ((lambda (n) (* 3 n)) 7)
+  out&gt; 21</code></pre>
+<question id="fun_1" kind="radio"><p>After these lines, what is the value of <code>n</code> in the initial frame?</p><option>3</option><option>5</option><option>7</option><option>21</option><option><code>n</code> is not bound in the initial frame</option></question>
+<p>The next example is harder. Here, the value of <code>(outer 10)</code> is a function, which we call later with 4.</p>
+<pre><code class="nohighlight">in&gt; (define a 2)
+  out&gt; 2
+in&gt; (define outer (lambda (a) (lambda (b) (- a b))))
+  out&gt; function object
+in&gt; (define inner (outer 10))
+  out&gt; function object
+in&gt; (inner 4)
+  out&gt; 6</code></pre>
+<p>When we call <code>(inner 4)</code>, the value of <code>a</code> is 10. This comes from the frame in which the function was made. It is not 2, even though this is the value of <code>a</code> in the frame from which we call the function.</p>
+<question id="fun_2" kind="text"><p>What is the result of <code>(inner 4)</code> above?</p></question>
+<question id="fun_3" kind="radio"><p>After these lines, what is the value of <code>a</code> in the initial frame?</p><option>2</option><option>4</option><option>6</option><option>10</option><option><code>a</code> is not bound in the initial frame</option></question>
+<question id="fun_4" kind="radio"><p>After these lines, what is the value of <code>b</code> in the initial frame?</p><option>2</option><option>4</option><option>6</option><option>10</option><option><code>b</code> is not bound in the initial frame</option></question>
+<p>Do you know why the result of <code>(inner 4)</code> is not -2?</p>
+<details class="lab-hint-box"><summary>Show the answer</summary>
+<p>We call <code>inner</code> from the initial frame. But it was made in another frame, let us call it F. This is the frame that we made for the call <code>(outer 10)</code>, and in F, <code>a</code> is bound to 10. When we call <code>(inner 4)</code>, the new frame has F as its parent. So when we look up <code>a</code>, we find the 10 in F, and we never get to the 2 in the initial frame.</p>
+<p>Python does the same:</p>
+<pre><code>a = 2
+
+def outer(a):
+    return lambda b: a - b
+
+inner = outer(10)
+print(inner(4))   # prints 6</code></pre></details>
+<question id="fun_5" kind="text"><p>Write this Python expression in Scheme: <code>lambda a, b: (a - b) / 2</code></p></question>
+<question id="fun_6" kind="text"><p>Write this Python expression in Scheme: <code>(lambda a, b: (a - b) / 2)(9, 5)</code></p></question>
+<question id="fun_7" kind="text"><p>Write this Python statement in Scheme: <code>two = lambda: half</code></p></question>
+<question id="fun_8" kind="text"><p>Write this Python statement in Scheme: <code>half = (lambda a, b: (a - b) / 2)(9, 5)</code></p></question>
+<question id="fun_9" kind="text"><p>Write this Python expression in Scheme: <code>two()</code></p></question>
+<p>These are good examples for the REPL, too. A <code>__str__</code> method for your function class is also helpful, but you do not have to write one.</p>
+<ask>Functions that return functions are hard for almost everybody at first. Draw all the frames for <code>(outer 10)</code> and <code>(inner 4)</code>, with an arrow to each parent. If your drawing does not give 6, or you are not sure about one of the arrows, show it to the <strong>6-3 group</strong>.</ask>
+
+<h3>9.4) What to change</h3>
+<p>Make <code>evaluate</code> work for <code>lambda</code>. It makes a new function object with the names of the parameters, the body, and the frame in which the <code>lambda</code> expression is evaluated. And make it possible to call these functions.</p>
+<p>After that, <code>evaluate</code> does the following with an expression <em>e</em>:</p>
+<ul>
+<li>If <em>e</em> is a number, the result is this number.</li>
+<li>If <em>e</em> is a name, the result is the value of this variable in the given frame. If there is none, we get a <code>SchemeNameError</code>.</li>
+<li>If <em>e</em> is a special form, such as <code>define</code>, follow the rules of this special form.</li>
+<li>In all other cases, <em>e</em> is a function call. Evaluate everything in it in the given frame. Then:
+<ul>
+<li>If the first value is a built-in function, call it with the other values as arguments, in order.</li>
+<li>If the first value is a function that the user made, call it with the other values, in order, as described above.</li>
+<li>If it is not a function, or if the number of arguments is wrong, raise a <code>SchemeEvaluationError</code>.</li>
+</ul></li>
+</ul>
+<div class="lab-note"><p>In a function call, the first element can be a name, another function call, a <code>lambda</code> expression, or anything else. Your code should not ask which of these it is. It evaluates the first element like all the others, and the result is the function to call.</p></div>
+<p>When you are done, first try the examples from section 9.3 in the REPL. If they work, run the tests.</p>
+<p>Was it hard to add <code>lambda</code>? How much more complicated did your code get? In Part 2, we will add quite a few more special forms. So now is a good time to think about it: could you organize your code in a way that makes it easy to add new ones?</p>
+
+<h3>9.5) Shorter definitions</h3>
+<p>Now our interpreter can do a lot more! But it is a bit annoying to write <code>lambda</code> every time. So let us add a shorter way to define a function. If the <code>NAME</code> in a <code>define</code> expression is an S-expression, it means that we define a function:</p>
+<ul>
+<li><code>(define (seven) (+ 3 4))</code> means the same as <code>(define seven (lambda () (+ 3 4)))</code></li>
+<li><code>(define (cube n) (* n n n))</code> means the same as <code>(define cube (lambda (n) (* n n n)))</code></li>
+<li><code>(define (minus a b) (- a b))</code> means the same as <code>(define minus (lambda (a b) (- a b)))</code></li>
+</ul>
+<p>This is not only shorter. The definition of a function now also looks like a call of that function.</p>
+<question id="short_1" kind="text"><p>Write this Python statement in Scheme, with the short way to define a function: <code>gap = lambda a, b: a * a - b * b</code></p></question>
+<p>Change <code>evaluate</code>, so that it works for this, too. Try it in the REPL, and then run the tests. Now all of them should pass.</p>
+<p class="lab-go"><a href="#workspace" data-run-part="Functions">Go to the editor for functions</a></p>
+
+<h2>10) More about errors</h2>
+<p>Here is once more what the tests expect when something is wrong with a program:</p>
+<ul>
+<li>There is a <code>SchemeNameError</code> if we need the value of a symbol, and it is not bound.
+<p>This comes before a <code>SchemeEvaluationError</code>. For example, <code>evaluate(['mystery', 1, 2])</code> raises a <code>SchemeNameError</code>, because we find out that <code>mystery</code> is not bound before we try to call it. And <code>evaluate(['*', 'mystery', 2])</code> does, too, because we find it out before we call the function for multiplication.</p></li>
+<li>There is a <code>SchemeEvaluationError</code> if we cannot call a function in an S-expression. There are different reasons for this:
+<ul>
+<li>The first element is missing, or it is not a function, as in <code>evaluate([8, 9])</code>.</li>
+<li>The number of arguments is wrong. For example, <code>evaluate(parse(tokenize('((lambda (a b) (- a b)) 1)')))</code> passes one argument, but the function needs two.</li>
+</ul></li>
+</ul>
+
+<h2>11) What we have so far</h2>
+<p>You now have a very good start for a Scheme interpreter. It can calculate, and it has variables and functions.</p>
+<p>And look at what you got for free: closures, functions that take or return other functions, and functions that you can use like any other value. You did not write any code especially for these. They all follow from the few rules of the environment model.</p>
+<p>But our language is not complete yet. In <a href="/fall26/labs/lisp_2">Part 2</a>, we add conditions, lists, and a few other things.</p>
+
+<h2>12) Your code</h2>
+<lab-finish></lab-finish>
+<lab-workspace></lab-workspace>
+
+<h2>13) Talk about it</h2>
+<p>Your code should have comments where they help, it should not repeat itself, and it should use helper functions. The reading about <a href="/fall26/readings/style">style</a> has more about this. Go through your code with someone in the 6-3 group, and be ready to explain:</p>
+<ul>
+<li>How your interpreter defines variables and calls functions. Show it in the REPL.</li>
+<li>How <code>tokenize</code> and <code>parse</code> work.</li>
+<li>How <code>evaluate</code> works.</li>
+<li>Your class for frames. Which attributes and methods does it have, and what are they for?</li>
+<li>Your class for functions. Which attributes and methods does it have, and what are they for?</li>
+<li>What happens when a function is called, and which frames are made.</li>
+<li>How your interpreter evaluates special forms, and how this is different from other expressions.</li>
+</ul>
+<lab-credit></lab-credit>

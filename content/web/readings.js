@@ -120,6 +120,7 @@
     return plain(a) === plain(b);
   };
 
+  let schemeReady = null;
   boxes.forEach(box => {
     const qid = box.dataset.fhPractice, key = slug + "/" + qid, kind = box.dataset.fhKind;
     const fields = [...box.querySelectorAll("[data-fh-answer]")];
@@ -171,6 +172,11 @@
         const ok = answer.type === "choice" ? [].concat(value).sort().join() === answer.values.join() : answer.answers.some(a => sameText(a, value));
         solved ||= ok;
         say(ok ? "Correct." : kind === "checkbox" ? "Not quite. Some boxes are wrong or missing." : "Not quite. Try again.", "", ok);
+      } else if (answer.type === "scheme") {
+        await (schemeReady ||= new Promise((resolve, reject) => document.head.append(el("script", {src: "/assets/scheme.js", onload: resolve, onerror: () => { schemeReady = null; reject(Error("The checker could not be loaded. Try again.")); }}))));
+        const wrong = answer.tests ? firehoseScheme.problem(value, answer.tests) : answer.answers.some(a => firehoseScheme.same(a, value)) ? "" : "Not quite. Try again.";
+        solved ||= !wrong;
+        say(wrong || "Correct.", "", !wrong);
       } else {
         const result = await firehosePython({module: "readings", files: graderFiles,
           request: {key, source: value, only_run: onlyRun}, status: text => { status.textContent = text; }});

@@ -1644,5 +1644,264 @@
    "[[('Amir_attic', False), ('Bea_attic', False)], [('Amir_attic', False), ('Cole_attic', False)], [('Amir_attic', False), ('Dara_attic', False)], [('Bea_attic', False), ('Cole_attic', False)], [('Bea_attic', False), ('Dara_attic', False)], [('Cole_attic', False), ('Dara_attic', False)], [('Amir_library', False), ('Bea_library', False), ('Cole_library', False)], [('Amir_library', False), ('Bea_library', False), ('Dara_library', False)], [('Amir_library', False), ('Cole_library', False), ('Dara_library', False)], [('Bea_library', False), ('Cole_library', False), ('Dara_library', False)]]"
   ],
   "explain": "For the attic, there are six groups of two students. For the library, there are four groups of three. That makes ten clauses."
+ },
+ "lisp_1/tokens_1": {
+  "type": "text",
+  "answers": [
+   "['(', 'red', '(', 'green', '(', 'blue', ')', ')', ')']"
+  ],
+  "explain": "Every parenthesis is a token of its own."
+ },
+ "lisp_1/tokens_2": {
+  "type": "text",
+  "answers": [
+   "['(', '*', '6', '7', ')']"
+  ],
+  "explain": "The comments and the line breaks disappear. The numbers are still strings."
+ },
+ "lisp_1/parse_1": {
+  "type": "text",
+  "answers": [
+   "['red', ['green', ['blue']]]"
+  ],
+  "explain": "Each S-expression becomes a list."
+ },
+ "lisp_1/parse_2": {
+  "type": "text",
+  "answers": [
+   "8"
+  ],
+  "explain": "One token is enough for an expression. It is a number, so the result is not a string and not a list."
+ },
+ "lisp_1/parse_3": {
+  "type": "text",
+  "answers": [
+   "'total'"
+  ],
+  "explain": "A symbol becomes a string."
+ },
+ "lisp_1/parse_4": {
+  "type": "text",
+  "answers": [
+   "['*', 4, ['+', 1, 6], 9, 0]"
+  ],
+  "explain": "There can be more than two expressions after the operator."
+ },
+ "lisp_1/calc_1": {
+  "type": "scheme",
+  "answers": [
+   "(+ -7 (* 2 8 5))"
+  ],
+  "explain": "The operator always comes first."
+ },
+ "lisp_1/calc_2": {
+  "type": "scheme",
+  "answers": [
+   "(* 4 (+ 9 (* 6 2) 1) 5)"
+  ],
+  "explain": "Work from the inside to the outside."
+ },
+ "lisp_1/x_1": {
+  "type": "text",
+  "answers": [
+   "4"
+  ],
+  "explain": "<code>x</code> is bound in F1 itself."
+ },
+ "lisp_1/x_2": {
+  "type": "text",
+  "answers": [
+   "1"
+  ],
+  "explain": "<code>x</code> is bound in F2, so we do not look at its parent."
+ },
+ "lisp_1/x_3": {
+  "type": "text",
+  "answers": [
+   "8"
+  ],
+  "explain": "<code>x</code> is bound in F3, so we do not look at its parent."
+ },
+ "lisp_1/x_4": {
+  "type": "text",
+  "answers": [
+   "8"
+  ],
+  "explain": "<code>x</code> is not bound in F4. We find it in its parent, F3."
+ },
+ "lisp_1/y_1": {
+  "type": "text",
+  "answers": [
+   "9"
+  ],
+  "explain": "Nothing changed in F1."
+ },
+ "lisp_1/y_2": {
+  "type": "text",
+  "answers": [
+   "2"
+  ],
+  "explain": "Nothing changed in F2."
+ },
+ "lisp_1/y_3": {
+  "type": "text",
+  "answers": [
+   "9"
+  ],
+  "explain": "<code>y</code> is not bound in F3, so we find it in F1. F4 is not a parent of F3."
+ },
+ "lisp_1/y_4": {
+  "type": "text",
+  "answers": [
+   "5"
+  ],
+  "explain": "This is the new value in F4."
+ },
+ "lisp_1/initial_1": {
+  "type": "choice",
+  "values": [
+   "1"
+  ],
+  "explain": "<code>y</code> is bound in the initial frame."
+ },
+ "lisp_1/initial_2": {
+  "type": "choice",
+  "values": [
+   "2"
+  ],
+  "explain": "It is not in the initial frame, so we find it in its parent, the built-ins frame."
+ },
+ "lisp_1/initial_3": {
+  "type": "choice",
+  "values": [
+   "3"
+  ],
+  "explain": "<code>len</code> is a built-in function of Python, but it is not in any of our frames."
+ },
+ "lisp_1/var_1": {
+  "type": "scheme",
+  "answers": [
+   "(+ 5 2 3 (- 1 4 6))"
+  ],
+  "explain": "The part in parentheses is an S-expression of its own."
+ },
+ "lisp_1/var_2": {
+  "type": "text",
+  "answers": [
+   "1"
+  ],
+  "explain": "The second part is -9, and 10 - 9 is 1."
+ },
+ "lisp_1/var_3": {
+  "type": "scheme",
+  "answers": [
+   "(define x 6)"
+  ],
+  "explain": "The name comes first, and then the value."
+ },
+ "lisp_1/var_4": {
+  "type": "text",
+  "answers": [
+   "6"
+  ],
+  "explain": "The value of <code>define</code> is the value that the variable gets."
+ },
+ "lisp_1/var_5": {
+  "type": "scheme",
+  "answers": [
+   "(define area (* x x))"
+  ],
+  "explain": "The second part of <code>define</code> can be any expression."
+ },
+ "lisp_1/var_6": {
+  "type": "text",
+  "answers": [
+   "36"
+  ],
+  "explain": "<code>x</code> is 6, so the value is 6 times 6."
+ },
+ "lisp_1/var_7": {
+  "type": "choice",
+  "values": [
+   "0"
+  ],
+  "explain": "<code>+</code> is a name like any other, so it can get a new value."
+ },
+ "lisp_1/var_8": {
+  "type": "choice",
+  "values": [
+   "1"
+  ],
+  "explain": "<code>x</code> is 6, and <code>+</code> is now 3."
+ },
+ "lisp_1/fun_1": {
+  "type": "choice",
+  "values": [
+   "4"
+  ],
+  "explain": "<code>n</code> was only bound in the frames that were made for the calls. Their parent is the initial frame, but nothing in the initial frame has changed."
+ },
+ "lisp_1/fun_2": {
+  "type": "text",
+  "answers": [
+   "6"
+  ],
+  "explain": "It is 10 minus 4."
+ },
+ "lisp_1/fun_3": {
+  "type": "choice",
+  "values": [
+   "0"
+  ],
+  "explain": "The 10 is bound in the frame of the call <code>(outer 10)</code>, not in the initial frame."
+ },
+ "lisp_1/fun_4": {
+  "type": "choice",
+  "values": [
+   "4"
+  ],
+  "explain": "<code>b</code> is only bound in the frame of the call <code>(inner 4)</code>."
+ },
+ "lisp_1/fun_5": {
+  "type": "scheme",
+  "answers": [
+   "(lambda (a b) (/ (- a b) 2))"
+  ],
+  "explain": "The parameters are in parentheses, and there are no commas."
+ },
+ "lisp_1/fun_6": {
+  "type": "scheme",
+  "answers": [
+   "((lambda (a b) (/ (- a b) 2)) 9 5)"
+  ],
+  "explain": "The first element of the S-expression is the whole <code>lambda</code> expression."
+ },
+ "lisp_1/fun_7": {
+  "type": "scheme",
+  "answers": [
+   "(define two (lambda () half))"
+  ],
+  "explain": "A function without parameters still needs the empty parentheses."
+ },
+ "lisp_1/fun_8": {
+  "type": "scheme",
+  "answers": [
+   "(define half ((lambda (a b) (/ (- a b) 2)) 9 5))"
+  ],
+  "explain": "The value of <code>half</code> is the result of the call, not the function."
+ },
+ "lisp_1/fun_9": {
+  "type": "scheme",
+  "answers": [
+   "(two)"
+  ],
+  "explain": "The parentheses call the function. Without them, we get the function itself."
+ },
+ "lisp_1/short_1": {
+  "type": "scheme",
+  "answers": [
+   "(define (gap a b) (- (* a a) (* b b)))"
+  ],
+  "explain": "The name and the parameters are together in one pair of parentheses."
  }
 }
