@@ -74,6 +74,15 @@ try {
   await sum.locator(".fh-output").waitFor();
   assert.match(await sum.locator(".fh-output").innerText(), /hi/);
   console.log("ok feedback");
+  // A wrong choice gets a plain message and a way to see why.
+  await page.goto(site + "/fall26/readings/flood_fill");
+  const zip = page.locator('[data-fh-practice="zip1"]');
+  await page.waitForFunction(() => document.querySelector("#fh_zip1_1").checked);
+  await zip.locator('input[value="2"]').check();
+  assert.equal(await verdict(zip), "Not quite. Try again.");
+  await zip.getByText("View answer").click();
+  assert.match(await zip.locator(".fh-answer").innerText(), /stops as soon as any input runs out/);
+  if (shots) await zip.screenshot({path: shots + "/zip.png"});
   if (shots) for (const [slug, sel] of [["recursion", "[data-calltree]"], ["graph_search", "#solution_fifteen"], ["functions", ".multistep"], ["inheritance", "#code-example-b1"], ["recursion2", ".fh-displaymath"], ["backtracking", ".fh-figure"]]) {
     await page.goto(`${site}/fall26/readings/${slug}`, {waitUntil: "load"});
     const spot = page.locator(sel).first();
