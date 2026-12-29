@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {execFileSync} from "node:child_process";
 import {adapt} from "../api/firehose.js";
 import {makeBlobStore} from "../lib/blob.mjs";
 const env={VERCEL:"1",FIREHOSE_INVITE_CODE:"dev_invitation_0123456789",FIREHOSE_SESSION_SIGNING_KEY:"dev_signing_only_this_test_0123456789"};
@@ -61,13 +62,13 @@ test('readings: every exercise has an answer, every figure is served from here',
  const {READING_PAGES}=await import('../lib/readings.mjs');
  const cookie=cookieOf(await enter()),get=(p,headers={})=>route(rewritten(p),{headers:{cookie,...headers}});
  const answers=await (await get('/assets/reading-answers.json')).json();
- const seen=[];
+ const seen=[],tracked=new Set(execFileSync('git',['ls-files','content'],{encoding:'utf8'}).split('\n'));
  assert.equal(Object.keys(READING_PAGES).length,15);
  for(const path of Object.keys(READING_PAGES)){
   const r=await get(path),h=await r.text(),slug=path.split('/').pop();assert.equal(r.status,200);
   assert.match(h,/CC BY-SA 4\.0/);assert.doesNotMatch(h,/\{\{\w+\}\}/);assert.doesNotMatch(h,/<(?:img|source)[^>]+src="https?:/);
   for(const [,q] of h.matchAll(/data-fh-practice="(\w+)"/g))seen.push(slug+'/'+q);
-  for(const [,src] of h.matchAll(/(?:src|href)="(\/media\/[^"]+)"/g))assert.equal((await get(src)).status,200,src);
+  for(const [,src] of h.matchAll(/(?:src|href)="(\/media\/[^"]+)"/g)){assert.equal((await get(src)).status,200,src);assert.ok(tracked.has('content'+src),src+' is not in git');}
  }
  assert.deepEqual(seen.sort(),Object.keys(answers).sort());assert.equal(seen.length,131);
  for(const [k,a] of Object.entries(answers)){assert.ok(a.explain,k);assert.ok(a.solution||a.answers?.length||a.values?.length,k);}
