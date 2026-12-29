@@ -201,6 +201,6 @@ def _(lab):
     if wide > 4 * narrow:
         raise Failed(
             f"blurred works, but it is too slow for large sizes.\nOn a 40-by-40 image, size 3 took {narrow:,} steps and size 21 took {wide:,}. "
-            "Adding up every square from scratch repeats most of the work. See section 4.4 of the lab."
+            "Adding up every square from scratch repeats most of the work. See section 4.6 of the lab."
         )
 

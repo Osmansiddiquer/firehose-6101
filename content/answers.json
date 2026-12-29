@@ -1012,5 +1012,19 @@
    "1"
   ],
   "explain": "The square of the next pixel overlaps the one you just changed. Read from the old image and write to a new one."
+ },
+ "image_processing/blur_one": {
+  "type": "text",
+  "answers": [
+   "10"
+  ],
+  "explain": "The nine numbers add up to 90, and `90 / 9` is 10."
+ },
+ "image_processing/stretch": {
+  "type": "text",
+  "answers": [
+   "10"
+  ],
+  "explain": "Everything before position 5 is 14, and everything before position 2 is 4. `14 - 4` is 10, the same as 4 + 1 + 5."
  }
 }

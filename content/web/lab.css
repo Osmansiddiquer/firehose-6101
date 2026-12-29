@@ -34,3 +34,5 @@
 .fh-left th, .fh-left td { text-align: left; }
 .lab-note { border-left: 4px solid #0550ae; padding: .2em 1em; }
 h2[id], h3[id] { scroll-margin-top: 5em; }
+.lab-hint-box { margin: 1em 0; border: 1px solid #c5cbd6; border-radius: 4px; padding: .5em 1em; }
+.lab-hint-box summary { cursor: pointer; color: #0550ae; }

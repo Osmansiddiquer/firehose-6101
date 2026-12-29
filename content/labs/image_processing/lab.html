@@ -15,9 +15,10 @@
 <li><strong>On this page.</strong> Use the <a href="#workspace">editor at the bottom</a>. There is nothing to install, and your code is saved in this browser as you type.</li>
 <li><strong>On your computer.</strong> <a href="/lab-files/image_processing.zip" download>Download the lab files</a> and follow the setup below. The tests are the same.</li>
 </ul>
-<p>We recommend that you set up your computer during this first lab, even if you like the editor here. Later labs are larger, and a good setup saves time.</p>
+<p>If you have never set up Python before, it is fine to do this whole lab on this page, and come back to sections 1.1 and 1.2 another day. We do recommend that you set up your computer at some point during this first lab. Later labs are larger, and a good setup saves time.</p>
 
 <h3>1.1) Setting up your computer</h3>
+<p>Setting up a computer for programming can be fiddly, even for people who have done it many times. If something does not work, it is not you. Ask a classmate or a member of the course staff.</p>
 <p>You need three things:</p>
 <ol>
 <li><strong>Python 3.10 or newer.</strong> Get it from <a href="https://www.python.org/downloads/">python.org</a>.</li>
@@ -47,156 +48,237 @@
 <h3>1.3) Rules</h3>
 <ul>
 <li>Do not import anything beyond what is already at the top of <code>lab.py</code>. The functions there are only for loading, saving and looking at pictures.</li>
-<li>Some tests check speed. They count the steps your program takes instead of timing it, so the result does not depend on your computer. An answer that is right but does far more work than it needs to will fail those tests, with a message that says so.</li>
+<li>You can run the tests as often as you like. A failing test costs nothing. It is only there to show you what to look at next.</li>
+<li>One test, the last, checks speed. It counts the steps your program takes instead of timing it, so a slow computer is never a problem. Section 4.6 helps you with it, step by step.</li>
 </ul>
-<p>This lab uses ideas from the readings on <a href="/fall26/readings/environment_model">the environment model</a> and <a href="/fall26/readings/functions">functions</a>.</p>
+<p>If you have not done so yet, read the readings first. This lab uses ideas from <a href="/fall26/readings/environment_model">the environment model</a> and <a href="/fall26/readings/functions">functions</a>.</p>
 
-<h2>2) Pictures as dictionaries</h2>
-<p>Look at any digital picture closely enough and you will find small squares of a single color, called <em>pixels</em>. File formats such as PNG and JPEG use clever tricks to store them in less space, but once a picture is loaded, it is a grid of pixels again. So to describe a picture we need its height, its width, and the brightness of each pixel.</p>
-<p>We store an image as a dictionary with four keys:</p>
+<h2>2) Pictures are numbers</h2>
+<p>In this lab and the next, you will write small versions of tools that you may have used in a photo app. You do not need to know anything about graphics. We will start with a single dot and build up from there.</p>
+
+<h3>2.1) One pixel</h3>
+<p>If you zoom in on any digital picture, far enough, you will see that it is made of small squares. Each square has just one color. These squares are called <em>pixels</em>. From a normal distance, your eyes blend them into a picture.</p>
+<p>This week we only use <em>greyscale</em> pictures, which have no color. That makes a pixel very simple: all we need to know is how bright it is. We write the brightness as a whole number from 0 to 255:</p>
+<figure class="lab-figure"><img src="/media/image_processing/ramp.svg" width="640" height="110" alt="A strip that goes from black on the left to white on the right, marked 0, 64, 128, 192 and 255"><figcaption>0 is black, 255 is white, and everything between is a shade of grey.</figcaption></figure>
+<p>Why stop at 255, and not at 100 or 1000? Computers store data in units called bytes, and one byte can hold 256 different values: 0 to 255. One byte per pixel is a convenient amount.</p>
+
+<h3>2.2) A whole picture</h3>
+<p>A picture is many pixels arranged in rows and columns. Here is a tiny one, much enlarged. It has 2 rows and 3 columns:</p>
+<figure class="lab-figure"><img src="/media/image_processing/row_major.svg" width="640" height="250" alt="A grid with 2 rows and 3 columns. Row 0 holds 0, 50, 100 and becomes list entries 0 to 2. Row 1 holds 150, 200, 250 and becomes entries 3 to 5."></figure>
+<p>Look at the grid on the left first. Then look at the strip on the right, which holds the same six numbers in one line. We wrote down the top row from left to right, and then the next row from left to right. This is the same order in which you read English text. It has a name, <em>row-major order</em>, and it lets us keep the whole picture in one ordinary Python list.</p>
+<p>The list alone is not enough, though. Six numbers could be 2 rows of 3, or 3 rows of 2, or a single row of 6. So we also write down the height and the width. We put everything in a dictionary:</p>
 <pre><code class="language-py">image = {
     "mode": "greyscale",
     "height": 2,
     "width": 3,
     "pixels": [0, 50, 100, 150, 200, 250],
 }</code></pre>
-<p>In this lab the mode is always <code>"greyscale"</code>. Color comes next week. Each number in <code>"pixels"</code> is a brightness: 0 is black, 255 is white, and the numbers between are shades of grey. (Why 255? It is the largest number that fits in one byte, which is how much space image files usually give each value.) The list holds the whole top row from left to right, then the whole next row, and so on. This is called <em>row-major order</em>.</p>
-<figure class="lab-figure"><img src="/media/image_processing/row_major.svg" width="640" height="250" alt="A grid with 2 rows and 3 columns. Row 0 holds 0, 50, 100 and becomes list entries 0 to 2. Row 1 holds 150, 200, 250 and becomes entries 3 to 5."></figure>
-<p>We name places by row first and then column, both counted from 0. So the pixel at row 0, column 2 has brightness 100.</p>
-
-<question id="index_general" kind="text"><p>An image has <code>height</code> 4 and <code>width</code> 7. At what position in the <code>"pixels"</code> list is the pixel at row 2, column 3?</p></question>
-<question id="index_back" kind="text"><p>In the same image (4 rows, 7 columns), which place does position 20 belong to? Write a tuple <code>(row, col)</code>.</p></question>
-
+<p>There are four keys:</p>
+<ul>
+<li><code>"mode"</code> says what kind of picture it is. In this lab it is always <code>"greyscale"</code>. Next week there will be color.</li>
+<li><code>"height"</code> is the number of rows.</li>
+<li><code>"width"</code> is the number of columns.</li>
+<li><code>"pixels"</code> is the list of brightness values, in row-major order.</li>
+</ul>
 <question id="wrong_length" kind="radio"><p>An image has height 3 and width 5. How many entries must its <code>"pixels"</code> list have?</p>
 <option>3</option>
 <option>5</option>
 <option>8</option>
 <option>15</option></question>
 
-<h3>2.1) Loading, saving and looking</h3>
-<p>These functions are already imported in <code>lab.py</code>:</p>
+<h3>2.3) Finding a pixel in the list</h3>
+<p>We usually think of a pixel by its place in the grid: "row 1, column 2". Like positions in a Python list, rows and columns are counted from 0. So the top left pixel is at row 0, column 0.</p>
+<p>But the numbers are in a list, and a list needs a single position. How do we get from one to the other? Imagine walking through the list from the start. To reach row 1, column 2 in our tiny picture:</p>
+<ol>
+<li>First, walk past all of row 0. That row holds 3 numbers, so you are now at position 3, where row 1 begins.</li>
+<li>Then walk 2 more steps to the right, to column 2. You are at position 5.</li>
+</ol>
+<p>Check it in the picture above: position 5 holds 250, and so does row 1, column 2. The same walk works for any picture: skip the full rows above, then step to the right. Try it with a larger one.</p>
+<question id="index_general" kind="text"><p>An image has <code>height</code> 4 and <code>width</code> 7. At what position in the <code>"pixels"</code> list is the pixel at row 2, column 3?</p></question><details class="lab-hint-box"><summary>A hint</summary><p>How many full rows are above row 2? How many numbers does each of them hold: 4, or 7?</p></details>
+<p>Now go the other way, from a position back to a place. If you are unsure, sketch the grid on paper and count.</p>
+<question id="index_back" kind="text"><p>In the same image (4 rows, 7 columns), which place does position 20 belong to? Write a tuple <code>(row, col)</code>.</p></question>
+<p>If those two made sense, you have the most important idea of this lab. You will use it again very soon.</p>
+
+<h3>2.4) Your first run</h3>
+<p>Before you write any code, let us look at a real picture. Go to the <a href="#workspace">editor</a> below and press <strong>Run lab.py</strong>, without changing anything. The first run takes a few seconds, because your browser is loading Python. Then a lighthouse should appear. (On your computer, run <code>python3 lab.py</code>, and look in the folder named <code>output</code>.)</p>
+<p>The code that did this is at the very bottom of <code>lab.py</code>, under the line <code>if __name__ == "__main__":</code>. Python runs that part when you run <code>lab.py</code> yourself, but skips it when the tests load your file. That makes it a safe place to play. You cannot break any test by trying things there.</p>
+<p>Four functions are ready for you to use:</p>
 <ul>
-<li><code>load_image(filename)</code> reads a PNG file and returns an image dictionary.</li>
-<li><code>save_image(image, filename)</code> writes an image dictionary to a PNG file.</li>
-<li><code>print_values(image)</code> prints the numbers in a grid. Use it on very small images.</li>
-<li><code>show(image, label)</code> displays the picture on this page. On your computer it saves the picture in a folder named <code>output</code>.</li>
+<li><code>load_image(filename)</code> reads a PNG file and gives you an image dictionary.</li>
+<li><code>show(image, label)</code> displays the picture on this page.</li>
+<li><code>print_values(image)</code> prints the numbers in a grid. It is best for very small pictures.</li>
+<li><code>save_image(image, filename)</code> writes a picture to a PNG file.</li>
 </ul>
-<p>Try them in the block at the bottom of <code>lab.py</code> that starts with <code>if __name__ == "__main__":</code>. That block runs when you run <code>lab.py</code> itself, but not when the tests load it, so it is the right place for your own experiments. For example:</p>
-<pre><code class="language-py">if __name__ == "__main__":
-    dot = load_image("images/dot.png")
+<p>You do not need to know how they work inside. Try two of them on a very small picture. Add these lines at the bottom of <code>lab.py</code>, with the same indentation as the lines above them, and run it again:</p>
+<pre><code class="language-py">    dot = load_image("images/dot.png")
     print_values(dot)
     show(dot, "dot")</code></pre>
-<p>Five pictures come with the lab, in the <code>images</code> folder: <code>lighthouse.png</code>, <code>skyline.png</code>, <code>tiles.png</code>, <code>fern.png</code>, and the tiny <code>dot.png</code>, which is black except for one white pixel in the middle.</p>
+<p>You should see a grid of zeros with a single 255 in the middle, and a small black square with one white dot. They are the same thing, shown in two ways.</p>
+<p>The <code>images</code> folder also has <code>lighthouse.png</code>, <code>skyline.png</code>, <code>tiles.png</code> and <code>fern.png</code>. Look at any of them you like.</p>
 
 <h2>3) Part 1: Repair the inversion filter</h2>
-<p>Inverting a picture swaps light and dark. Black (0) becomes white (255), 1 becomes 254, 200 becomes 55, and so on. Film negatives look like this.</p>
+<p>A <em>filter</em> takes a picture and makes a new picture from it. Our first filter is called <em>inversion</em>. It swaps light and dark:</p>
 <figure class="lab-figure"><div class="lab-row"><img src="/media/image_processing/skyline.png" width="270" height="180" alt="A dark city skyline at night with lit windows"><img src="/media/image_processing/skyline_inverted.png" width="270" height="180" alt="The skyline inverted: a pale city with dark windows"></div><div class="lab-row" style="margin-top:1em"><img src="/media/image_processing/tiles.png" width="270" height="180" alt="A checkerboard with circles, triangles, squares and crosses"><img src="/media/image_processing/tiles_inverted.png" width="270" height="180" alt="The checkerboard inverted: dark squares are light and light squares are dark"></div><figcaption>Two of the pictures, before and after. Very dark and very bright places change the most. The mid-grey shapes in the lower picture change much less.</figcaption></figure>
-<question id="invert_hand" kind="text"><p>An image has height 1, width 4 and pixels <code>[12, 100, 200, 255]</code>. What is the list of pixels after inverting it? Work it out by hand.</p></question>
-<question id="fixed_point" kind="radio"><p>Is there a brightness that stays exactly the same when it is inverted?</p>
+
+<h3>3.1) What it should do</h3>
+<p>Inversion treats every pixel on its own, so we can think about one number at a time:</p>
+<table class="fh-table"><tr><th>before</th><td>0</td><td>1</td><td>2</td><td>200</td><td>254</td><td>255</td></tr><tr><th>after</th><td>255</td><td>254</td><td>253</td><td>55</td><td>1</td><td>0</td></tr></table>
+<p>Look at each column of the table. What do the two numbers always add up to? Once you see it, you know the whole rule.</p>
+<p>Now try it on a complete, tiny picture. Doing one by hand means you will have something to compare your program with later.</p>
+<question id="invert_hand" kind="text"><p>An image has height 1, width 4 and pixels <code>[12, 100, 200, 255]</code>. What is the list of pixels after inverting it? Work it out by hand.</p></question><question id="fixed_point" kind="radio"><p>Is there a brightness that stays exactly the same when it is inverted?</p>
 <option>Yes, 127</option>
 <option>Yes, 128</option>
 <option>Yes, both 0 and 255</option>
 <option>No</option></question>
-<p>The code for this filter is already in <code>lab.py</code>, but someone wrote it in a hurry, and it has <strong>five bugs</strong>. They are spread over three functions:</p>
+
+<h3>3.2) Meet the code</h3>
+<p>You do not have to write this filter. It is already in <code>lab.py</code>. But it was written in a hurry, and it has <strong>five bugs</strong>. Your job is to find them and fix them.</p>
+<p>That may sound like a strange way to begin. We do it because everyone writes bugs, all the time, including people who have programmed for decades. Finding them calmly is one of the most useful skills in this course, and small functions are the best place to practice.</p>
+<p>Open <code>lab.py</code> and read these three functions from top to bottom. Do not fix anything yet.</p>
 <ul>
-<li><code>get_pixel(image, row, col)</code> returns the brightness at one place.</li>
-<li><code>set_pixel(image, row, col, color)</code> changes the brightness at one place. It is meant to change the image it is given.</li>
-<li><code>inverted(image)</code> builds a new image with the help of the other two.</li>
+<li><code>get_pixel(image, row, col)</code> looks up the brightness at one place.</li>
+<li><code>set_pixel(image, row, col, color)</code> changes the brightness at one place, in the picture it is given.</li>
+<li><code>inverted(image)</code> makes a new picture. It visits every place, reads the old brightness with <code>get_pixel</code>, and stores the new one with <code>set_pixel</code>.</li>
 </ul>
+<p>The text in triple quotes below each <code>def</code> line is a <em>docstring</em>. It says what the function is supposed to do. The docstrings here are correct. When the code and its docstring disagree, the code is wrong.</p>
 
-<h3>3.1) Finding a bug on purpose</h3>
-<p>It is tempting to stare at the code, change something that looks odd, and run the tests again. A slower start is usually faster overall:</p>
-<ol>
-<li><strong>Pick a tiny input</strong> whose answer you can work out by hand. A 2-by-3 image is much better than a photograph.</li>
-<li><strong>Write down what should happen</strong> before you run anything.</li>
-<li><strong>Compare.</strong> If the result differs, find the earliest step where it went wrong. Printing inside a loop is fine, and <code>print_values</code> helps with whole images.</li>
-<li><strong>Explain the bug</strong> in a sentence before you fix it. If you cannot explain it, you may be hiding it instead.</li>
-</ol>
-<p>Start with the smallest functions. <code>inverted</code> calls <code>get_pixel</code> and <code>set_pixel</code>, so while those are broken, you cannot tell what else is wrong. Here is one way to test <code>get_pixel</code> alone:</p>
-<pre><code class="language-py">small = {
-    "mode": "greyscale",
-    "height": 2,
-    "width": 3,
-    "pixels": [0, 50, 100, 150, 200, 250],
-}
-print(get_pixel(small, 0, 2), "should be 100")
-print(get_pixel(small, 1, 0), "should be 150")</code></pre>
-<p>Some bugs stop the program with an error message. Read the <em>last</em> line of the message first: it names the problem. The lines above it tell you where it happened. Other bugs are quieter and only give a wrong answer, which is why writing down the right one first matters.</p>
-<p>Choose the shape of your example with care. Here is what happens if you only try square images:</p>
-
+<h3>3.3) One function at a time</h3>
+<p><code>inverted</code> depends on the other two functions. While those are broken, it cannot work, and you cannot tell whose fault it is. So start with the smallest one, <code>get_pixel</code>, and test it alone.</p>
+<p>For that we need a picture small enough to know by heart. The one from section 2.2 will do. Put this at the bottom of <code>lab.py</code>:</p>
+<pre><code class="language-py">    small = {
+        "mode": "greyscale",
+        "height": 2,
+        "width": 3,
+        "pixels": [0, 50, 100, 150, 200, 250],
+    }
+    print(get_pixel(small, 0, 2), "should be 100")
+    print(get_pixel(small, 1, 0), "should be 150")</code></pre>
+<p>Notice that we wrote down the right answer <em>before</em> running the code. Otherwise it is easy to look at a wrong number and believe it.</p>
+<p>Run it. One line is right and one is wrong. That is good news: you have caught the first bug in the act. Now read the line of <code>get_pixel</code> that finds the position, and follow the walk from section 2.3 with row 1, column 0. Where does the code go instead?</p>
 <question id="square_hides" kind="radio"><p>The starter code for <code>get_pixel</code> looks up position <code>row * image["height"] + col</code>. For which images does it give the right answer at every place?</p>
 <option>None of them</option>
 <option>Images that are wider than they are tall</option>
 <option>Square images, and images with only one row</option>
 <option>All of them</option></question>
+<p>This is why our small picture has 2 rows and 3 columns, and not 3 and 3. With a square picture, the mistake would have stayed hidden.</p>
+<p>Once you can say in a sentence what is wrong, fix it, and run <code>lab.py</code> again. Then choose <strong>Part 1</strong> next to <strong>Run tests</strong>. The first test should pass. The others may still fail, and that is fine.</p>
+<p>Now do the same for <code>set_pixel</code>: change one pixel of <code>small</code>, print the picture with <code>print_values(small)</code>, and see whether the right pixel changed.</p>
+<details class="lab-hint-box"><summary>What if I get an error message?</summary><p>An error message is Python telling you where it got stuck. It looks alarming, but it is the most helpful kind of failure.</p>
+<ul><li>Read the <strong>last line</strong> first. It names the problem. For example, <code>IndexError: list index out of range</code> means that the code asked for a position beyond the end of a list.</li>
+<li>Then look at the lines above it. They show which line of your file was running.</li>
+<li>Add a <code>print</code> just before that line, to see the values it was working with.</li></ul></details>
 
-<h3>3.2) Whose list is it?</h3>
-<p>One of the bugs damages the image that was passed in. Look at this program, and draw its environment diagram if you are unsure:</p>
+<h3>3.4) Whose list is it?</h3>
+<p>The other three bugs are in <code>inverted</code>. One of them is sneaky: it damages the picture that was passed in. To understand it, look at this short program first. It is a good moment to draw an environment diagram, as in <a href="/fall26/readings/environment_model">the reading</a>.</p>
 <pre><code class="language-py">first = {"mode": "greyscale", "height": 1, "width": 2, "pixels": [10, 20]}
 second = {"mode": "greyscale", "height": 1, "width": 2, "pixels": first["pixels"]}
 second["pixels"][0] = 99
 print(first["pixels"])</code></pre>
 <question id="alias" kind="text"><p>What does this program print?</p></question>
-<p>There are two dictionaries but only one list, and both dictionaries refer to it. A filter must return a <strong>new</strong> image and leave its input alone. The tests check for this.</p>
+<p>If that surprised you, you are in good company. There are two dictionaries, but only one list. Writing <code>first["pixels"]</code> does not make a copy. It gives us another way to reach the same list, so a change made through one name can be seen through the other.</p>
+<p>A filter should give back a <strong>new</strong> picture and leave the old one exactly as it was. You would not want a photo app to destroy your original! Every filter in this lab and the next follows this rule, and the tests check it.</p>
 
-<h3>3.3) Fix it</h3>
-<p>Find and fix the bugs. Next to each fix, leave a short comment that says what was wrong. You will want those notes when you explain your work to someone.</p>
-<p>When Part 1 passes, look at the result on a real picture. At the bottom of <code>lab.py</code>, remove the <code>#</code> from the line that shows the inverted lighthouse, and press <strong>Run lab.py</strong>.</p>
+<h3>3.5) Finish the repair</h3>
+<p>Find the bugs that are left. Use the 1-by-4 picture that you inverted by hand: you already know what should come out. Here is a routine that works well whenever you are stuck:</p>
+<ol>
+<li>Choose a tiny picture, and write down what should happen.</li>
+<li>Run the code, and compare. Which pixel is the first one that is wrong?</li>
+<li>Look at that pixel only. Is its value a little off, or was it never changed at all?</li>
+<li>Explain the bug in one sentence. Then fix it.</li>
+</ol>
+<p>Next to each fix, leave a short comment about what was wrong. It will help you when you explain your work to someone else.</p>
+<details class="lab-hint-box"><summary>I found some, but not all five</summary><p>There is one in <code>get_pixel</code>, one in <code>set_pixel</code>, and three in <code>inverted</code>. Of those three, one is about which list is used, one is about which places are visited, and one is about the arithmetic.</p></details>
+<p>When all the tests for Part 1 pass, enjoy the result. At the bottom of <code>lab.py</code>, remove the <code>#</code> in front of the line that shows the inverted lighthouse, and run it.</p>
 <picture-check id="inverted_fern" width="180" height="120" sha="f3af7f90a64f5189c002680e2d9f534434f85e572864cb6ddb4c6e47b288077d"><p>Now invert <code>images/fern.png</code>, which is not in the tests. On this page, <code>show</code> your result, press <strong>Run lab.py</strong>, and use the <strong>Download</strong> link under the picture. On your computer, use <code>save_image</code>. Then choose the file here.</p></picture-check>
+<p>Well done. You have read someone else's code, found out how it was broken, and repaired it. This is a good place to take a break.</p>
 <p class="lab-go"><a href="#workspace" data-run-part="Part 1">Go to the editor for Part 1</a></p>
 
 <h2>4) Part 2: Box blur</h2>
-<p>So far, each new pixel came from one old pixel. A blur mixes each pixel with its neighbors, so small details disappear into their surroundings. In a <em>box blur</em> of size 3, each new pixel is the average of the 3-by-3 square of old pixels centered on it. Size 5 uses a 5-by-5 square, and so on. The size is always a positive odd number, so that the square has a middle.</p>
-<figure class="lab-figure"><div class="lab-row"><img src="/media/image_processing/lighthouse_blurred_3.png" width="200" height="133" alt="The lighthouse slightly blurred"><img src="/media/image_processing/lighthouse_blurred_9.png" width="200" height="133" alt="The lighthouse clearly blurred"><img src="/media/image_processing/lighthouse_blurred_21.png" width="200" height="133" alt="The lighthouse so blurred that only soft shapes remain"></div><figcaption>Box blurs of size 3, 9 and 21.</figcaption></figure>
-<p>Here is one pixel worked out in full. Suppose the 3-by-3 square around it holds these numbers, with the pixel itself in the middle:</p>
+<p>Now you will write a filter of your own. It makes a picture blurry:</p>
+<figure class="lab-figure"><div class="lab-row"><img src="/media/image_processing/lighthouse_blurred_3.png" width="200" height="133" alt="The lighthouse slightly blurred"><img src="/media/image_processing/lighthouse_blurred_9.png" width="200" height="133" alt="The lighthouse clearly blurred"><img src="/media/image_processing/lighthouse_blurred_21.png" width="200" height="133" alt="The lighthouse so blurred that only soft shapes remain"></div><figcaption>The same picture with more and more blur: sizes 3, 9 and 21.</figcaption></figure>
+
+<h3>4.1) How a blur works</h3>
+<p>When we inverted a picture, each new pixel depended on one old pixel. In a blur, each new pixel depends on an old pixel <em>and its neighbors</em>. We take the average of them all. Small details get mixed with whatever is around them, and fade away.</p>
+<p>The simplest version is called a <em>box blur</em>. Let us work out a single pixel. Here is the pixel, in bold, with the eight neighbors around it:</p>
 <table class="fh-table"><tr><td>10</td><td>20</td><td>30</td></tr><tr><td>10</td><td><strong>200</strong></td><td>30</td></tr><tr><td>10</td><td>20</td><td>40</td></tr></table>
-<p>The nine numbers add up to 370, and 370 / 9 is about 41.1, so the new pixel is 41. The bright 200 has been spread thinly over its neighborhood. Each of its eight neighbors also has the 200 in <em>its</em> square, so they all become a little brighter.</p>
-<p>In general, for size 3, the new pixel at row <em>r</em>, column <em>c</em> is the average of the old pixels in rows <em>r</em> − 1 to <em>r</em> + 1 and columns <em>c</em> − 1 to <em>c</em> + 1.</p>
-<question id="blur_range" kind="text"><p>For a blur of size 7, the square around row 10 covers rows 7 through which row?</p></question>
+<p>There are nine numbers in this square, and they add up to 370. Their average is 370 / 9, which is about 41.1. So the new pixel will be 41. The bright spot is much darker now, because its neighbors were dark.</p>
+<p>Your turn. This one can be done in your head:</p>
+<question id="blur_one" kind="text"><p>A pixel has brightness 90, and all eight of its neighbors are 0. What is its new brightness after a box blur of size 3?</p></question>
+<p>To blur the whole picture, we do this for every pixel. The square moves along with the pixel, so that the pixel is always in the middle.</p>
+<p>One thing to watch out for: where should the new numbers go?</p>
 <question id="blur_new" kind="radio"><p>Suppose you write each average back into the <em>same</em> image as you go. What happens?</p>
 <option>The result is the same, and you save memory.</option>
 <option>Later pixels are computed from pixels that are already blurred, so the result is wrong.</option>
 <option>Python stops with an error.</option>
 <option>Only the borders are wrong.</option></question>
-<p>You will write this as <code>blurred(image, blur_size)</code>. Two details need a decision first.</p>
 
-<h3>4.1) Rounding</h3>
-<p>An average is often not a whole number, but pixels must be. Use Python's built-in <code>round</code> on each average, and only once, at the very end. Rounding each piece before you add them up gives a different answer. For example, nine pixels of brightness 4 have an average of 4. But 4 / 9 rounds to 0, so adding up nine rounded pieces gives 0.</p>
+<h3>4.2) Larger squares</h3>
+<p>The square does not have to be 3 by 3. A larger square mixes in pixels from further away, and blurs more. The size is always an odd number, so that there is exactly one pixel in the middle:</p>
+<table class="fh-table"><tr><th>size</th><td>1</td><td>3</td><td>5</td></tr><tr><th>steps from the middle to each side</th><td>0</td><td>1</td><td>2</td></tr><tr><th>numbers in the square</th><td>1</td><td>9</td><td>25</td></tr></table>
+<p>For size 3, the square around row 10 covers rows 9, 10 and 11: one step each way. For size 5, it covers rows 8 to 12. See if you can continue the pattern:</p>
+<question id="blur_range" kind="text"><p>For a blur of size 7, the square around row 10 covers rows 7 through which row?</p></question>
+<p>You will write this filter as one function, <code>blurred(image, blur_size)</code>, that works for every positive odd size.</p>
 
-<h3>4.2) Falling off the edge</h3>
-<p>The square around a border pixel hangs outside the picture, where there are no pixels. In this lab, <strong>every place outside the image counts as 0</strong>. Next week you will compare this with other choices.</p>
+<h3>4.3) Averages that are not whole numbers</h3>
+<p>Pixels must be whole numbers, but averages often are not. Python's built-in <code>round</code> takes care of it: <code>round(41.1)</code> is 41.</p>
+<p>Do this only once for each pixel, at the very end. Here is what can go wrong if you round too early. Nine pixels of brightness 4 have an average of 4. But 4 / 9 is less than a half, so it rounds to 0. If you round each ninth first and then add them up, you get 0 instead of 4.</p>
+
+<h3>4.4) What about the borders?</h3>
+<p>There is one more thing to decide. What is to the left of a pixel in the first column? Nothing! The square hangs over the edge of the picture.</p>
+<p>In this lab we use a simple rule: <strong>every place outside the picture counts as 0</strong>. Next week you will meet other rules, and compare them.</p>
 <figure class="lab-figure"><img src="/media/image_processing/borders.svg" width="420" height="330" alt="The 2 by 3 image in the middle, surrounded by dashed cells that all hold 0."><figcaption>The image is inside the red box. Dashed cells are outside it, and count as 0.</figcaption></figure>
-<p>A good place for this rule is <code>get_pixel</code>. Change it so that it returns 0 for any place outside the image, instead of stopping with an error. Watch out: Python accepts negative positions in lists, so a mistake here may quietly give you the wrong pixel. Leave <code>set_pixel</code> strict. Changing a pixel that does not exist is still a mistake.</p>
-<question id="blur_hand" kind="text"><p>A 3-by-3 image has pixels <code>[90, 0, 0, 0, 180, 0, 0, 0, 45]</code>. What is the list of pixels after a box blur of size 3?</p></question>
-<question id="dark_borders" kind="radio"><p>You blur a picture of a bright, cloudy sky. What does the rule about 0 do to it?</p>
+<p>Let us use the rule for the top left pixel, at row 0, column 0. Four places of its 3-by-3 square are inside the picture. They hold 0, 50, 150 and 200, which add up to 400. The other five places are outside and count as 0. The square still has nine places, so the average is 400 / 9, which rounds to 44.</p>
+<p>Now a whole picture. It is only nine pixels, so take your time and do one after the other:</p>
+<question id="blur_hand" kind="text"><p>A 3-by-3 image has pixels <code>[90, 0, 0, 0, 180, 0, 0, 0, 45]</code>. What is the list of pixels after a box blur of size 3?</p></question><details class="lab-hint-box"><summary>A hint</summary><p>Take the top left pixel first. Which of the numbers 90, 180 and 45 are inside its square? Add those up and divide by 9. Many of the other pixels go quickly after that, because of all the zeros.</p></details><question id="dark_borders" kind="radio"><p>You blur a picture of a bright, cloudy sky. What does the rule about 0 do to it?</p>
 <option>Nothing you would notice</option>
 <option>The borders become darker than the middle</option>
 <option>The borders become brighter than the middle</option>
 <option>The whole picture becomes darker by the same amount</option></question>
+<p>Where should this rule go in your code? <code>get_pixel</code> is a good place, because then every other function can ask for any place without worrying. Right now, <code>get_pixel</code> stops with an error if the place is outside. Change it so that it returns 0 instead.</p>
+<p>Be careful with one thing. Python allows negative positions in a list: <code>pixels[-1]</code> is the last item. So a forgotten check may not give you an error. It may quietly give you the wrong pixel.</p>
+<p>Leave <code>set_pixel</code> as it is. Reading a place outside the picture makes sense now, but changing one is still a mistake.</p>
 
-<h3>4.3) A first version</h3>
-<p>Write a simple version first. For each pixel, add up its square with <code>get_pixel</code>, divide by the number of cells in the square, and round. Remember to divide by the full number of cells even at the borders, because the places outside count as pixels of brightness 0.</p>
-<p>Your code must work for any positive odd size, so do not write out the nine cells of a 3-by-3 square one by one. Let loops do it, and work out where they start and stop from <code>blur_size</code>.</p>
-<p>Good first checks: size 1 should change nothing, an all-black image should stay black, and <code>dot.png</code> blurred with size 3 should have a 3-by-3 square of 28s, because 255 / 9 rounds to 28.</p>
-<p>Run the tests for Part 2. If your version is right, every test passes except the last one, which checks speed.</p>
+<h3>4.5) Write it</h3>
+<p>You have all the pieces. Here is one way to put them together. Do not worry about speed yet, just make it work:</p>
+<ol>
+<li>Start with an empty list for the new pixels.</li>
+<li>Visit every row, and every column in that row, just as <code>inverted</code> does.</li>
+<li>For each place, add up the numbers in the square around it. You need two more loops for this, one for the rows of the square and one for its columns. Use <code>get_pixel</code> to read each number.</li>
+<li>Divide by how many places the square has, round, and add the result to your list.</li>
+<li>At the end, return a new image dictionary.</li>
+</ol>
+<p>Use <code>blur_size</code> to work out where the inner loops start and stop. Do not write out the nine places by hand, because then your function would only work for size 3.</p>
+<p>Test it on something small first:</p>
+<ul>
+<li>Size 1 should change nothing at all.</li>
+<li>A completely black picture should stay black.</li>
+<li><code>dot.png</code> with size 3 should give a 3-by-3 square of 28s, because 255 / 9 rounds to 28.</li>
+</ul>
+<p>Then run the tests for Part 2. If your function is right, all of them pass except the last one, which checks speed. Be proud when you get there! You have written a real image filter.</p>
 
-<h3>4.4) A version that is fast at any size</h3>
-<p>Think about what the simple version costs.</p>
+<h3>4.6) Make it fast</h3>
+<p>This last step is a little harder than the rest. Take it slowly, and come back to it tomorrow if you like.</p>
+<p>Your blur gives the right answer, but it works too hard. Let us count. For size 3, it reads 9 numbers for each pixel. A 10-by-10 picture has 100 pixels, so that is 900 numbers in total. What about a larger picture and a larger blur?</p>
 <question id="blur_cost" kind="text"><p>A picture has 100 rows and 200 columns. How many pixels does the simple version look up, in total, for a blur of size 21? Write a whole number, without commas.</p></question>
-<p>Almost all of that work is repeated. The squares of two neighboring pixels overlap nearly everywhere, yet each square is added up from the beginning. We can do much better by adding things up <em>once</em> and reusing the sums.</p>
-<p>Start with one row of numbers: 3, 1, 4, 1, 5. Write down the total so far before each number, and once more at the end:</p>
+<p>That is a lot of reading for a picture with only 20,000 pixels in it. The reason is that the squares overlap. Move one step to the right, and the new square is almost the same as the last one, yet we add up everything again from the beginning.</p>
+<p>The way out is a trick that you will meet again and again: <strong>do some work once, write it down, and reuse it.</strong></p>
+<p><strong>First, a single row.</strong> Take the numbers 3, 1, 4, 1, 5. Go from left to right, and write down the total of everything <em>before</em> each position:</p>
 <table class="fh-table"><tr><th>position</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr><tr><th>total before it</th><td>0</td><td>3</td><td>4</td><td>8</td><td>9</td><td>14</td></tr></table>
-<p>Now the sum of any stretch takes one subtraction. The numbers at positions 1, 2 and 3 add up to 9 − 3 = 6, and a stretch of a million numbers would be no harder.</p>
-<p>The same idea works for rectangles. Let <code>totals[r][c]</code> be the sum of every pixel above row <code>r</code> and to the left of column <code>c</code>. This table has one more row and one more column than the image, and its first row and first column are all 0, because nothing is above or to the left of them.</p>
-<figure class="lab-figure"><img src="/media/image_processing/running_totals.svg" width="700" height="330" alt="A rectangle inside a grid, with running totals A, B, C, D at its top left, top right, bottom left and bottom right corners. The sum of the rectangle is D minus B minus C plus A."></figure>
-<p>For our 2-by-3 example the table is:</p>
+<p>Suppose we want the sum of the numbers at positions 1, 2 and 3. We could add 1 + 4 + 1. But we can also look in the table: everything before position 4 adds up to 9, and everything before position 1 adds up to 3. Take one away from the other, and 9 − 3 = 6 is what we wanted.</p>
+<question id="stretch" kind="text"><p>Use the table to find the sum of the numbers at positions 2, 3 and 4. Which two totals do you need? Write the sum.</p></question>
+<p>For three numbers, this saves nothing. But for three thousand numbers, it is still only one subtraction.</p>
+<p><strong>Now a whole picture.</strong> The same idea works with rectangles. Make a table where <code>totals[r][c]</code> is the sum of every pixel that is above row <code>r</code> <em>and</em> to the left of column <code>c</code>. For our 2-by-3 picture it looks like this:</p>
 <pre><code class="language-py">[[0,   0,   0,   0],
  [0,   0,  50, 150],
  [0, 150, 400, 750]]</code></pre>
+<p>The first row and the first column are all 0, because there is nothing above or to the left of them. The last number, 750, is the sum of the whole picture. Check one more for yourself: <code>totals[2][2]</code> covers the first two columns of both rows, and 0 + 50 + 150 + 200 is 400.</p>
+<p>To get the sum of any rectangle, we need the totals at its four corners:</p>
+<figure class="lab-figure"><img src="/media/image_processing/running_totals.svg" width="700" height="330" alt="A rectangle inside a grid, with running totals A, B, C, D at its top left, top right, bottom left and bottom right corners. The sum of the rectangle is D minus B minus C plus A."></figure>
+<p>Start with D, which covers too much. Take away B, the part above, and C, the part on the left. The corner that belongs to both was taken away twice, so add A back once.</p>
 <question id="totals_rect" kind="text"><p>Use this table to find the sum of the four pixels in columns 1 and 2 (both rows). Write a number.</p></question>
-<p>Write a helper function that builds this table. It should look at each pixel only once. If you find yourself adding up a whole rectangle for each entry, look for an entry you have already computed that contains most of the answer.</p>
-<p>Then change <code>blurred</code> to use the table. Squares that hang outside the image are easy this time: places outside add nothing to the sum, so you can cut the square down to the part that is inside. The number you divide by does not change.</p>
-<p>Keep your simple version until you are done, and compare the two on small random images. Checking a clever solution against a simple one is one of the best tests there is.</p>
+<p><strong>Building the table.</strong> Write a helper function for this. Each entry can be made from ones you already have. Look at <code>totals[2][2]</code> again. It is 400. The entry right above it is 50, which covers everything in the rows before. The rest is what row 1 holds up to that point: 150 + 200 = 350. And 50 + 350 is 400. So if you keep a running sum as you move along a row, each entry takes just one more addition.</p>
+<p><strong>Using it.</strong> Now change <code>blurred</code> so that it gets each sum from the table. If a square hangs over the edge, shrink it to the part inside the picture. The places outside are all 0, so they add nothing. But still divide by the full number of places, just as before.</p>
+<p>Keep your first version under another name while you work. Then you can run both on the same small pictures, and see whether they agree. A slow function that you trust is a wonderful way to test a fast one.</p>
 <picture-check id="blurred_fern" width="180" height="120" sha="afbc887419f188f7527797b9cf90edd2ffd7766e5db44777eee91143b8be8273"><p>Blur <code>images/fern.png</code> with size 13, and choose your saved picture here.</p></picture-check>
 <p class="lab-go"><a href="#workspace" data-run-part="Part 2">Go to the editor for Part 2</a></p>
 
