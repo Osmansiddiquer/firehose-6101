@@ -92,6 +92,19 @@ test("progress: joined on the server, only known items, private, and logins are 
  }finally{Date.now=now;}
 });
 
+test("exams: past ones are linked with a notice, ours stays locked until its address is set",async()=>{
+ const cookie=cookieOf(await enter()),visit=(p,extra={})=>adapt({url:rewritten(p),method:"GET",headers:{host:"test.vercel.app",cookie}},{...env,...extra},storage);
+ const exam="https://exam.example/secret",html=await (await visit("/fall26/exams")).text();
+ assert.match(html,/Locked/);assert.doesNotMatch(html,/href="\/fall26\/exams\/firehose"/);assert.equal(html.match(/\/leaving\?to=[^"]*\.pdf"/g).length,22);
+ for(const bad of [undefined,"","http://exam.example/","javascript:alert(1)"])assert.equal((await visit("/fall26/exams/firehose",{FIREHOSE_EXAM_URL:bad})).headers.get("location"),"/fall26/exams");
+ const open=await (await visit("/fall26/exams",{FIREHOSE_EXAM_URL:exam})).text();
+ assert.match(open,/href="\/fall26\/exams\/firehose"/);assert.doesNotMatch(open,/Locked|secret/);
+ assert.equal((await visit("/fall26/exams/firehose",{FIREHOSE_EXAM_URL:exam})).headers.get("location"),exam);
+ const outside=await adapt({url:rewritten("/fall26/exams/firehose"),method:"GET",headers:{host:"test.vercel.app"}},{...env,FIREHOSE_EXAM_URL:exam},storage);
+ assert.equal(outside.headers.get("location"),null);assert.match(await outside.text(),/You are not logged in/);
+ for(const p of ["/fall26","/fall26/labs","/fall26/labs/bacon","/fall26/readings/design"])assert.match(await (await visit(p)).text(),/href="\/fall26\/exams"/);
+});
+
 test('readings: every exercise has an answer, every figure is served from here',async()=>{
  const {READING_PAGES}=await import('../lib/readings.mjs'),{LAB_PAGES}=await import('../lib/labs.mjs');
  const cookie=cookieOf(await enter()),get=(p,headers={})=>route(rewritten(p),{headers:{cookie,...headers}});

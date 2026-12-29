@@ -64,3 +64,4 @@
 .fh-complete { border-color: #1b6b2f; background: #e3f3e6; color: #14501f; }
 .fh-in-progress { border-color: #8a5a00; background: #fff3d6; color: #5c3c00; }
 .fh-read { margin: 2em 0; }
+.cs_page_body a[aria-disabled="true"] { color: #666; text-decoration: none; cursor: not-allowed; }

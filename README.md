@@ -33,6 +33,10 @@ Reference solutions are not in this repository, because it is public. `LAB_SOLUT
 
 `lib/progress.mjs` builds the Progress page and the list of everything that can be completed. `content/web/tracker.js` finds solved questions and test results in the browser, and joins them with one small private file per student in the Blob store. That file says only what is done; it never holds answers or code. The results are self-reported, so do not use them as grades.
 
+## Exams
+
+`lib/exams.mjs` builds the exam page. MIT's past exams are linked, not copied. Our own exam shows as locked until the server setting `FIREHOSE_EXAM_URL` holds its https address and the site is deployed again. Remove the setting to lock it again. The lock only hides the address, so set the permissions on the exam itself, too. Never commit the exam or its address: this repository is public.
+
 ## Deploy and run
 
 Runtime settings: FIREHOSE_INVITE_CODE (random at least 16 characters), independent FIREHOSE_SESSION_SIGNING_KEY (at least 32 characters), FIREHOSE_LOCAL_TEST_RATIO (1), and a connected PRIVATE Vercel Blob store (standard BLOB_READ_WRITE_TOKEN or supported OIDC). Never store these secrets in Git. Deploy on Node 22, no framework preset. Routes are gated by the server handler; do not put the payload in a public directory.
