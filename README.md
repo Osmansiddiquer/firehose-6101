@@ -4,10 +4,18 @@ Fundamentals of Programming (6.101), an independent course platform for the Fire
 
 ## What it includes
 
-- Genuine CAT-SOOP-rendered course interface; 15 licensed readings with 131 restored interactive practice controls and 46 independently derived practice checks. Other prompts support self-assessment. Input is saved locally in the browser.
+- Genuine CAT-SOOP-rendered course interface; 15 licensed readings with 131 exercises, all checked in the browser with explanations. Input is saved locally in the browser.
 - All 11 labs have independently written implementation guides, a local Python editor, autosave/export, and browser-based execution of the original publicly distributed tests using Pyodide.
 - Start lab transfers the official starter ZIP on demand from the course provider. No ZIP archives or student solutions are stored in this repository; a manual import fallback is available.
 - Invitation-only access and optional private server-side records of test outcomes. Student source and answers stay on the device. Local test ratio defaults to 1. Remote grading is not configured; private staff tests are not reproduced. The efficiency rule currently calibrated for image inversion uses machine-neutral operation growth, not wall-clock thresholds.
+
+## Editing the readings
+
+Each reading is a plain HTML file in `content/readings/`; changes show up without a build step. `content/media/` holds figures and videos, `content/answers.json` holds answers and explanations, and `content/grader/` checks the exercises where students write Python. The grader counts steps instead of timing, and rejects answers that do far more work than needed. The older `source-base/readings/`, `practice_controls.py`, `practice-controls.json` and `practice-keys.json` are only inputs to the original bundle and no longer affect the reading pages.
+
+Answers are sent to the browser so that checking works without a server. Treat these exercises as practice, not graded work.
+
+`npm run dev` starts a local copy. `npm test` runs the server and grader tests. `npm run test:browser` answers every exercise in Chromium (needs Playwright).
 
 ## Deploy and run
 

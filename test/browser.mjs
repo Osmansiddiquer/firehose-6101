@@ -1,0 +1,91 @@
+/* Drives the real site in Chromium: npm run test:browser. Set SHOTS=dir to keep screenshots.
+ * Answers every reading exercise with its reference answer, and a few with bad ones. */
+import {spawn} from "node:child_process";
+import {readFileSync} from "node:fs";
+import {createRequire} from "node:module";
+import assert from "node:assert/strict";
+
+const {chromium} = createRequire(import.meta.url)("playwright");
+const answers = JSON.parse(readFileSync(new URL("../content/answers.json", import.meta.url)));
+const port = 3917, site = `http://localhost:${port}`, shots = process.env.SHOTS;
+const server = spawn(process.execPath, ["scripts/dev.mjs"], {env: {...process.env, PORT: port}});
+await new Promise(resolve => server.stdout.once("data", resolve));
+const proxy = process.env.HTTPS_PROXY;
+const browser = await chromium.launch(proxy ? {proxy: {server: proxy, bypass: "localhost"}} : {});
+try {
+  const context = await browser.newContext({viewport: {width: 1100, height: 900}});
+  const problems = [];
+  const open = async () => {
+    const tab = await context.newPage();
+    tab.on("pageerror", e => problems.push(e.message));
+    return tab;
+  };
+  const page = await open();
+  await page.goto(site + "/fall26/readings/recursion2");
+  await page.fill("input[name=code]", "local-development-code");
+  await page.click("button");
+  const verdict = async (box, press = "[data-fh-check]") => {
+    await box.locator(press).click();
+    await box.locator(".fh-verdict").waitFor({timeout: 120000});
+    return box.locator(".fh-verdict").innerText();
+  };
+  const slugs = [...new Set(Object.keys(answers).map(k => k.split("/")[0]))];
+  const checkReading = async (page, slug) => {
+    await page.goto(`${site}/fall26/readings/${slug}`);
+    for (const [key, a] of Object.entries(answers).filter(([k]) => k.startsWith(slug + "/"))) {
+      const box = page.locator(`[data-fh-practice="${key.split("/")[1]}"]`);
+      await box.evaluate(node => { for (let p = node.parentElement; p; p = p.parentElement) if (p.tagName === "DETAILS") p.open = true; });
+      const kind = await box.getAttribute("data-fh-kind");
+      if (kind === "select") await box.locator("select").selectOption(a.values[0]);
+      else if (a.values) for (const v of a.values) await box.locator(`input[value="${v}"]`).check();
+      else await box.locator("[data-fh-answer]").fill(a.solution || a.answers[0]);
+      assert.equal(await verdict(box), "Correct.", key);
+      await box.getByText("View answer").click();
+      assert.ok((await box.locator(".fh-answer").innerText()).length > 10, key);
+    }
+    const bad = await page.$$eval(".cs_page_body img", async list => {
+      list.forEach(i => { i.loading = "eager"; });
+      await Promise.all(list.map(i => i.decode().catch(() => {})));
+      return list.filter(i => !i.naturalWidth).map(i => i.src);
+    });
+    assert.deepEqual(bad, [], slug);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, slug + " scrolls sideways");
+    console.log("ok", slug);
+  };
+  // Four tabs share the list of readings.
+  await Promise.all([1, 2, 3, 4].map(async () => {
+    const tab = await open();
+    while (slugs.length) await checkReading(tab, slugs.shift());
+    await tab.close();
+  }));
+  await page.goto(site + "/fall26/readings/recursion2");
+  const depth = page.locator('[data-fh-practice="tree_depth"]');
+  await page.waitForFunction(() => document.querySelector("#fh_tree_depth").value.includes("default=0"));
+  await depth.locator("textarea").fill("def tree_depth(t):\n    if not children(t): return 1\n    best = 0\n    for c in children(t):\n        if tree_depth(c) > best: best = tree_depth(c)\n    return best + 1");
+  assert.match(await verdict(depth), /too slow/);
+  if (shots) await depth.screenshot({path: shots + "/slow.png"});
+  const sum = page.locator('[data-fh-practice="tree_sum"]');
+  for (const [code, want] of [["def tree_sum(t):\n    return tree_sum(t)", /RecursionError/], ["def tree_sum(t):\n    while True: pass", /work limit/]]) {
+    await sum.locator("textarea").fill(code);
+    assert.match(await verdict(sum), want);
+  }
+  await sum.locator("textarea").fill("print('hi')");
+  await sum.getByRole("button", {name: "Run"}).click();
+  await sum.locator(".fh-output").waitFor();
+  assert.match(await sum.locator(".fh-output").innerText(), /hi/);
+  console.log("ok feedback");
+  if (shots) for (const [slug, sel] of [["recursion", "[data-calltree]"], ["graph_search", "#solution_fifteen"], ["functions", ".multistep"], ["inheritance", "#code-example-b1"], ["recursion2", ".fh-displaymath"], ["backtracking", ".fh-figure"]]) {
+    await page.goto(`${site}/fall26/readings/${slug}`, {waitUntil: "load"});
+    const spot = page.locator(sel).first();
+    if (sel !== "#code-example-b1" && await spot.getByText("Next →").count()) { await spot.getByText("Next →").click(); await spot.getByText("Next →").click(); }
+    await spot.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(500);
+    await page.screenshot({path: `${shots}/${slug}.png`});
+  }
+  await page.goto(site + "/fall26/readings/inheritance");
+  await page.locator("#code-example-b1 .fh-hl").first().waitFor();
+  assert.deepEqual(problems, []);
+} finally {
+  await browser.close();
+  server.kill();
+}

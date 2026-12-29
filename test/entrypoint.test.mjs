@@ -57,22 +57,32 @@ test("private Blob report save, list, read, recovery, deletion, cross-origin and
  await route(rewritten("/api/runs","id="+record.id),{method:"DELETE",headers});assert.equal(rows.size,0);
 });
 
-test('all reading exercises and standalone labs restored',async()=>{
- const {default:p}=await import('../lib/practice-data.mjs');
- const cookie=cookieOf(await enter());let count=0;
- for(const path of Object.keys(p.patches)){
-  const r=await route(rewritten(path),{headers:{cookie}});const h=await r.text();assert.equal(r.status,200);
-  count+=(h.match(/data-fh-practice=/g)||[]).length;assert.match(h,/\/assets\/practice\.js/);assert.match(h,/data-fh-save/);
+test('readings: every exercise has an answer, every figure is served from here',async()=>{
+ const {READING_PAGES}=await import('../lib/readings.mjs');
+ const cookie=cookieOf(await enter()),get=(p,headers={})=>route(rewritten(p),{headers:{cookie,...headers}});
+ const answers=await (await get('/assets/reading-answers.json')).json();
+ const seen=[];
+ assert.equal(Object.keys(READING_PAGES).length,15);
+ for(const path of Object.keys(READING_PAGES)){
+  const r=await get(path),h=await r.text(),slug=path.split('/').pop();assert.equal(r.status,200);
+  assert.match(h,/CC BY-SA 4\.0/);assert.doesNotMatch(h,/\{\{\w+\}\}/);assert.doesNotMatch(h,/<(?:img|source)[^>]+src="https?:/);
+  for(const [,q] of h.matchAll(/data-fh-practice="(\w+)"/g))seen.push(slug+'/'+q);
+  for(const [,src] of h.matchAll(/(?:src|href)="(\/media\/[^"]+)"/g))assert.equal((await get(src)).status,200,src);
  }
- assert.equal(count,131);
- const h=await (await route(rewritten('/fall26/readings/environment_model'),{headers:{cookie}})).text();
- for(const re of [/<textarea[^>]*id="fh_q000000"/,/<input[^>]*id="fh_q000001"/,/<select[^>]*id="fh_q000010"/,/type="radio"[^>]*id="fh_scoping1_0"/,/type="checkbox"[^>]*id="fh_append_aliases_0"/,/<textarea[^>]*id="fh_q000015"[^>]*data-fh-code/])assert.match(h,re);
+ assert.deepEqual(seen.sort(),Object.keys(answers).sort());assert.equal(seen.length,131);
+ for(const [k,a] of Object.entries(answers)){assert.ok(a.explain,k);assert.ok(a.solution||a.answers?.length||a.values?.length,k);}
+ assert.equal((await route(rewritten('/media/graph_search/words.txt'))).headers.get('content-type'),'text/html; charset=utf-8');
+ assert.equal((await get('/media/../answers.json')).status,400);
+ const part=await get('/media/graph_search/ff_0.mp4',{range:'bytes=0-1'});assert.equal(part.status,206);assert.equal((await part.arrayBuffer()).byteLength,2);
+ assert.match((await get('/reading-runner')).headers.get('content-security-policy'),/^sandbox allow-scripts;/);
+});
+test('lab pages have a guide and an editor',async()=>{
+ const {default:p}=await import('../lib/practice-data.mjs');const cookie=cookieOf(await enter());
  for(const lab of Object.keys(p.downloads)){
   const h=await (await route(rewritten('/fall26/labs/'+lab),{headers:{cookie}})).text();
-  for(const re of [/data-lab-guide/,/data-editor/,/data-start-lab/,/data-export-code/])assert.match(h,re);assert.ok(h.length>15000);
+  for(const re of [/data-lab-guide/,/data-editor/,/data-start-lab/,/data-export-code/])assert.match(h,re);
  }
  assert.equal(Object.keys(p.downloads).length,11);assert.equal((await route(rewritten('/api/starter-zip','lab=image_processing'))).status,401);
- const keys=await (await route(rewritten('/assets/practice-keys.json'),{headers:{cookie}})).json();assert.equal(keys['environment_model/q000001'].answers[0],'1');assert.equal(Object.keys(keys).length,46);
 });
 test('starter relay is allowlisted, session gated and streams large responses',async()=>{
  const cookie=cookieOf(await enter());const big=Buffer.alloc(6812775);big[0]=80;big[1]=75;let calls=0;

@@ -1,0 +1,664 @@
+<center><h1 class="cs_content_header">Coding Style</h1></center>
+<div><div>
+<center><h1 class="cs_content_header">Style</h1></center>
+<h2>Table of Contents</h2><ul><li><a href="#_introduction">1) Introduction</a></li><li><a href="#_guidelines">2) Guidelines</a></li><ul><li><a href="#_don_t_repeat_yourself">2.1) Don't Repeat Yourself</a></li><ul><li><a href="#_the_rule_of_three">2.1.1) The Rule of Three</a></li><li><a href="#_boolean_laundering">2.1.2) Boolean Laundering</a></li></ul><li><a href="#_names_matter">2.2) Names Matter</a></li><ul><li><a href="#_concise_descriptive_names">2.2.1) Concise, Descriptive Names</a></li><li><a href="#_magic_numbers">2.2.2) Magic Numbers</a></li><li><a href="#_one_purpose_for_each_variable">2.2.3) One Purpose For Each Variable</a></li></ul><li><a href="#_documentation_matters">2.3) Documentation Matters</a></li><ul><li><a href="#_docstrings">2.3.1) Docstrings</a></li><li><a href="#_comments">2.3.2) Comments</a></li><li><a href="#_commented_out_code">2.3.3) Commented-out Code</a></li></ul><li><a href="#_generality_wins">2.4) Generality Wins</a></li><ul><li><a href="#_avoid_superfluous_special_cases">2.4.1) Avoid Superfluous Special Cases</a></li><li><a href="#_special_cases_for_the_sake_of_efficiency">2.4.2) Special Cases for the Sake of Efficiency</a></li></ul><li><a href="#_plan_for_change">2.5) Plan for Change</a></li><ul><li><a href="#_avoid_monolithic_functions">2.5.1) Avoid Monolithic Functions</a></li><li><a href="#_store_local_information_locally">2.5.2) Store Local Information Locally</a></li><li><a href="#_return_results_don_t_print_them">2.5.3) Return Results, Don't Print Them</a></li></ul></ul><li><a href="#_running_pylint">3) Running Pylint</a></li></ul>
+<h2 class="cs_section_title">1) Introduction<a class="cs_permalink" href="#_introduction">§</a></h2>
+<p>People often refer to "good style" when talking about programs/code, but,
+interestingly, that word can mean a lot of different things depending on
+context.  In this document, we'll try to explain what "good style" means in the
+context of 6.101, as well as provide some suggestions for incorporating
+elements of "good style" into your own programs.</p>
+<p>One notion of style relates to detailed character-by-character decisions about
+how code is <em>formatted</em>, like how much whitespace to use when indenting, where
+parentheses should go, etc.  The Python Software Foundation does publish/maintain
+an official style guide called <a href="https://www.python.org/dev/peps/pep-0008/" rel="noreferrer">PEP 8</a>, and this convention is probably the most widely-used
+style convention for Python code, so it's not a bad idea to get into the habit
+of following those guidelines.</p>
+<p>That said, while formatting conventions are perhaps worth knowing and caring about,
+we are not going to focus on them in 6.101.
+You are welcome to put your parentheses wherever you like, and choose your own indentation level,
+so long as your programs still work.</p>
+<p>But we <em>will</em> be concerned with style from a higher-level
+perspective that focuses on how your code is <em>structured</em>, rather than how it
+is <em>formatted</em>.  So rather than focusing on writing code that <em>looks</em> pretty,
+we'll focus on writing code that is as easy to read, write, understand, and
+debug as possible.</p>
+<h2 class="cs_section_title">2) Guidelines<a class="cs_permalink" href="#_guidelines">§</a></h2>
+<p>What constitutes good style and good design is, in some ways, a subjective
+question, and it depends somewhat on the particular program you're trying to
+write.  However, what follows are some more-or-less general guidelines, each of
+which is detailed in a following section.  While there may be reasons not to
+follow some of this advice in particular cases, they are generally good things
+to keep in mind when writing code.</p>
+<ul>
+<li><strong>Don't Repeat Yourself (DRY)</strong>:
+Avoid multiple fragments of code that describe redundant logic.</li>
+<li><strong>Names Matter</strong>:
+Choose concise, descriptive names for functions, parameters, and other
+variables.</li>
+<li><strong>Documentation Matters</strong>:
+Use docstrings and comments to describe assumptions and document
+non-obvious features of the code.</li>
+<li><strong>Generality Wins</strong>:
+Define logic, functions, and programs as generally as possible.</li>
+<li><strong>Plan for Change</strong>:
+Where possible, make programs that are (relatively) easy to change, should
+the need arise.</li>
+</ul>
+<p>Following these guidelines will help you to:</p>
+<ul>
+<li>improve the readability of your code (other people <em>will</em> read your code, even if those other people are all either 6.101 staff or future versions of yourself)</li>
+<li>reduce the number of errors in your code, and make it easier to spot/fix them</li>
+<li>make it easier to make changes to your program if you need to</li>
+<li>minimize the amount of code you write (the less code we have, the fewer opportunities there are for bugs!)</li>
+</ul>
+<p>Note that you do not need to come up with a stylistically perfect design on
+your first try!  Designing for style takes time, experience, and practice.
+When starting, it is likely a good idea to get things to work first, but to
+keep an eye out for opportunities to improve stylistically as you're working
+(and after you are "done"), and to be open to making changes that improve the
+style of your code.  This kind of iterative approach of successively refining a
+program can be really productive; and, with more time and experience, you will
+be able to "see" more of these stylistic improvements even before implementing
+a first solution, and your plans will start to include these ideas from the
+get-go.</p>
+<p>With that in mind, let's explore some of these ideas in a bit more detail.</p>
+<h3 class="cs_section_title">2.1) Don't Repeat Yourself<a class="cs_permalink" href="#_don_t_repeat_yourself">§</a></h3>
+<p>Modern text editors have a nice feature called copy/paste, which makes it easy
+to duplicate a piece of code you've already written.  It may often be tempting
+to do this when you encounter a problem that is similar to another problem
+you've already solved (the voice in your head says, <em>Hey!  I've already written
+something that's almost right here; let's just copy/paste the code, tweak it a
+little bit, and then we've solved the new problem!</em>).  Every experienced
+developer has heard this <a href="https://en.wikipedia.org/wiki/Siren_(mythology)" rel="noreferrer">Siren
+song</a> before, but it's important to avoid this temptation.</p>
+<p>The main fundamental risk that is intrinsic to duplicated code is that, if you
+have identical code (or very similar code) in multiple places in your program,
+then noticing an error (or some other opportunity for improvement) in one copy
+requires making appropriate changes to <em>all</em> copies.  Not only is this a pain,
+but it's really easy to forget to make the change in one or more of the copies,
+and it introduces the possibility that the change is made incorrectly in one or
+more of the copies.</p>
+<p>You should avoid duplication of code like you would avoid crossing the street
+without looking. Copy/paste is an enormously tempting programming tool, and you
+should feel a frisson of danger run down your spine every time you use it. The
+longer the chunk of code is that you're copying, the riskier it is.</p>
+<p>Keeping an eye out for duplicated code as you're writing code (as well as
+after), and rearranging things to reduce the amount of code that is duplicated,
+can save a lot of trouble later on.</p>
+<h4 class="cs_section_title">2.1.1) The Rule of Three<a class="cs_permalink" href="#_the_rule_of_three">§</a></h4>
+<p>Not all code duplication comes from copy/paste, though.  Some cases of
+duplicated code arise from manually typing the same (or very similar) things
+multiple times.</p>
+<p>If you find yourself re-writing the same short expression over and over, that
+might be a good sign that you can store that in a variable as an intermediate
+result, or construct a loop to repeatedly compute related values.   Along those
+same lines, if you find yourself copy/pasting a block of code to compute a
+result, that might be an opportunity to define a "helper" function for that
+behavior, and to call that function multiple times rather than duplicating the
+same structure multiple times.</p>
+<p>Some people follow the "rule of three" (if a piece of code or a computation is
+repeated three or more times, abstract that computation into a function or a
+loop).  That's a reasonable approach for small pieces of code, but a better
+approach for larger chunks might be the rule of <em>two</em>.</p>
+<h4 class="cs_section_title">2.1.2) Boolean Laundering<a class="cs_permalink" href="#_boolean_laundering">§</a></h4>
+<p>One specific case where repeated code often shows up is so-called "Boolean
+laundering," which is perhaps best demonstrated by example.  Consider the
+following piece of code:</p>
+<pre><code class="language-py">def is_negative(x):
+    if (x &lt; 0) == True:
+        return True
+    else:
+        return False
+</code></pre>
+<p>It may not look like it since each line is actually unique, but there is
+actually an awful lot of redundancy in this little example.  Let's look a
+little closer and see how we could achieve the same result in a clearer and
+more efficient way.</p>
+<p>Importantly, the expression <code>x &lt; 0</code> will always evaluate to a <code>Boolean</code>, so it
+will either be <code>True</code> or <code>False</code>.  If it is <code>True</code>, then we will enter the
+first block of the conditional (since <code>True == True</code> evaluates to <code>True</code>), and,
+if not, then we will enter the second block of the conditional (since
+<code>False == True</code> evaluates to <code>False</code>).</p>
+<p>If the parenthesized portions of that last sentence sounded a little
+silly/redundant to you, that's a good sign, as we're perhaps already seeing one
+place to improve the code above.  Because <code>x &lt; 0</code> is a Boolean,
+<code>(x &lt; 0) == True</code> will always evaluate to exactly the same thing as <code>x &lt; 0</code>.
+So we could rewrite this function as follows:</p>
+<pre><code class="language-py">def is_negative(x):
+    if x &lt; 0:
+        return True
+    else:
+        return False
+</code></pre>
+<p>This is progress!  We've removed a bit of redundant computation.  But, it turns
+out that we can go quite a bit further.  Remember that <code>x &lt; 0</code> will evaluate to
+a Boolean, so it will either evaluate to <code>True</code> or to <code>False</code>.  In the case
+where it evaluates to <code>True</code>, we enter the first block of the conditional and
+return <code>True</code>; and, if not, we enter the second branch and instead return
+<code>False</code>. So, in fact, we could write the following:</p>
+<pre><code class="language-py">def is_negative(x):
+    return x &lt; 0
+</code></pre>
+<p>which is much simpler and clearer.</p>
+<p>Boolean laundering happens whenever you do a <code>if</code> test and return (or set a variable to) simply <code>True</code> or <code>False</code>.
+Does the following function have boolean laundering in it?</p>
+<pre><code class="language-py">def is_odd(x):
+    if x % 2 == 0:
+        return False
+    else:
+        return True
+</code></pre>
+<p>Yes, it does -- because we can just negate the <code>if</code> test to flip the return statements around:</p>
+<pre><code class="language-py">def is_odd(x):
+    if x % 2 != 0:
+        return True
+    else:
+        return False
+</code></pre>
+<p>And then we recognize the same pattern as <code>is_negative()</code> above, where the <code>if</code> test is exactly the boolean value we want to return.  So we should eliminate the boolean laundering by just returning the value of that expression:</p>
+<pre><code class="language-py">def is_odd(x):
+    return x % 2 != 0:
+</code></pre>
+<h3 class="cs_section_title">2.2) Names Matter<a class="cs_permalink" href="#_names_matter">§</a></h3>
+<p>Choosing good names for functions, parameters, and other variables will help
+make your code much easier to understand.  Names of functions should describe
+what they do, and variable names should describe what they represent.  Single
+letter names are okay in some situations, but use such names sparingly.</p>
+<h4 class="cs_section_title">2.2.1) Concise, Descriptive Names<a class="cs_permalink" href="#_concise_descriptive_names">§</a></h4>
+<p>There is a lot of freedom in choosing variable names in the programs you write,
+but it is a good idea to try to balance choosing descriptive variable names
+with choosing short variable names that are reasonably easy to type.</p>
+<p>Avoid single-character variable names entirely except where they are easily understood by convention.
+For example, <code>x</code> and <code>y</code> make sense for Cartesian coordinates, and <code>i</code> and <code>j</code> as integer variables for indexing into lists.
+But if your code is full of variables like <code>e</code>, <code>f</code>, <code>g</code>, and <code>h</code>, because you're just picking them from the alphabet, then it will be incredibly hard to read.</p>
+<p>Lazy generic names like <code>tmp</code>, <code>temp</code>, and <code>data</code> should also be avoided.
+Many variables are temporary, and technically every
+variable is a type of data, so those names do not mean anything.  It is better
+to use a longer, more descriptive name, so that your code reads clearly by
+itself.  It is also generally a good idea to avoid abbreviations, since, while
+their meanings may be evident to you, they may not be to someone else.</p>
+<p>Good, descriptive variable names make it easier to understand code at a glance.
+For example, it takes a while to figure out what the following program does,
+primarily because of poorly chosen names:</p>
+<pre><code class="language-py">def a(x):
+     return 2 * A * x
+
+def b(x):
+    return A * x**2
+
+def c(x):
+    return 4 * b(x)
+
+def d(x):
+    return 4/3 * A * x**3
+</code></pre>
+<p>Its readability could be drastically improved by choosing variable names more
+carefully:</p>
+<pre><code class="language-py">def circle_circumference(radius):
+     return 2 * PI * radius
+
+def circle_area(radius):
+    return PI * radius**2
+
+def sphere_surface_area(radius):
+    return 4 * circle_area(radius)
+
+def sphere_volume(radius):
+    return 4/3 * PI * radius**3
+</code></pre>
+<p>Of course, it is possible to go too far in the direction of descriptive
+variable names.  The following code, which borders on the absurd, is maybe even
+more difficult to decipher than the first example:</p>
+<pre><code class="language-python">def circumference_of_a_circle_given_its_radius(the_radius_of_the_shapes_for_which_we_want_to_compute_values):
+     return 2 * the_ratio_between_the_circumference_and_the_diameter_of_a_circle * the_radius_of_the_shapes_for_which_we_want_to_compute_values
+
+def area_of_a_circle_given_its_radius(the_radius_of_the_shapes_for_which_we_want_to_compute_values):
+    return the_ratio_between_the_circumference_and_the_diameter_of_a_circle * the_radius_of_the_shapes_for_which_we_want_to_compute_values**2
+
+def surface_area_of_a_sphere_given_its_radius(the_radius_of_the_shapes_for_which_we_want_to_compute_values):
+    return 4 * area_of_a_circle_given_its_radius(the_radius_of_the_shapes_for_which_we_want_to_compute_values)
+
+def volume_of_a_sphere_given_its_radius(the_radius_of_the_shapes_for_which_we_want_to_compute_values):
+    return 4/3 * the_ratio_between_the_circumference_and_the_diameter_of_a_circle * the_radius_of_the_shapes_for_which_we_want_to_compute_values**3
+</code></pre>
+<p>Interestingly, Python will happily run any of these pieces of code, and the
+results will be the same if we call any of the functions!  But it's important
+to write programs not only with an eye toward correctness, but also with an eye
+toward clarity; one of these is far easier to understand than the others.</p>
+<h4 class="cs_section_title">2.2.2) Magic Numbers<a class="cs_permalink" href="#_magic_numbers">§</a></h4>
+<p>Whenever possible, you should avoid the use of hard-coded constant values,
+often called "<a href="https://en.wikipedia.org/wiki/Magic_number_(programming)#Unnamed_numerical_constants" rel="noreferrer">Magic Numbers</a>" because they show up out of nowhere with no
+explanation, as if by magic.  Magic numbers can make your code more prone to
+bugs, as well as more difficult to read and understand.</p>
+<p>For example, the following piece of code has a magic number in it:</p>
+<pre><code class="language-py">def total_cost(raw_cost):
+    return raw_cost * 1.0625
+</code></pre>
+<p>Here, it's really not clear what <code>1.0625</code> means.  One way to clear this up
+would be with a comment describing the nature of that number, but
+if that number shows up in multiple places, a far better way is to declare that
+number as a named variable with a <a href="#_names_matter">good, clear name</a>, and to
+refer to it by that name instead.</p>
+<p>In this case, making that kind of change might lead to the following code:</p>
+<pre><code class="language-py">MASSACHUSETTS_TAX_RATE = 1.0625
+
+def total_cost(raw_cost):
+    return raw_cost * MASSACHUSETTS_TAX_RATE
+</code></pre>
+<p>This kind of a change has a few advantages over using a magic number.  Among
+other things:</p>
+<ul>
+<li>
+<p>A number is less readable than a name.  It's more difficult to glance at the
+first version of this function and understand its purpose.</p>
+</li>
+<li>
+<p>Constants may need to change in the future.  Using a named variable instead of
+repeating a magic number makes it easier to respond to those kinds of changes
+in the future.</p>
+</li>
+<li>
+<p>Constants may depend on other constants!  In fact, some magic numbers are the
+result of computations <em>done by hand by a programmer</em> and involving other
+magic numbers.  Code is far clearer and more adaptable if we represent these
+numbers as named variables, and if we compute the related constants using
+explicit expressions in terms of other variables.</p>
+</li>
+</ul>
+<p>It's perhaps also worth noting that if you have multiple magic numbers in your
+code, and those numbers are related to each other in some way, it may make
+sense to store them in a list or a dictionary, rather than storing each as its
+own variable.</p>
+<p>Constants are often named using all uppercase letters, like <code>MASSACHUSETTS_TAX_RATE</code> or <code>PI</code>, to distinguish them from actually-changing variables, which are conventionally lowercase.
+But this convention isn't essential; what matters most is giving a clear, understandable name.</p>
+
+<p>After reading this section, you may ask yourself: <em>What about things like <span class="fh-math"><math display="inline"><mrow><mi>π</mi></mrow></math></span>
+or the gravitational constant, that I know will never change?  Surely that's
+fine to hard-code, since it's definitely not going to change...</em></p>
+<p>While you are right that the value associated with <span class="fh-math"><math display="inline"><mrow><mi>π</mi></mrow></math></span> is not ever going to
+change, there are still at least a few reasons to prefer using a named variable
+to refer to <span class="fh-math"><math display="inline"><mrow><mi>π</mi></mrow></math></span>, as opposed to referring to it by value:</p>
+<ul>
+<li>
+<p>As with certain other magic numbers, <span class="fh-math"><math display="inline"><mrow><mi>π</mi></mrow></math></span> is complicated to express, so
+repeating it multiple times may actually provide an opening for bugs to sneak
+into your code.  For example, perhaps I put <code>3.141592653589793238462</code> in one
+part of my code, but <code>3.141592853589793238462</code> in another place.  Not only is
+there a bug there (the two values are actually different), but it's an
+extraordinarily difficult bug to detect.</p>
+</li>
+<li>
+<p>Along those same lines, hard-coding these values can make it difficult to
+detect when you've used the wrong magic number in a given expression,
+particularly when you have multiple magic numbers in your code.</p>
+</li>
+<li>
+<p>Depending on how complicated these values are, they can clutter the code.
+For example, which of the following two expressions is easier to glance at
+and understand? <code>3.141592653589793238462*r**2</code>, or <code>PI*r**2</code>?</p>
+</li>
+<li>
+<p>It may not seem like it, but these values actually also encode other
+assumptions we're making, which may change later.  For example, encoded in
+that magic number is the degree of precision we use to represent it; if I
+wanted to change that later, I would need to change it in multiple places.</p>
+</li>
+</ul>
+
+<p>It is also important to keep in mind, when refactoring code to remove magic
+numbers, that some names are better than others.  For example, the following is
+not any more useful than using <code>7</code> as a magic number:</p>
+<pre><code class="language-py">seven = 7
+</code></pre>
+<p>but the following could be useful:</p>
+<pre><code class="language-py">days_per_week = 7
+cards_in_hand = 7
+max_number_of_players = 7
+</code></pre>
+
+<p>This is also especially relevant for looping variables that aren't simply
+counters.  While it can be tempting to use generic one-character names for
+any looping variables, it is often possible to clarify things by using more
+descriptive names.  For example, which of the following two pieces of code is
+easier to read?</p>
+<pre><code class="language-py">def longest_word_in_file(fname):
+    longest = 0
+    with open(fname) as f:
+        for i in f:
+            for j in i.split():
+                if len(j) &gt; longest:
+                    longest = len(j)
+    return longest
+</code></pre>
+<pre><code class="language-py">def longest_word_in_file(fname):
+    longest = 0
+    with open(fname) as f:
+        for line in f:
+            for word in line.split():
+                if len(word) &gt; longest:
+                    longest = len(word)
+    return longest
+</code></pre>
+<h4 class="cs_section_title">2.2.3) One Purpose For Each Variable<a class="cs_permalink" href="#_one_purpose_for_each_variable">§</a></h4>
+<p>In general, within each function or module, distinct logical entities should
+be given distinct names.  It is generally a bad idea to reuse the same name
+to mean different things within a single function, for example.</p>
+<p>As a general rule, don't reuse parameters, and don't reuse variable names.
+Variables are not a scarce resource in Python, so you can/should introduce them
+freely, give them good names, and just stop using them when you stop needing
+them.</p>
+<p>In general, someone reading your code will likely be confused if a name that
+used to mean one thing suddenly starts meaning something different a few lines
+later (or if the name of a parameter is reused within the body of a function to
+mean something else).</p>
+<p>An important special case of this rule: avoid reusing Python <a href="https://docs.python.org/3/reference/lexical_analysis.html#keywords" rel="noreferrer">keywords</a> or <a href="https://docs.python.org/3/library/stdtypes.html" rel="noreferrer">built-in names</a>.
+Never use <code>list</code> as a variable name, for example, because <a href="https://docs.python.org/3/library/stdtypes.html#lists" rel="noreferrer"><code>list()</code></a> is already built into Python as the way to construct a list.
+If you change its meaning in your code, other programmers will be confused (or introduce bugs).</p>
+<h3 class="cs_section_title">2.3) Documentation Matters<a class="cs_permalink" href="#_documentation_matters">§</a></h3>
+<p>The kindest thing you can do for future people reading your code (which
+includes not only your 6.101 staff, but also your future self!) is to document
+your code, and to do so judiciously.</p>
+<p>In Python, there are at least two different types of documentation (docstrings
+and comments), which we'll discuss in more detail below.  While these
+structures can, in some sense, be used interchangeably, they are often used for
+different things in practice.</p>
+<p>Good documentation should not only make the code easier to understand (by
+documenting non-obvious features of the code), but also safer against bugs
+(because important assumptions have also been documented).</p>
+<h4 class="cs_section_title">2.3.1) Docstrings<a class="cs_permalink" href="#_docstrings">§</a></h4>
+<p>One important kind of documentation is a <a href="https://www.python.org/dev/peps/pep-0257/" rel="noreferrer">docstring</a>,
+which is a regular Python string on the first line of a function, and which
+serves as documentation for that function (classes and modules can also have
+docstrings, but here we'll focus on functions).  While any string is fine, it
+is conventional to use triple-quotes (<code>"""</code>) around docstrings, even for
+one-line docstrings.</p>
+<p>Here is a function with a (relatively) useful docstring:</p>
+<pre><code class="language-py">def zeller(year, month, day):
+    """
+    Compute the day of the week on which a particular date fell.
+
+    Uses Zeller's algorithm to compute the result
+        (see https://en.wikipedia.org/wiki/Zeller%27s_congruence)
+
+    Parameters:
+     * year (int) : the year of interest; requires year != 0; negative values
+         correspond to years BC, and positive values to years AD.
+
+     * month (int) : the month of interest; requires 1&lt;=month&lt;=12; January is
+         represented by 1, and December by 12
+
+     * day (int) : the day of interest, taken as a 1-indexed value within
+         the given month; must be a day that exists within the given month
+
+    Returns:
+      A 1-character string representing the day of the week on which the given
+      date fell:
+        * 'M' for Monday
+        * 'T' for Tuesday
+        * 'W' for Wednesday
+        * 'R' for Thursday
+        * 'F' for Friday
+        * 'S' for Saturday
+        * 'U' for Sunday
+    """
+    # code here ...
+</code></pre>
+<p>Docstrings are an important type of documentation, as they are used to document
+not only the behavior/purpose of the function/module/class, but also
+assumptions about the inputs and outputs.  Docstrings are also used internally
+by Python; they are stored as an attribute called <code>__doc__</code> inside the object,
+and they are displayed when a user invokes the <code>help</code> function on the object.
+For example, <code>print(zeller.__doc__)</code> would print the docstring, and
+<code>help(zeller)</code> would display the docstring.</p>
+<p>The example above provides a lot of useful information about that function.  By
+contrast, the following docstring (for the same function) is not quite as
+useful:</p>
+<pre><code class="language-py">def zeller(year, month, date):
+    """Return the day of the week."""
+    # code here ...
+</code></pre>
+<p>While we aren't going to care too much about the particular formatting of these
+docstrings (there are many different conventions), including them is really
+important from a stylistic perspective, and the best docstrings will generally
+contain:</p>
+<ul>
+<li>a brief one-sentence description of the function's behavior</li>
+<li>if necessary, a longer description of the behavior</li>
+<li>a description of inputs (including types as well as any other expectations about those values)</li>
+<li>a description of effects (including return value/type, any exceptions that might be raised, or other side effects of the function such as mutating inputs, printing to the terminal, or producing graphics or sound)</li>
+</ul>
+<h4 class="cs_section_title">2.3.2) Comments<a class="cs_permalink" href="#_comments">§</a></h4>
+<p>Inline comments can also be useful, particularly when they describe aspects of
+the code that are not obvious.  It is often reasonable to assume that the
+reader can figure out <em>what</em> the code does; it is more useful to explain <em>why</em>
+(though in the case of really non-standard structures or design decisions, it
+is good to leave a comment explaining how that structure accomplishes its task,
+in addition to your justification for structuring things that way).</p>
+<p>As you are writing code, you should document the pieces of the code that are
+non-obvious, but let the code speak for itself where it can.</p>
+<p>Some comments are not useful at all.  For example, direct translations of code
+into English do nothing to improve understanding.
+Don't do this:</p>
+<pre><code class="language-py">v = 5  # set v to 5
+while n != 1:  # test whether n is 1
+    i += 1  # increment i
+    mylist.append(n)  # add n to mylist
+</code></pre>
+<p>You should assume that the reader knows Python and doesn't need you to explain the literal behavior of the code.
+Instead, use comments to <em>add</em> information that isn't already there.
+The following comments all provide useful information that does not otherwise exist in the code:</p>
+<pre><code class="language-py">velocity = 5  # meters / second
+
+sum = n*(n+1)/2  # Gauss's formula for the sum of 1...n
+
+# here we're using the approximation that sin(x) ~= x when x is small
+moon_diameter_meters = moon_distance_meters * apparent_angle_radians
+</code></pre>
+<p>And the comments in the following function describe high-level organization
+that may not be apparent from the code itself:</p>
+<pre><code class="language-py">def flatten_list(input_list):
+    """
+    Create a new "flat" list from a nested list.
+
+    For example:
+        &gt;&gt;&gt; flatten_list([1, 2, [3, [4, [[[5]]]], 6, [7, 8]], 9])
+        [1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+    Parameters:
+     * input_list (list): a list of elements, possibly containing
+         arbitrarily-nested lists
+
+    Returns:
+      A list containing all of the non-list elements from the given input_list,
+      but with any nesting of lists removed.
+    """
+    # make a (shallow) copy to avoid accidentally mutating input_list
+    flat_list = input_list[:]
+    while True:
+        for ix, element in enumerate(flat_list):
+            if isinstance(element, list):
+                # break out of the for loop, to update flat_list
+                break
+        else:
+            # if we're here, we did not break out of the for loop (i.e., we did
+            # not find a list inside of flat_list), so we are done!
+            return flat_list
+
+        # because of the for/else structure, if we reach this point, we found a
+        # nested list (ix contains the index of the nested list within
+        # flat_list, and element contains the list itself).  So we'll replace
+        # that list with its contents.
+        flat_list[ix:ix+1] = element
+    return flat_list
+</code></pre>
+
+<p>Good variable names can reduce the need for certain kinds of comments.  For
+example, choosing the second of the following variable names is preferred, and
+makes the comment from the first version unnecessary:</p>
+<pre><code class="language-py">n = 60*60*24  # number of seconds in a day
+</code></pre>
+<pre><code class="language-py">seconds_per_day = 60*60*24
+</code></pre>
+<h4 class="cs_section_title">2.3.3) Commented-out Code<a class="cs_permalink" href="#_commented_out_code">§</a></h4>
+<p>During the development process, it is common to "comment out" various sections
+of code while working, in order to try new things or to help with debugging.</p>
+<p>This is a really great thing to do, and you should definitely do it!  But, when
+your code is ready (in our context, this means ready to be submitted to the web
+site; in other contexts, it might mean that it's ready to be released to the
+world), you should remove sections of unused code that have been commented out.</p>
+<h3 class="cs_section_title">2.4) Generality Wins<a class="cs_permalink" href="#_generality_wins">§</a></h3>
+<p>It is best to define functions and programs generally where possible, and to
+handle specific cases by providing the proper inputs to the function.</p>
+<p>For example, the <code>square</code> function is not defined in the <code>math</code> module, nor is
+<code>cube</code>.  This is because they are both specific cases for the <code>pow</code> function
+(exponentiation), which <em>is</em> in the <code>math</code> module.</p>
+<p>Writing a single general-purpose function results in code that is easier to
+read, write, and debug, in part because it helps to avoid the duplicate code
+that often results from creating several specific (but related) functions.</p>
+<h4 class="cs_section_title">2.4.1) Avoid Superfluous Special Cases<a class="cs_permalink" href="#_avoid_superfluous_special_cases">§</a></h4>
+<p>Programmers are often tempted to write special code to deal with what seem like
+special cases (parameters that are 0, for example, or empty lists, or empty
+strings).  However, it is often the case that an existing general procedure, or
+a slight variation thereof, could handle the task just as well.</p>
+<p>For example, consider the following piece of code, designed to return the
+length of the longest string in its input:</p>
+<pre><code class="language-py">def longest_string_length(words):
+    if len(words) == 0:
+        return 0
+
+    longest = 0
+    for word in words:
+        if len(word) &gt; longest:
+            longest = len(word)
+    return longest
+</code></pre>
+<p>If we look closely at this function, we find that the first <code>if</code> statement is
+unnecessary.  The function would behave the same way, with or without it: if
+the words list is empty, then the <code>for</code> loop simply does nothing, and <code>0</code> is
+returned anyway.  As such, it would be better to omit that first <code>if</code> statement
+altogether.</p>
+<p>This issue is also especially relevant in recursive functions, which we will discuss a lot in this course.
+It can be tempting to define more base cases than are actually necessary.  For example,
+consider the following function, designed to compute the sum of all elements in
+a list recursively:</p>
+<pre><code class="language-py">def sum_all(values):
+    if len(values) == 0:
+        return 0
+    elif len(values) == 1:
+        return values[0]
+    else:
+        return values[0] + sum_all(values[1:])
+</code></pre>
+<p>The first two cases (for length-0 and length-1 lists) are base cases; the last case, the <code>else</code>, is the recursive case.
+But it turns out that the recursive case would also handle the length-1 case just fine!
+So that length-1 case is unnecessary, and we could instead have only included the first base case, for length-0 lists.</p>
+
+<p>If you find yourself writing an if statement for a special case, stop what
+you're doing, and think about the general-case code, either to confirm that it
+can actually already handle the special case you're worrying about (which is
+often true!), or try to think of a way to make your general case handle that
+special case as well.</p>
+<p>Writing broader, general-case code pays off. It results in shorter functions,
+which is easier to understand and has fewer places for bugs to hide, and it is
+also likely to be safer from bugs because it makes fewer assumptions about the
+values it is working with.</p>
+<h4 class="cs_section_title">2.4.2) Special Cases for the Sake of Efficiency<a class="cs_permalink" href="#_special_cases_for_the_sake_of_efficiency">§</a></h4>
+<p>Programmers often justify handling special cases separately with a belief that
+it increases the overall performance of the method, by returning a hardcoded
+answer for a special case right away.  For example, when writing a sort
+algorithm, it can be tempting to check whether the size of the list is 0 or 1
+at the very start of the method, since you can then return immediately with no
+need to sort at all.  Or if the size is 2, just do a comparison and a possible
+swap.</p>
+<p>These optimizations might indeed make sense, but it is a good idea only to
+implement such things when you have evidence that they would actually make an
+appreciable difference in the speed of the program.</p>
+<p>Continuing the example from above, if our sorting method is almost never called
+with these special cases, then adding code for them just adds complexity,
+overhead, and hiding-places for bugs, without any practical improvement in
+performance.  As a general rule, you should try to write a clean, simple,
+general-case algorithm first, and optimize it later, only if it would actually
+help.</p>
+<p>To quote <a href="https://en.wikipedia.org/wiki/Donald_Knuth" rel="noreferrer">Donald Knuth</a>:</p>
+<blockquote>
+<p>"We should forget about small efficiencies, say about 97% of the time:
+premature optimization is the root of all evil. Yet we should not pass up our
+opportunities in that critical 3%"</p>
+</blockquote>
+<h3 class="cs_section_title">2.5) Plan for Change<a class="cs_permalink" href="#_plan_for_change">§</a></h3>
+<p>Oftentimes, when writing programs, you may find that the requirements for the
+program you're writing may change (or you may find that the problem you
+<em>actually</em> wanted to solve isn't the one solved by the program you're writing).
+As such, whenever possible, it is important to attempt to make programs that
+are as easy to change as possible, should the need arise.</p>
+<p>The following are some general ideas that you can keep in mind as you work,
+in order to make sure that your code is amenable to change.</p>
+<h4 class="cs_section_title">2.5.1) Avoid Monolithic Functions<a class="cs_permalink" href="#_avoid_monolithic_functions">§</a></h4>
+<p>It can be tempting, when writing a complicated program, to implement the entire
+program in a single function.  However, it is a good idea to try to separate
+logically-independent suboperations from each other (usually, into smaller
+helper functions), for a few reasons:</p>
+<ul>
+<li>
+<p>Doing so usually makes the larger program easier to reason about, since, if
+these helper functions have good names, we are able to describe the large
+program in terms of higher-level operations.</p>
+</li>
+<li>
+<p>Doing so also means that, if we find another use for one of the suboperations,
+we can make use of that helper function elsewhere in our program without
+needing to duplicate that code.</p>
+</li>
+<li>
+<p>Smaller programs are generally easier to debug than larger programs, so
+testing and debugging several small functions is generally more
+straightforward than testing and debugging a single more complicated
+function.</p>
+</li>
+</ul>
+<h4 class="cs_section_title">2.5.2) Store Local Information Locally<a class="cs_permalink" href="#_store_local_information_locally">§</a></h4>
+<p>In general, when information is only needed in one small portion of a program,
+it is a good idea to make sure that that information is only available
+in that one portion of the code.  Variables that are local to a function are
+one example of making good use of this principle.</p>
+<p>This also suggests that it is a good idea to avoid using global variables
+altogether.  <a href="http://wiki.c2.com/?GlobalVariablesAreBad" rel="noreferrer">This page</a> has some good examples of the dangers of global
+variables.</p>
+<p>Global variables are often used so that functions can have access to the same
+piece of data across multiple calls; but there are usually better ways of implementing
+this that manage to avoid some or all of the dangers associated with global
+variables.  For example, if you want a single function to have access to the
+same piece of data across multiple calls to that function, you could consider
+using a closure.  If you want multiple functions to have access to the same
+piece of data, you could consider creating a class.</p>
+<h4 class="cs_section_title">2.5.3) Return Results, Don't Print Them<a class="cs_permalink" href="#_return_results_don_t_print_them">§</a></h4>
+<p>Consider the following function:</p>
+<pre><code class="language-py">def count_long_words(word_list):
+    num_long_words = 0
+    for word in word_list:
+        if len(word) &gt; LONG_WORD_LENGTH:
+            num_long_words += 1
+    print(num_long_words)
+</code></pre>
+<p>This function is not particularly amenable to change (and, consequently,
+programs making use of it are not particularly amenable to change), mostly
+because it sends its output to the terminal via <code>print</code>.  That means that, if
+you want to use it in another context (where the number is needed for some
+other purpose, like computation rather than human eyes), it would have to be
+rearranged.</p>
+<p>In general, only the highest-level parts of a program should interact with the
+human user or the console. Lower-level parts should take their input as
+parameters and return their output as results. The sole exception here is
+debugging output, which can of course be printed to the console. But, that kind
+of output shouldn't be a part of your design, only a part of how you debug your
+design.</p>
+<h2 class="cs_section_title">3) Running Pylint<a class="cs_permalink" href="#_running_pylint">§</a></h2>
+<p>To get hints for improving your style, you may find it helpful to <a href="/fall26/readings/command_line#_running_pylint">run Pylint</a>,
+a tool for finding bugs and style problems in Python source code.
+Pylint can find things like missing docstrings and strange variable names, but it can't warn you about other style problems mentioned above, like superfluous special cases or whether comments are necessary or not.
+
+</p>
+<div id="cs_footnotes"></div>
+</div>
+</div>

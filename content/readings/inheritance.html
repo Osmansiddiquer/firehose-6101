@@ -1,0 +1,1414 @@
+<center><h1 class="cs_content_header">Inheritance and Object-oriented Design</h1></center>
+<div><div>
+<center></center>
+
+<h2>Table of Contents</h2><ul><li><a href="#_introduction">1) Introduction</a></li><li><a href="#_review">2) Review</a></li><li><a href="#_inheritance">3) Inheritance</a></li><li><a href="#_more_examples_environment_diagrams">4) More Examples: Environment Diagrams</a></li><ul><li><a href="#_adding_an_init_method">4.1) Adding an <code>__init__</code> Method</a></li><li><a href="#_adding_another_class">4.2) Adding Another Class</a></li></ul><li><a href="#_example_drawing_with_shapes">5) Example: Drawing with Shapes</a></li><ul><li><a href="#_circles_and_rectangles">5.1) Circles and Rectangles</a></li><li><a href="#_contains_and_an_organizational_principle">5.2) <code>__contains__</code> and an Organizational Principle</a></li><ul><li><a href="#_implementing_contains">5.2.1) Implementing <code>__contains__</code></a></li></ul><li><a href="#_draw_and_another_organizational_principle">5.3) <code>draw</code> and Another Organizational Principle</a></li><ul><li><a href="#_circle_draw">5.3.1) <code>Circle.draw</code></a></li><li><a href="#_rectangle_draw">5.3.2) <code>Rectangle.draw</code></a></li><li><a href="#_refactoring">5.3.3) Refactoring</a></li></ul><li><a href="#_center_and_the_property_decorator">5.4) <code>center</code> and the <code>@property</code> Decorator</a></li><li><a href="#_adding_another_shape">5.5) Adding Another Shape</a></li><li><a href="#_shape_combinations">5.6) Shape Combinations</a></li><ul><li><a href="#_union">5.6.1) Union</a></li><li><a href="#_intersection_and_difference">5.6.2) Intersection and Difference</a></li><li><a href="#_refactoring_2">5.6.3) Refactoring</a></li></ul><li><a href="#_optional_extra_challenges">5.7) Optional Extra Challenges</a></li></ul><li><a href="#_summary">6) Summary</a></li><li><a href="#_optional_extra_practice">7) Optional Extra Practice</a></li></ul>
+<h2 class="cs_section_title">1) Introduction<a class="cs_permalink" href="#_introduction">§</a></h2>
+<p>In the <a href="/fall26/readings/classes">last reading</a>, we introduced the <code>class</code> keyword, which allows us to
+make new <em>types</em> of Python objects.  While using classes is not strictly
+necessary (in the sense that any program that we can write using classes
+could also be written without them), they turn out to be a powerful
+organizational tool, and, as we saw last week, they also give us some neat ways
+to integrate our custom types into Python so that they can make use of built-in
+operators and functions.</p>
+<p>In this reading, we'll build on what we learned last week and introduce several
+new features that we can make use of when defining classes of our own, and we
+hope to do this in a way that demonstrates the power of classes as an
+organizational tool.</p>
+<h2 class="cs_section_title">2) Review<a class="cs_permalink" href="#_review">§</a></h2>
+<p>We're going to start with somewhat-small, somewhat-contrived
+examples that we'll use to review some of the features introduced in the last
+reading and also to introduce the idea of inheritance.  Once we've walked
+through several examples like that, we'll pull back and take a look at using
+these ideas to organize a bigger, more authentic program.</p>
+<p>But we'll start with a small example, which should just be review from last
+time:</p>
+<pre><code class="language-py highlight-lines">x = "dog"
+
+class A:
+    pass
+
+a = A()
+print(a.x)
+</code></pre>
+<section>
+<div class="question question-multiplechoice" id="cs_qdiv_example_a_1" data-fh-practice="example_a_1" data-fh-kind="radio">
+<div id="example_a_1_rendered_question" role="group" aria-labelledby="catsoop_prompt_example_a_1">
+<div id="catsoop_preamble_example_a_1"></div>
+<div id="catsoop_prompt_example_a_1">Which of the following is printed when we run this program?
+Using the rules established in the last reading, draw an environment diagram to
+explain this result.<br></div><div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_a_1" id="fh_example_a_1_0" value="0" data-fh-answer="" autocomplete="off"><label for="fh_example_a_1_0"><code>dog</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_a_1" id="fh_example_a_1_1" value="1" data-fh-answer="" autocomplete="off"><label for="fh_example_a_1_1"><code>cat</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_a_1" id="fh_example_a_1_2" value="2" data-fh-answer="" autocomplete="off"><label for="fh_example_a_1_2"><code>ferret</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_a_1" id="fh_example_a_1_3" value="3" data-fh-answer="" autocomplete="off"><label for="fh_example_a_1_3"><code>tomato</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_a_1" id="fh_example_a_1_4" value="4" data-fh-answer="" autocomplete="off"><label for="fh_example_a_1_4"><code>fish</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_a_1" id="fh_example_a_1_5" value="5" data-fh-answer="" autocomplete="off"><label for="fh_example_a_1_5"><code>lemon</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_a_1" id="fh_example_a_1_6" value="6" data-fh-answer="" autocomplete="off"><label for="fh_example_a_1_6">None of the above (we get a different value instead)</label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_a_1" id="fh_example_a_1_7" value="7" data-fh-answer="" autocomplete="off"><label for="fh_example_a_1_7">None of the above (a <code>NameError</code> is raised)</label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_a_1" id="fh_example_a_1_8" value="8" data-fh-answer="" autocomplete="off"><label for="fh_example_a_1_8">None of the above (an <code>AttributeError</code> is raised)</label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_a_1" id="fh_example_a_1_9" value="9" data-fh-answer="" autocomplete="off"><label for="fh_example_a_1_9">None of the above (a <code>TypeError</code> is raised)</label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_a_1" id="fh_example_a_1_10" value="10" data-fh-answer="" autocomplete="off"><label for="fh_example_a_1_10">None of the above (some other exception is raised)</label></div>
+</div>
+</div><div class="fh-controls"><button type="button" data-fh-check>Check answer</button> <span data-fh-status role="status"></span></div>
+<div data-fh-feedback role="status" aria-live="polite"></div>
+</div>
+</section>
+<p>Now, let's consider a slight modification of the program above (where the body
+of the <code>A</code> class is <code>x = 'cat'</code> rather than <code>pass</code>):</p>
+<div id="code-example-a2" data-hl="4">
+<pre><code class="language-py highlight-lines">x = "dog"
+
+class A:
+    x = "cat"
+
+a = A()
+print(a.x)
+</code></pre>
+</div>
+<p>Think about the differences here.  How will the environment diagram be
+different from what we saw above, and how will that affect the result?</p>
+<section>
+<div class="question question-multiplechoice" id="cs_qdiv_example_a_2" data-fh-practice="example_a_2" data-fh-kind="radio">
+<div id="example_a_2_rendered_question" role="group" aria-labelledby="catsoop_prompt_example_a_2">
+<div id="catsoop_preamble_example_a_2"></div>
+<div id="catsoop_prompt_example_a_2">Which of the following is printed when we run this program?
+Draw an environment diagram that explains this result.<br></div><div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_a_2" id="fh_example_a_2_0" value="0" data-fh-answer="" autocomplete="off"><label for="fh_example_a_2_0"><code>dog</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_a_2" id="fh_example_a_2_1" value="1" data-fh-answer="" autocomplete="off"><label for="fh_example_a_2_1"><code>cat</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_a_2" id="fh_example_a_2_2" value="2" data-fh-answer="" autocomplete="off"><label for="fh_example_a_2_2"><code>ferret</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_a_2" id="fh_example_a_2_3" value="3" data-fh-answer="" autocomplete="off"><label for="fh_example_a_2_3"><code>tomato</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_a_2" id="fh_example_a_2_4" value="4" data-fh-answer="" autocomplete="off"><label for="fh_example_a_2_4"><code>fish</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_a_2" id="fh_example_a_2_5" value="5" data-fh-answer="" autocomplete="off"><label for="fh_example_a_2_5"><code>lemon</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_a_2" id="fh_example_a_2_6" value="6" data-fh-answer="" autocomplete="off"><label for="fh_example_a_2_6">None of the above (we get a different value instead)</label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_a_2" id="fh_example_a_2_7" value="7" data-fh-answer="" autocomplete="off"><label for="fh_example_a_2_7">None of the above (a <code>NameError</code> is raised)</label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_a_2" id="fh_example_a_2_8" value="8" data-fh-answer="" autocomplete="off"><label for="fh_example_a_2_8">None of the above (an <code>AttributeError</code> is raised)</label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_a_2" id="fh_example_a_2_9" value="9" data-fh-answer="" autocomplete="off"><label for="fh_example_a_2_9">None of the above (a <code>TypeError</code> is raised)</label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_a_2" id="fh_example_a_2_10" value="10" data-fh-answer="" autocomplete="off"><label for="fh_example_a_2_10">None of the above (some other exception is raised)</label></div>
+</div>
+</div><div class="fh-controls"><button type="button" data-fh-check>Check answer</button> <span data-fh-status role="status"></span></div>
+<div data-fh-feedback role="status" aria-live="polite"></div>
+</div>
+</section>
+<p>One more small modification, introducing the variables <code>Z</code> and <code>z</code>:</p>
+<div id="code-example-a3" data-hl="6 7 8">
+<pre><code class="language-py highlight-lines">x = "dog"
+
+class A:
+    x = "cat"
+
+Z = A
+z = Z()
+print(z.x)
+</code></pre>
+</div>
+<p>Think about the differences now.  How will the environment diagram be
+different from what we saw above, and how will that affect the result?</p>
+<section>
+<div class="question question-multiplechoice" id="cs_qdiv_example_a_3" data-fh-practice="example_a_3" data-fh-kind="radio">
+<div id="example_a_3_rendered_question" role="group" aria-labelledby="catsoop_prompt_example_a_3">
+<div id="catsoop_preamble_example_a_3"></div>
+<div id="catsoop_prompt_example_a_3">Which of the following is printed when we run this program?
+Draw an environment diagram that explains this result.<br></div><div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_a_3" id="fh_example_a_3_0" value="0" data-fh-answer="" autocomplete="off"><label for="fh_example_a_3_0"><code>dog</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_a_3" id="fh_example_a_3_1" value="1" data-fh-answer="" autocomplete="off"><label for="fh_example_a_3_1"><code>cat</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_a_3" id="fh_example_a_3_2" value="2" data-fh-answer="" autocomplete="off"><label for="fh_example_a_3_2"><code>ferret</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_a_3" id="fh_example_a_3_3" value="3" data-fh-answer="" autocomplete="off"><label for="fh_example_a_3_3"><code>tomato</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_a_3" id="fh_example_a_3_4" value="4" data-fh-answer="" autocomplete="off"><label for="fh_example_a_3_4"><code>fish</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_a_3" id="fh_example_a_3_5" value="5" data-fh-answer="" autocomplete="off"><label for="fh_example_a_3_5"><code>lemon</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_a_3" id="fh_example_a_3_6" value="6" data-fh-answer="" autocomplete="off"><label for="fh_example_a_3_6">None of the above (we get a different value instead)</label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_a_3" id="fh_example_a_3_7" value="7" data-fh-answer="" autocomplete="off"><label for="fh_example_a_3_7">None of the above (a <code>NameError</code> is raised)</label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_a_3" id="fh_example_a_3_8" value="8" data-fh-answer="" autocomplete="off"><label for="fh_example_a_3_8">None of the above (an <code>AttributeError</code> is raised)</label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_a_3" id="fh_example_a_3_9" value="9" data-fh-answer="" autocomplete="off"><label for="fh_example_a_3_9">None of the above (a <code>TypeError</code> is raised)</label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_a_3" id="fh_example_a_3_10" value="10" data-fh-answer="" autocomplete="off"><label for="fh_example_a_3_10">None of the above (some other exception is raised)</label></div>
+</div>
+</div><div class="fh-controls"><button type="button" data-fh-check>Check answer</button> <span data-fh-status role="status"></span></div>
+<div data-fh-feedback role="status" aria-live="polite"></div>
+</div>
+</section>
+<h2 class="cs_section_title">3) Inheritance<a class="cs_permalink" href="#_inheritance">§</a></h2>
+<p>Now that we've gone through a couple of examples to refamiliarize ourselves
+with some of last week's rules, let's introduce some new machinery.  Last week,
+when we introduced attributes, we described the rules by which variables and
+attributes are looked up:</p>
+<div class="callout callout-note"><div class="callout-title">From <a href="/fall26/readings/classes#_variable_lookup_vs_attribute_lookup">last time</a>...</div>
+<p>To look up a variable:</p><ol>
+<li>look in the current frame first</li>
+<li>if not found, look in the <em>parent</em> frame</li>
+<li>if not found, look in that frame's parent frame</li>
+<li><span class="fh-math"><math display="inline"><mrow><mi>…</mi></mrow></math></span> (keep following that process, looking in parent frames)</li>
+<li>if not found, look in the global frame</li>
+<li>if not found, look in the builtins (where things like <code>print</code>, <code>len</code>, etc. are bound)</li>
+<li>if not found, raise a <code>NameError</code></li>
+</ol><p>To look up an attribute inside of an object:</p><ol>
+<li>look in the object itself</li>
+<li>if not found, look in that object's class</li>
+<li>if not found, look in that class's superclass</li>
+<li>if not found, look in <em>that</em> class's superclass</li>
+<li><span class="fh-math"><math display="inline"><mrow><mi>…</mi></mrow></math></span> (keep following that process, looking in superclasses)</li>
+<li>if not found and no more superclasses, raise an <code>AttributeError</code></li>
+</ol>
+</div>
+<p>Our rules for attribute lookup involved not only looking in an instance and
+its class but possibly looking in other classes as well (specifically, the
+<em>superclass</em>, if any, of the class whose instance we're working with).  But so
+far we've not yet shown any such relationships in our environment diagrams, nor
+talked about the practical effects of that relationship on our code, nor how
+we can leverage this when designing programs.  But don't fret, because that's exactly
+the focus of this reading!  Let's go ahead and jump right in to an example:</p>
+<div id="code-example-b1" data-hl="6 7 9 10">
+<pre><code class="language-py highlight-lines">x = "dog"
+
+class A:
+    x = "cat"
+
+class B(A):
+    pass
+
+b = B()
+print(b.x)
+</code></pre>
+</div>
+<p>Note that here we've left the definition of <code>A</code> unchanged.  But when we defined
+<code>B</code>, we indicated (by way of the <code>A</code> in parentheses next to it) that our new
+class should be a <em>subclass</em> of the class called <code>A</code>.  Let's see
+how this relationship plays out in our environment diagrams by way of example.</p>
+<p>Up through line 5, our diagram is exactly the same as it has been for the
+examples we saw earlier:</p>
+<center>
+<img alt="An environment diagram identical to the last one after executing up to line 5, with x and capital A on the global frame pointing to dog and a class object on the heap, and x in the class object pointing to cat." loading="lazy" src="/media/inheritance/small_examples_b1_1.png" width="350"/>
+</center>
+<p>But things change when we define <code>B</code> starting on line 6.  When Python sees this
+class definition, it will make a new class (like before), but it will also store
+away, as part of that class object, a reference to the class that it is a
+subclass of.  In our diagrams, we'll draw that relationship in the following
+way:</p>
+<center>
+<img alt="An environment diagram similar to the previous, but with an arrow pointing from capital B on the global frame to a class object on the heap. The small box in the top right corner of the class object has an arrow labeled subclass of pointing to the other class object on the heap, the one pointed to by capital A. " loading="lazy" src="/media/inheritance/small_examples_b1_2.png" width="350"/>
+</center>
+<p>What this means is that, if we're ever looking for an attribute or method
+inside of this class (either because we looked directly in the class or
+because we started by looking in an instance of the class and failed to find it
+there), if that attribute doesn't exist in the class, we will continue looking
+in its <em>superclass</em> (the class it's a subclass of).  In that way, every
+attribute we define in <code>A</code> that isn't also defined in <code>B</code> will be accessible
+from <code>B</code>.  We say that <code>B</code> "inherits" attributes and methods from <code>A</code>, and this
+relationship is generally referred to as <em>inheritance</em>.</p>
+<p>So as we continue through our example, the next step is line 9, where we make
+an instance of the class called <code>B</code> and associate it with the name <code>b</code>:</p>
+<center>
+<img alt="An environment diagram similar to the previous, but with an arrow pointing from lowercase b in the global frame to an instance object on the heap. The small box in the top right corner has an arrow labeled instance of pointing to the class object pointed to by capital B." loading="lazy" src="/media/inheritance/small_examples_b1_3.png" width="350"/>
+</center>
+<p>Then we look up <code>b.x</code>.  In so doing, Python starts by evaluating the name <code>b</code>,
+finding our new instance.  So we look there for an attribute called <code>x</code>.  Not
+finding one, we follow the arrow and look in <code>B</code>.  We still don't find it there,
+so we look in <code>A</code>, where we find <code>"cat"</code>, so that's what <code>b.x</code> evaluates to
+(and, thus, what is printed to the screen).</p>
+<section>
+<div class="question question-multiplechoice" id="cs_qdiv_q000000" data-fh-practice="q000000" data-fh-kind="radio">
+<div id="q000000_rendered_question" role="group" aria-labelledby="catsoop_prompt_q000000">
+<div id="catsoop_preamble_q000000"></div>
+<div id="catsoop_prompt_q000000">In the example above, what is the <code>x</code> that refers to the string <code>"dog"</code>?
+<br></div><div>
+<div class="fh-practice-option"><input type="radio" name="fh_q000000" id="fh_q000000_0" value="0" data-fh-answer="" autocomplete="off"><label for="fh_q000000_0">class attribute</label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_q000000" id="fh_q000000_1" value="1" data-fh-answer="" autocomplete="off"><label for="fh_q000000_1">instance attribute</label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_q000000" id="fh_q000000_2" value="2" data-fh-answer="" autocomplete="off"><label for="fh_q000000_2">variable</label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_q000000" id="fh_q000000_3" value="3" data-fh-answer="" autocomplete="off"><label for="fh_q000000_3">None of the above</label></div>
+</div>
+</div><div class="fh-controls"><button type="button" data-fh-check>Check answer</button> <span data-fh-status role="status"></span></div>
+<div data-fh-feedback role="status" aria-live="polite"></div>
+</div>
+</section>
+<section>
+<div class="question question-multiplechoice" id="cs_qdiv_q000001" data-fh-practice="q000001" data-fh-kind="radio">
+<div id="q000001_rendered_question" role="group" aria-labelledby="catsoop_prompt_q000001">
+<div id="catsoop_preamble_q000001"></div>
+<div id="catsoop_prompt_q000001">In the example above, what is the <code>x</code> that refers to the string <code>"cat"</code>?
+<br></div><div>
+<div class="fh-practice-option"><input type="radio" name="fh_q000001" id="fh_q000001_0" value="0" data-fh-answer="" autocomplete="off"><label for="fh_q000001_0">class attribute</label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_q000001" id="fh_q000001_1" value="1" data-fh-answer="" autocomplete="off"><label for="fh_q000001_1">instance attribute</label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_q000001" id="fh_q000001_2" value="2" data-fh-answer="" autocomplete="off"><label for="fh_q000001_2">variable</label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_q000001" id="fh_q000001_3" value="3" data-fh-answer="" autocomplete="off"><label for="fh_q000001_3">None of the above</label></div>
+</div>
+</div><div class="fh-controls"><button type="button" data-fh-check>Check answer</button> <span data-fh-status role="status"></span></div>
+<div data-fh-feedback role="status" aria-live="polite"></div>
+</div>
+</section>
+<section>
+<div class="question question-multiplechoice" id="cs_qdiv_q000002" data-fh-practice="q000002" data-fh-kind="checkbox">
+<div id="q000002_rendered_question" role="group" aria-labelledby="catsoop_prompt_q000002">
+<div id="catsoop_preamble_q000002"></div>
+<div id="catsoop_prompt_q000002">Which of the following expressions (evaluated with respect to the global frame) would produce the string <code>"cat"</code>?
+<br></div>
+<div class="fh-practice-option"><input type="checkbox" name="fh_q000002_0" id="fh_q000002_0" value="0" data-fh-answer="" autocomplete="off"><label for="fh_q000002_0"><code>x</code></label></div>
+<div class="fh-practice-option"><input type="checkbox" name="fh_q000002_1" id="fh_q000002_1" value="1" data-fh-answer="" autocomplete="off"><label for="fh_q000002_1"><code>A</code></label></div>
+<div class="fh-practice-option"><input type="checkbox" name="fh_q000002_2" id="fh_q000002_2" value="2" data-fh-answer="" autocomplete="off"><label for="fh_q000002_2"><code>B</code></label></div>
+<div class="fh-practice-option"><input type="checkbox" name="fh_q000002_3" id="fh_q000002_3" value="3" data-fh-answer="" autocomplete="off"><label for="fh_q000002_3"><code>b</code></label></div>
+<div class="fh-practice-option"><input type="checkbox" name="fh_q000002_4" id="fh_q000002_4" value="4" data-fh-answer="" autocomplete="off"><label for="fh_q000002_4"><code>A.x</code></label></div>
+<div class="fh-practice-option"><input type="checkbox" name="fh_q000002_5" id="fh_q000002_5" value="5" data-fh-answer="" autocomplete="off"><label for="fh_q000002_5"><code>B.x</code></label></div>
+<div class="fh-practice-option"><input type="checkbox" name="fh_q000002_6" id="fh_q000002_6" value="6" data-fh-answer="" autocomplete="off"><label for="fh_q000002_6"><code>b.x</code></label></div>
+<div class="fh-practice-option"><input type="checkbox" name="fh_q000002_7" id="fh_q000002_7" value="7" data-fh-answer="" autocomplete="off"><label for="fh_q000002_7"><code>x.x</code></label></div>
+<div class="fh-practice-option"><input type="checkbox" name="fh_q000002_8" id="fh_q000002_8" value="8" data-fh-answer="" autocomplete="off"><label for="fh_q000002_8">None of the above</label></div>
+</div><div class="fh-controls"><button type="button" data-fh-check>Check answer</button> <span data-fh-status role="status"></span></div>
+<div data-fh-feedback role="status" aria-live="polite"></div>
+</div>
+</section>
+<h2 class="cs_section_title">4) More Examples: Environment Diagrams<a class="cs_permalink" href="#_more_examples_environment_diagrams">§</a></h2>
+<p>That's it for the rules we're going to introduce for working with classes!  But
+now that we've seen those rules play out in a few small examples, let's get
+some additional practice by carrying them out on a few more programs.</p>
+<p>For each of the pieces of code below, try drawing an environment diagram and
+using it to explain what happens when the code is run.  For each, the
+differences from the previous piece of code are highlighted in yellow.</p>
+<p>Here's our first example, a slight change from the code above:</p>
+<div id="code-example-b2" data-hl="7">
+<pre><code class="language-py highlight-lines">x = "dog"
+
+class A:
+    x = "cat"
+
+class B(A):
+    x = "ferret"
+
+b = B()
+print(b.x)
+</code></pre>
+</div>
+<section>
+<div class="question question-multiplechoice" id="cs_qdiv_example_b_2" data-fh-practice="example_b_2" data-fh-kind="radio">
+<div id="example_b_2_rendered_question" role="group" aria-labelledby="catsoop_prompt_example_b_2">
+<div id="catsoop_preamble_example_b_2"></div>
+<div id="catsoop_prompt_example_b_2">Use an environment diagram to model the execution of this
+program.  Which of the following is printed when we run this program?<br></div><div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_b_2" id="fh_example_b_2_0" value="0" data-fh-answer="" autocomplete="off"><label for="fh_example_b_2_0"><code>dog</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_b_2" id="fh_example_b_2_1" value="1" data-fh-answer="" autocomplete="off"><label for="fh_example_b_2_1"><code>cat</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_b_2" id="fh_example_b_2_2" value="2" data-fh-answer="" autocomplete="off"><label for="fh_example_b_2_2"><code>ferret</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_b_2" id="fh_example_b_2_3" value="3" data-fh-answer="" autocomplete="off"><label for="fh_example_b_2_3"><code>tomato</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_b_2" id="fh_example_b_2_4" value="4" data-fh-answer="" autocomplete="off"><label for="fh_example_b_2_4"><code>fish</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_b_2" id="fh_example_b_2_5" value="5" data-fh-answer="" autocomplete="off"><label for="fh_example_b_2_5"><code>lemon</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_b_2" id="fh_example_b_2_6" value="6" data-fh-answer="" autocomplete="off"><label for="fh_example_b_2_6">None of the above (we get a different value instead)</label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_b_2" id="fh_example_b_2_7" value="7" data-fh-answer="" autocomplete="off"><label for="fh_example_b_2_7">None of the above (a <code>NameError</code> is raised)</label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_b_2" id="fh_example_b_2_8" value="8" data-fh-answer="" autocomplete="off"><label for="fh_example_b_2_8">None of the above (an <code>AttributeError</code> is raised)</label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_b_2" id="fh_example_b_2_9" value="9" data-fh-answer="" autocomplete="off"><label for="fh_example_b_2_9">None of the above (a <code>TypeError</code> is raised)</label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_b_2" id="fh_example_b_2_10" value="10" data-fh-answer="" autocomplete="off"><label for="fh_example_b_2_10">None of the above (some other exception is raised)</label></div>
+</div>
+</div><div class="fh-controls"><button type="button" data-fh-check>Check answer</button> <span data-fh-status role="status"></span></div>
+<div data-fh-feedback role="status" aria-live="polite"></div>
+</div>
+</section>
+<h3 class="cs_section_title">4.1) Adding an <code>__init__</code> Method<a class="cs_permalink" href="#_adding_an_init_method">§</a></h3>
+<p>Now let's add an initializer to the <code>B</code> class:</p>
+<div id="code-example-b3" data-hl="8 9">
+<pre><code class="language-py highlight-lines">x = "dog"
+
+class A:
+    x = "cat"
+
+class B(A):
+    x = "ferret"
+    def __init__(self):
+        self.x = "tomato"
+
+b = B()
+print(b.x)
+</code></pre>
+</div>
+<p>Remember that when we make a new instance of a class, Python will look up the
+name <code>__init__</code> in that new instance according to our normal attribute-lookup
+rules; and if it finds a method called <code>__init__</code>, it will implicitly call that
+method with our new instance passed in as the first argument.</p>
+<p>Try stepping through an environment diagram for this program on your own, and
+use it to answer the following question:</p>
+<section>
+<div class="question question-multiplechoice" id="cs_qdiv_example_b_3" data-fh-practice="example_b_3" data-fh-kind="radio">
+<div id="example_b_3_rendered_question" role="group" aria-labelledby="catsoop_prompt_example_b_3">
+<div id="catsoop_preamble_example_b_3"></div>
+<div id="catsoop_prompt_example_b_3">Use an environment diagram to model the execution of this
+program.  Which of the following is printed when we run this program?<br></div><div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_b_3" id="fh_example_b_3_0" value="0" data-fh-answer="" autocomplete="off"><label for="fh_example_b_3_0"><code>dog</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_b_3" id="fh_example_b_3_1" value="1" data-fh-answer="" autocomplete="off"><label for="fh_example_b_3_1"><code>cat</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_b_3" id="fh_example_b_3_2" value="2" data-fh-answer="" autocomplete="off"><label for="fh_example_b_3_2"><code>ferret</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_b_3" id="fh_example_b_3_3" value="3" data-fh-answer="" autocomplete="off"><label for="fh_example_b_3_3"><code>tomato</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_b_3" id="fh_example_b_3_4" value="4" data-fh-answer="" autocomplete="off"><label for="fh_example_b_3_4"><code>fish</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_b_3" id="fh_example_b_3_5" value="5" data-fh-answer="" autocomplete="off"><label for="fh_example_b_3_5"><code>lemon</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_b_3" id="fh_example_b_3_6" value="6" data-fh-answer="" autocomplete="off"><label for="fh_example_b_3_6">None of the above (we get a different value instead)</label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_b_3" id="fh_example_b_3_7" value="7" data-fh-answer="" autocomplete="off"><label for="fh_example_b_3_7">None of the above (a <code>NameError</code> is raised)</label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_b_3" id="fh_example_b_3_8" value="8" data-fh-answer="" autocomplete="off"><label for="fh_example_b_3_8">None of the above (an <code>AttributeError</code> is raised)</label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_b_3" id="fh_example_b_3_9" value="9" data-fh-answer="" autocomplete="off"><label for="fh_example_b_3_9">None of the above (a <code>TypeError</code> is raised)</label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_b_3" id="fh_example_b_3_10" value="10" data-fh-answer="" autocomplete="off"><label for="fh_example_b_3_10">None of the above (some other exception is raised)</label></div>
+</div>
+</div><div class="fh-controls"><button type="button" data-fh-check>Check answer</button> <span data-fh-status role="status"></span></div>
+<div data-fh-feedback role="status" aria-live="polite"></div>
+</div>
+</section>
+<p>Now let's try a few different variations on this theme, making some small
+changes to the <code>__init__</code> method.  Next, let's look at the following, which
+only contains a small syntactical difference compared to our last example:</p>
+<div id="code-example-b4" data-hl="9">
+<pre><code class="language-py highlight-lines">x = "dog"
+
+class A:
+    x = "cat"
+
+class B(A):
+    x = "ferret"
+    def __init__(self):
+        x = "tomato"
+
+b = B()
+print(b.x)
+</code></pre>
+</div>
+<section>
+<div class="question question-multiplechoice" id="cs_qdiv_example_b_4" data-fh-practice="example_b_4" data-fh-kind="radio">
+<div id="example_b_4_rendered_question" role="group" aria-labelledby="catsoop_prompt_example_b_4">
+<div id="catsoop_preamble_example_b_4"></div>
+<div id="catsoop_prompt_example_b_4">Use an environment diagram to model the execution of this
+program.  Which of the following is printed when we run this program?<br></div><div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_b_4" id="fh_example_b_4_0" value="0" data-fh-answer="" autocomplete="off"><label for="fh_example_b_4_0"><code>dog</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_b_4" id="fh_example_b_4_1" value="1" data-fh-answer="" autocomplete="off"><label for="fh_example_b_4_1"><code>cat</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_b_4" id="fh_example_b_4_2" value="2" data-fh-answer="" autocomplete="off"><label for="fh_example_b_4_2"><code>ferret</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_b_4" id="fh_example_b_4_3" value="3" data-fh-answer="" autocomplete="off"><label for="fh_example_b_4_3"><code>tomato</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_b_4" id="fh_example_b_4_4" value="4" data-fh-answer="" autocomplete="off"><label for="fh_example_b_4_4"><code>fish</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_b_4" id="fh_example_b_4_5" value="5" data-fh-answer="" autocomplete="off"><label for="fh_example_b_4_5"><code>lemon</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_b_4" id="fh_example_b_4_6" value="6" data-fh-answer="" autocomplete="off"><label for="fh_example_b_4_6">None of the above (we get a different value instead)</label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_b_4" id="fh_example_b_4_7" value="7" data-fh-answer="" autocomplete="off"><label for="fh_example_b_4_7">None of the above (a <code>NameError</code> is raised)</label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_b_4" id="fh_example_b_4_8" value="8" data-fh-answer="" autocomplete="off"><label for="fh_example_b_4_8">None of the above (an <code>AttributeError</code> is raised)</label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_b_4" id="fh_example_b_4_9" value="9" data-fh-answer="" autocomplete="off"><label for="fh_example_b_4_9">None of the above (a <code>TypeError</code> is raised)</label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_b_4" id="fh_example_b_4_10" value="10" data-fh-answer="" autocomplete="off"><label for="fh_example_b_4_10">None of the above (some other exception is raised)</label></div>
+</div>
+</div><div class="fh-controls"><button type="button" data-fh-check>Check answer</button> <span data-fh-status role="status"></span></div>
+<div data-fh-feedback role="status" aria-live="polite"></div>
+</div>
+</section>
+<p>Let's try one more example with <code>A</code> and <code>B</code> before we add in another wrinkle.
+Consider the following change to <code>B.__init__</code>:</p>
+<div id="code-example-b5" data-hl="9">
+<pre><code class="language-py highlight-lines">x = "dog"
+
+class A:
+    x = "cat"
+
+class B(A):
+    x = "ferret"
+    def __init__(self):
+        self.x = x
+
+b = B()
+print(b.x)
+</code></pre>
+</div>
+<section>
+<div class="question question-multiplechoice" id="cs_qdiv_example_b_5" data-fh-practice="example_b_5" data-fh-kind="radio">
+<div id="example_b_5_rendered_question" role="group" aria-labelledby="catsoop_prompt_example_b_5">
+<div id="catsoop_preamble_example_b_5"></div>
+<div id="catsoop_prompt_example_b_5"><strong>Carefully</strong> use an environment diagram to model the execution of this code.
+What is printed to the screen when we run the code?<br></div><div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_b_5" id="fh_example_b_5_0" value="0" data-fh-answer="" autocomplete="off"><label for="fh_example_b_5_0"><code>dog</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_b_5" id="fh_example_b_5_1" value="1" data-fh-answer="" autocomplete="off"><label for="fh_example_b_5_1"><code>cat</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_b_5" id="fh_example_b_5_2" value="2" data-fh-answer="" autocomplete="off"><label for="fh_example_b_5_2"><code>ferret</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_b_5" id="fh_example_b_5_3" value="3" data-fh-answer="" autocomplete="off"><label for="fh_example_b_5_3"><code>tomato</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_b_5" id="fh_example_b_5_4" value="4" data-fh-answer="" autocomplete="off"><label for="fh_example_b_5_4"><code>fish</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_b_5" id="fh_example_b_5_5" value="5" data-fh-answer="" autocomplete="off"><label for="fh_example_b_5_5"><code>lemon</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_b_5" id="fh_example_b_5_6" value="6" data-fh-answer="" autocomplete="off"><label for="fh_example_b_5_6">None of the above (we get a different value instead)</label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_b_5" id="fh_example_b_5_7" value="7" data-fh-answer="" autocomplete="off"><label for="fh_example_b_5_7">None of the above (a <code>NameError</code> is raised)</label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_b_5" id="fh_example_b_5_8" value="8" data-fh-answer="" autocomplete="off"><label for="fh_example_b_5_8">None of the above (an <code>AttributeError</code> is raised)</label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_b_5" id="fh_example_b_5_9" value="9" data-fh-answer="" autocomplete="off"><label for="fh_example_b_5_9">None of the above (a <code>TypeError</code> is raised)</label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_b_5" id="fh_example_b_5_10" value="10" data-fh-answer="" autocomplete="off"><label for="fh_example_b_5_10">None of the above (some other exception is raised)</label></div>
+</div>
+</div><div class="fh-controls"><button type="button" data-fh-check>Check answer</button> <span data-fh-status role="status"></span></div>
+<div data-fh-feedback role="status" aria-live="polite"></div>
+</div>
+</section>
+<h3 class="cs_section_title">4.2) Adding Another Class<a class="cs_permalink" href="#_adding_another_class">§</a></h3>
+<p>Now for our last couple of examples, we'll introduce a third class into our
+program:</p>
+<div id="code-example-c1" data-hl="11 12 14 15">
+<pre><code class="language-py highlight-lines">x = "dog"
+
+class A:
+    x = "cat"
+
+class B(A):
+    x = "ferret"
+    def __init__(self):
+        self.x = x
+
+class C(B):
+    x = "fish"
+
+c = C()
+print(c.x)
+</code></pre>
+</div>
+<section>
+<div class="question question-multiplechoice" id="cs_qdiv_example_c_1" data-fh-practice="example_c_1" data-fh-kind="radio">
+<div id="example_c_1_rendered_question" role="group" aria-labelledby="catsoop_prompt_example_c_1">
+<div id="catsoop_preamble_example_c_1"></div>
+<div id="catsoop_prompt_example_c_1">Use an environment diagram to model the execution of this code (how will this new class <code>C</code> manifest in the diagram?) and use it to answer: What is printed to the screen when we run the code?<br></div><div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_c_1" id="fh_example_c_1_0" value="0" data-fh-answer="" autocomplete="off"><label for="fh_example_c_1_0"><code>dog</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_c_1" id="fh_example_c_1_1" value="1" data-fh-answer="" autocomplete="off"><label for="fh_example_c_1_1"><code>cat</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_c_1" id="fh_example_c_1_2" value="2" data-fh-answer="" autocomplete="off"><label for="fh_example_c_1_2"><code>ferret</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_c_1" id="fh_example_c_1_3" value="3" data-fh-answer="" autocomplete="off"><label for="fh_example_c_1_3"><code>tomato</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_c_1" id="fh_example_c_1_4" value="4" data-fh-answer="" autocomplete="off"><label for="fh_example_c_1_4"><code>fish</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_c_1" id="fh_example_c_1_5" value="5" data-fh-answer="" autocomplete="off"><label for="fh_example_c_1_5"><code>lemon</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_c_1" id="fh_example_c_1_6" value="6" data-fh-answer="" autocomplete="off"><label for="fh_example_c_1_6">None of the above (we get a different value instead)</label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_c_1" id="fh_example_c_1_7" value="7" data-fh-answer="" autocomplete="off"><label for="fh_example_c_1_7">None of the above (a <code>NameError</code> is raised)</label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_c_1" id="fh_example_c_1_8" value="8" data-fh-answer="" autocomplete="off"><label for="fh_example_c_1_8">None of the above (an <code>AttributeError</code> is raised)</label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_c_1" id="fh_example_c_1_9" value="9" data-fh-answer="" autocomplete="off"><label for="fh_example_c_1_9">None of the above (a <code>TypeError</code> is raised)</label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_c_1" id="fh_example_c_1_10" value="10" data-fh-answer="" autocomplete="off"><label for="fh_example_c_1_10">None of the above (some other exception is raised)</label></div>
+</div>
+</div><div class="fh-controls"><button type="button" data-fh-check>Check answer</button> <span data-fh-status role="status"></span></div>
+<div data-fh-feedback role="status" aria-live="polite"></div>
+</div>
+</section>
+<p>And as one last example before moving on, let's consider what happens when
+we give <code>C</code> its own <code>__init__</code> method (in this case, an empty one).</p>
+<div id="code-example-c2" data-hl="13 14">
+<pre><code class="language-py highlight-lines">x = "dog"
+
+class A:
+    x = "cat"
+
+class B(A):
+    x = "ferret"
+    def __init__(self):
+        self.x = x
+
+class C(B):
+    x = "fish"
+    def __init__(self):
+        pass
+
+c = C()
+print(c.x)
+</code></pre>
+</div>
+<section>
+<div class="question question-multiplechoice" id="cs_qdiv_example_c_2" data-fh-practice="example_c_2" data-fh-kind="radio">
+<div id="example_c_2_rendered_question" role="group" aria-labelledby="catsoop_prompt_example_c_2">
+<div id="catsoop_preamble_example_c_2"></div>
+<div id="catsoop_prompt_example_c_2">Use an environment diagram to model the execution of this code and use it to answer: What is printed to the screen when we run the code?<br></div><div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_c_2" id="fh_example_c_2_0" value="0" data-fh-answer="" autocomplete="off"><label for="fh_example_c_2_0"><code>dog</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_c_2" id="fh_example_c_2_1" value="1" data-fh-answer="" autocomplete="off"><label for="fh_example_c_2_1"><code>cat</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_c_2" id="fh_example_c_2_2" value="2" data-fh-answer="" autocomplete="off"><label for="fh_example_c_2_2"><code>ferret</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_c_2" id="fh_example_c_2_3" value="3" data-fh-answer="" autocomplete="off"><label for="fh_example_c_2_3"><code>tomato</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_c_2" id="fh_example_c_2_4" value="4" data-fh-answer="" autocomplete="off"><label for="fh_example_c_2_4"><code>fish</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_c_2" id="fh_example_c_2_5" value="5" data-fh-answer="" autocomplete="off"><label for="fh_example_c_2_5"><code>lemon</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_c_2" id="fh_example_c_2_6" value="6" data-fh-answer="" autocomplete="off"><label for="fh_example_c_2_6">None of the above (we get a different value instead)</label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_c_2" id="fh_example_c_2_7" value="7" data-fh-answer="" autocomplete="off"><label for="fh_example_c_2_7">None of the above (a <code>NameError</code> is raised)</label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_c_2" id="fh_example_c_2_8" value="8" data-fh-answer="" autocomplete="off"><label for="fh_example_c_2_8">None of the above (an <code>AttributeError</code> is raised)</label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_c_2" id="fh_example_c_2_9" value="9" data-fh-answer="" autocomplete="off"><label for="fh_example_c_2_9">None of the above (a <code>TypeError</code> is raised)</label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_example_c_2" id="fh_example_c_2_10" value="10" data-fh-answer="" autocomplete="off"><label for="fh_example_c_2_10">None of the above (some other exception is raised)</label></div>
+</div>
+</div><div class="fh-controls"><button type="button" data-fh-check>Check answer</button> <span data-fh-status role="status"></span></div>
+<div data-fh-feedback role="status" aria-live="polite"></div>
+</div>
+</section>
+<h2 class="cs_section_title">5) Example: Drawing with Shapes<a class="cs_permalink" href="#_example_drawing_with_shapes">§</a></h2>
+<p>In the past several sections, we've been looking at small examples to get a
+feel for what is going on "behind the scenes" when we write code that uses
+inheritance.  That knowledge is critical, particularly when unexpected things
+happen in code that makes use of these features.  But so far, we have not
+described <em>why</em> or <em>when</em> we might want to use these features in our own
+programs.  In this section, we'll talk through the construction of a more
+authentic program, with the goal of further exploring the question of how we
+can use these ideas to organize our code so as to manage complexity in a large
+program.</p>
+<p>The context we'll use to explore this idea is a drawing library, which we'll
+use to augment the kinds of capabilities we developed in labs 1 and 2 to enable
+drawing complex shapes.  We'll go about this by implementing representations
+for various shapes in Python, and we'll build in a functionality for drawing
+those shapes onto images so that we can display them to the screen or save
+them as image files, etc.</p>
+<p>We've made a code skeleton available here: <a href="/media/inheritance/shapes.py" rel="noreferrer"><code>shapes.py</code></a>,
+which you can use to follow along on your own machine if you want to.  There
+are some helper functions up near the top of that code for working with our
+earlier image representation, and we'll use those as we work through building
+up our representation of shapes.  Our main focus is not going to be on that
+code but rather on our representation for shapes and on the organization of
+the code used to realize that representation.</p>
+<p>The way we'll define a shape in this context is as an arbitrary collection of
+pixels, and the main question we're going to need to be able to ask of any
+shape is: here is a pixel location <span class="fh-math"><math display="inline"><mrow><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false">)</mo></mrow></math></span>; is that a part of this shape or
+not?</p>
+<p>For example, we have an image where <span class="fh-math"><math display="inline"><mrow><mo stretchy="false">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="false">)</mo></mrow></math></span> is in the bottom left, <span class="fh-math"><math display="inline"><mrow><mi>x</mi></mrow></math></span>
+increases to the right and <span class="fh-math"><math display="inline"><mrow><mi>y</mi></mrow></math></span> increases upward.
+(Note that the origin in our coordinate system for this example is in the lower left, not the upper left.)
+Within that image, we want to
+represent a shape, say a circle (like the one drawn in black below):</p>
+<center>
+<img alt="A grey square with black outline the has y on the left edge with an arrow pointing up, x on the bottom edge with an arrow pointing right, the coordinate (0, 0) in the bottom left corner, and a black circle close to the top right corner." loading="lazy" src="/media/inheritance/circle1.png" width="300"/>
+</center>
+<p>The way we'll define this circle is by asking which pixels are part of the
+shape and which aren't:</p>
+<center>
+<img alt="A diagram similar to the previous, but with a red pixel in the grey region and a blue pixel in the black circle. Blue text says blue pixel is part of the shape, and red text says red is not." loading="lazy" src="/media/inheritance/circle2.png" width="300"/>
+</center>
+<p>We're going to represent shapes using classes in our code, and the way that
+we'll implement the question above is as a method <code>__contains__</code>.  <code>__contains__</code>
+is one of the special "dunder" methods discussed in the last reading, and it's
+used to implement the <code>in</code> keyword for custom types.  So by making sure that
+every shape has a <code>__contains__</code> method, we can then say something like <code>(x, y)
+in s</code> where <code>s</code> is an instance of one of our shape classes, and Python will
+automatically interpret that as <code>s.__contains__((x, y))</code>.</p>
+<p>We also want to be able to ask any shape what pixel value is at its center, so
+we'll set things up so that, for any shape <code>s</code>, <code>s.center</code> is always an <code>(x,
+y)</code> tuple representing the <span class="fh-math"><math display="inline"><mrow><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false">)</mo></mrow></math></span> location of that shape's center point.</p>
+<p>And, finally, we want to be able to draw these shapes onto images, so we will
+define an additional method <code>draw</code> such that for any shape <code>s</code>, <code>s.draw(im,
+color)</code> will draw <code>s</code> onto the given image <code>im</code> (in our lab 2 format) in the
+specified <code>color</code> (as an <code>(r, g, b)</code> tuple).</p>
+<p>Our starter code sets up this kind of structure:</p>
+<pre><code class="language-py">class Shape:
+    """
+    Represents a 2D shape that can be drawn.
+
+    All subclasses MUST implement the following:
+
+    __contains__(self, p) returns True if point p is inside the shape
+    represented by self
+
+        Note that "(x, y) in s" for some instance of Shape
+        will be translated automatically to "s.__contains__((x, y))"
+
+    s.center should give the (x,y) center point of the shape
+
+    draw(self, image, color) should mutate the given image to draw the shape
+    represented by self on the given image in the given color
+    """
+
+    def __contains__(self, p):
+        pass
+
+    def draw(self, image):
+        pass
+</code></pre>
+<h3 class="cs_section_title">5.1) Circles and Rectangles<a class="cs_permalink" href="#_circles_and_rectangles">§</a></h3>
+<p>Let's start by implementing two particular kinds of shapes: circles and
+rectangles.  We'll do this by implementing two subclasses of <code>Shape</code>:</p>
+<pre><code class="language-py">class Circle(Shape):
+    pass
+
+class Rectangle(Shape):
+    pass
+</code></pre>
+<div class="question"><b>Check Yourself:</b><p>Let's think through how we can implement <code>Circle</code>.  In particular, think about:</p>
+<ul>
+<li>what information do we need to store to represent a circle?</li>
+<li>(we'll come back to this later, but...) how can we use that information to implement <code>__contains__</code> and <code>center</code> and <code>draw</code>?</li>
+</ul>
+<details class="fh-response"><summary>Show/Hide</summary><div><p>The easiest way to specify a circle is by its center point and its radius, so
+we can store those as attributes inside of every <code>Circle</code> instance.</p>
+<p>One way to do this is to define an <code>__init__</code> method for circles that takes
+those parameters as inputs and simply stores them away:</p>
+<pre><code class="language-py">class Circle(Shape):
+    def __init__(self, center, radius):
+        self.center = center
+        self.radius = radius
+</code></pre>
+</div></details>
+<p><span id="queue_checkyourself_1"></span></p></div>
+<div class="question"><b>Check Yourself:</b><p>Similarly, let's think about rectangles from the same kind of lens.  How can we
+represent rectangles?</p>
+<details class="fh-response"><summary>Show/Hide</summary><div><p>There are many different ways we could represent rectangles in code, but the
+one that we'll use as a running example here will store each rectangle's
+lower-left corner (as an <code>(x, y)</code> tuple), as well as its <code>width</code> and <code>height</code>
+(each as an integer):</p>
+<pre><code class="language-py">class Rectangle(Shape):
+    def __init__(self, lower_left, width, height):
+        self.lower_left = lower_left
+        self.width = width
+        self.height = height
+</code></pre>
+</div></details>
+<p><span id="queue_checkyourself_2"></span></p></div>
+<h3 class="cs_section_title">5.2) <code>__contains__</code> and an Organizational Principle<a class="cs_permalink" href="#_contains_and_an_organizational_principle">§</a></h3>
+<p>Now that we have representations built up for rectangles and circles, we can go
+ahead and start thinking about implementing <code>__contains__</code>.  One place where we
+might start is by thinking that, since both <code>Circle</code> and <code>Rectangle</code> are
+subclasses of <code>Shape</code>, they both inherit the <code>__contains__</code> method from
+<code>Shape</code>.  So we can fill in the definition of <code>__contains__</code> in the <code>Shape</code>
+class while leaving <code>Circle</code> and <code>Rectangle</code> unchanged, something like:</p>
+<pre><code class="language-py">class Shape:
+    def __contains__(self, p):
+        if isinstance(self, Circle):
+            # do some circle-y computations
+            # based on self.radius and self.center
+        elif isinstance(self, Rectangle):
+            # do some rectangle-y computations
+            # based on self.lower_left, self.width, and self.height
+
+    def draw(self, image):
+        pass
+
+class Circle(Shape):
+    def __init__(self, center, radius):
+        self.center = center
+        self.radius = radius
+
+class Rectangle(Shape):
+    def __init__(self, lower_left, width, height):
+        self.lower_left = lower_left
+        self.width = width
+        self.height = height
+</code></pre>
+<p>It's worth mentioning that this structure <em>can work</em>, i.e., it is technically
+OK to implement things this way (if we have an instance of <code>Circle</code> or
+<code>Rectangle</code> and we look for a <code>__contains__</code> method within it, then Python will
+eventually find the one implementation of <code>__contains__</code> in the <code>Shape</code> class).</p>
+<p>But we're going to recommend <strong>avoiding</strong> this kind of code (specifically, code
+that does explicit type checking like this), for a few reasons.</p>
+<p>The main reason has to do with thinking ahead and imagining that we may want to
+expand our library beyond just circles and rectangles in the future.
+Currently, if we think about <em>adding a new kind of shape</em>, then we need to
+modify code in multiple places (we need to make a new class and make sure it's
+set up with the right attributes, but then we also need to jump up to the
+<code>Shape</code> class to add a new conditional to the <code>__contains__</code> method, and we need
+to make sure that those two places agree!).  Not only that, but if we continue
+adding shapes, this <code>__contains__</code> method is going to get really big and really
+complicated, which would make it a good place for bugs to hide.</p>
+<p>It would be nice if adding a new shape were easier than that, i.e., if
+everything involved in being a <em>particular kind of shape</em> existed in one
+place (in the subclass).  So organizationally, what we're going to try to
+accomplish here is:</p>
+<ul>
+<li>only things that are <em>general to all shapes</em> are defined in the <code>Shape</code> class, and</li>
+<li>everything that is <em>specific to a certain kind of shape</em> is defined in a subclass for that kind of shape.</li>
+</ul>
+<p>Hopefully we'll see over the remainder of this reading that this approach can
+help us keep things relatively small, relatively simple, and relatively easy to
+debug.</p>
+<p>Despite this goal, though, we <em>do</em> need a way to differentiate these behaviors.
+However, we're going to take advantage of the rules we've been learning over
+this reading and the last one to avoid writing our own explicit type checks,
+effectively making Python do those checks for us using the built-in machinery
+we've already seen.  And an effective way to do this is to define <code>__contains__</code>
+within each subclass:</p>
+<pre><code class="language-py">class Shape:
+    def __contains__(self, p):
+        raise NotImplementedError("Subclass of Shape didn't define __contains__")
+
+    def draw(self, image):
+        pass
+
+class Circle(Shape):
+    def __init__(self, center, radius):
+        self.center = center
+        self.radius = radius
+
+    def __contains__(self, p):
+        # do some circle-y computations
+        # based on self.radius and self.center
+
+class Rectangle(Shape):
+    def __init__(self, lower_left, width, height):
+        self.lower_left = lower_left
+        self.width = width
+        self.height = height
+
+    def __contains__(self, p):
+        # do some rectangle-y computations
+        # based on self.lower_left, self.width, and self.height
+</code></pre>
+<p>This will still work.  If we have an instance in-hand, remember that the
+instance knows what class it's an instance of.  So if we have an instance of
+<code>Circle</code>, then looking up <code>__contains__</code> inside of it will find <code>Circle</code>'s
+<code>__contains__</code> method, and similarly for other kinds of shapes.  But here, the
+win is an organizational one: everything that it means to be a <code>Circle</code>, for
+example, is all in one place!  With this approach, Python does the type checking
+for us implicitly instead of explicitly, in a way that keeps our code cleaner and
+more modular (which will make understanding, testing,
+debugging, and expanding the program easier!).</p>
+<p>One could also argue that there's an efficiency win here as well.  In our
+original formulation (with explicit type checking in <code>Shape.__contains__</code>),
+figuring out which block of code to execute required checking against multiple
+types one after the other.  But in this formulation (with <code>__contains__</code>
+defined in each subclass), we don't need to do that; each instance knows right
+away which <code>__contains__</code> method is the right one to use.  That's not a big
+win but is perhaps worth mentioning (though again, the real advantage here is in
+terms of organization and code clarity).</p>
+<p>Notice that we've also left something in <code>Shape.__contains__</code>.  The idea
+here is that every time we define a new shape, it's going to take care of its
+own <code>__contains__</code>; so we should never call <code>Shape.__contains__</code> directly.  So
+we're doing a little bit of "defensive programming" here by having that method
+raise an exception indicating that we're expecting each subclass to implement
+<code>__contains__</code> for itself (so that if we forget it when implementing a new kind
+of shape, Python will let us know that we've forgotten!).</p>
+<h4 class="cs_section_title">5.2.1) Implementing <code>__contains__</code><a class="cs_permalink" href="#_implementing_contains">§</a></h4>
+<p>Now let's go ahead and implement <code>__contains__</code> for these two shapes.  Try
+this on your own and write out some test cases for yourself, before looking
+at our solutions below:</p>
+<details class="fh-response"><summary>Show/Hide</summary><div><pre><code class="language-py">class Circle(Shape):
+    def __init__(self, center, radius):
+        self.center = center
+        self.radius = radius
+
+    def __contains__(self, p):
+        # point is in the circle if its distance from the center is less than
+        # or equal to the radius (or, equivalently, if the squared distance is
+        # less than or equal to the radius squared)
+        assert isinstance(p, tuple) and len(p) == 2
+        return sum((i-j)**2 for i, j in zip(self.center, p)) &lt;= self.radius**2
+
+class Rectangle(Shape):
+    def __init__(self, lower_left, width, height):
+        self.lower_left = lower_left
+        self.width = width
+        self.height = height
+
+    def __contains__(self, p):
+        assert isinstance(p, tuple) and len(p) == 2
+        px, py = p
+        llx, lly = self.lower_left
+        return (
+            llx &lt;= px &lt;= llx+self.width
+            and lly &lt;= py &lt;= lly+self.height
+        )
+</code></pre></div></details>
+<h3 class="cs_section_title">5.3) <code>draw</code> and Another Organizational Principle<a class="cs_permalink" href="#_draw_and_another_organizational_principle">§</a></h3>
+<p>Now that we have <code>__contains__</code> defined, we can think about implementing
+<code>draw</code>, which should make testing a little bit easier (since it will allow us
+to start making images!).  Remember that <code>draw</code> should take an image and a
+color (both in our lab 2 representation), and it should mutate the given image
+by drawing our shape in the appropriate color.</p>
+<p>To start, let's try organizing this the same way as we did for <code>__contains__</code>,
+by implementing <code>draw</code> in each subclass.</p>
+<h4 class="cs_section_title">5.3.1) <code>Circle.draw</code><a class="cs_permalink" href="#_circle_draw">§</a></h4>
+<p>Let's start by thinking about how to
+implement this for the <code>Circle</code> class.  Try to write <code>draw</code> for the
+<code>Circle</code> class before looking at the discussion below:</p>
+<details class="fh-response"><summary>Show/Hide</summary><div><p>A place to start might be to loop over all valid pixels in the given image,
+check whether each is close enough to our center point to be considered part of
+the circle, and, if so, modify the image by calling the <code>set_pixel</code> function,
+something like the following:</p>
+<pre><code class="language-py">class Circle(Shape):
+    def __init__(self, center, radius):
+        self.center = center
+        self.radius = radius
+
+    def __contains__(self, p):
+        assert isinstance(p, tuple) and len(p) == 2
+        return sum((i-j)**2 for i, j in zip(self.center, p)) &lt;= self.radius**2
+
+    def draw(self, image, color):
+        for x in range(image['width']):
+            for y in range(image['height']):
+                p = (x, y)
+                if sum((i-j)**2 for i, j in zip(self.center, p)) &lt;= self.radius**2:
+                    set_pixel(image, x, y, color)
+</code></pre>
+<p>This code will work, but it has a serious stylistic issue that we're hoping is
+starting to stand out at this point in the semester.  Can you see what it is?
+How can we fix it?</p>
+<details class="fh-response"><summary>Show/Hide</summary><div><p>The key issue is that we've duplicated a complicated piece of code.  In
+particular, the following shows up in two distinct places:</p>
+<pre><code class="language-py">sum((i-j)**2 for i, j in zip(self.center, p)) &lt;= self.radius**2
+</code></pre>
+<p>So maybe we could do better by making use of <code>__contains__</code> within <code>draw</code>.
+We can do so by replacing the check above with <code>self.__contains__(p)</code>, or,
+equivalently, with <code>p in self</code>:</p>
+<pre><code class="language-py">class Circle(Shape):
+    def __init__(self, center, radius):
+        self.center = center
+        self.radius = radius
+
+    def __contains__(self, p):
+        assert isinstance(p, tuple) and len(p) == 2
+        return sum((i-j)**2 for i, j in zip(self.center, p)) &lt;= self.radius**2
+
+    def draw(self, image, color):
+        for x in range(image['width']):
+            for y in range(image['height']):
+                if (x, y) in self:  # if self.__contains__((x, y)):
+                    set_pixel(image, x, y, color)
+</code></pre>
+</div></details>
+</div></details>
+<p>Now with that implemented, we can try drawing something!  Let's try drawing a little
+circle, setting up some code to make it easy to draw more shapes later on:</p>
+<pre><code class="language-py">out_image = new_image(500, 500)
+
+shapes = [
+    (Circle((100, 100), 30), COLORS['purple']),
+]
+
+for shape, color in shapes:
+    shape.draw(out_image, color)
+
+save_color_image(out_image, "test.png")
+</code></pre>
+<p>And we see the following result:</p>
+<center>
+<img alt="A mostly empty gray square with a purple circle near the bottom left corner." class="envdia" loading="lazy" src="/media/inheritance/shapes1.png" width="250"/>
+</center>
+<p>Hooray!  It looks like our little library is working so far (and hopefully
+yours is, too, on your own machine!)
+  </p>
+<p>But drawing circles was only part of the goal, so let's continue on and
+add <code>draw</code> functionality to our rectangles as well!</p>
+<h4 class="cs_section_title">5.3.2) <code>Rectangle.draw</code><a class="cs_permalink" href="#_rectangle_draw">§</a></h4>
+<p>Now let's try to implement <code>Rectangle.draw</code>.  Try to implement it on your own
+before looking at the implementation below:</p>
+<details class="fh-response"><summary>Show/Hide</summary><div><p>Taking a cue from our implementation in the <code>Circle</code> class, there's no
+need to rewrite the check for a pixel being part of our rectangle or not;
+we can just use <code>__contains__</code>!</p>
+<pre><code class="language-py">class Rectangle(Shape):
+    def __init__(self, lower_left, width, height):
+        self.lower_left = lower_left
+        self.width = width
+        self.height = height
+
+    def __contains__(self, p):
+        px, py = p
+        llx, lly = self.lower_left
+        return (
+            llx &lt;= px &lt;= llx+self.width
+            and lly &lt;= py &lt;= lly+self.height
+        )
+
+    def draw(self, image, color):
+        for x in range(image['width']):
+            for y in range(image['height']):
+                if (x, y) in self:  # if self.__contains__((x, y)):
+                    set_pixel(image, x, y, color)
+</code></pre>
+</div></details>
+<p>Having implemented this, we can try out our code by trying to draw a rectangle as well:</p>
+<pre><code class="language-py">out_image = new_image(500, 500)
+
+shapes = [
+    (Circle((100, 100), 30), COLORS['purple']),
+    (Rectangle((200, 300), 70, 20), COLORS['blue']),
+]
+
+for shape, color in shapes:
+    shape.draw(out_image, color)
+
+save_color_image(out_image, "test.png")
+</code></pre>
+<p>Running this code results in the following image:</p>
+<center>
+<img alt="A diagram similar to the previous, but there is now also a blue rectangle up and to the right of the purple circle." class="envdia" loading="lazy" src="/media/inheritance/shapes2.png" width="250"/>
+</center>
+<p>Double hooray!
+  
+  </p>
+<h4 class="cs_section_title">5.3.3) Refactoring<a class="cs_permalink" href="#_refactoring">§</a></h4>
+<p>Unfortunately, however, if we take a second look at the code that we've just
+written, our mood may start to dampen somewhat.  The code is working, it's true
+(and that's great!), but the way that we've just implemented <code>Rectangle.draw</code>
+(and the resulting code) is the kind of thing that may make us feel uneasy at
+this point in the term.  To drive the point home, let's look at the two
+functions next to each other:</p>
+<pre><code class="language-py">class Circle:
+    # ...
+    def draw(self, image, color):
+        for x in range(image['width']):
+            for y in range(image['height']):
+                if (x, y) in self:  # if self.__contains__((x, y)):
+                    set_pixel(image, x, y, color)
+
+class Rectangle:
+    # ...
+    def draw(self, image, color):
+        for x in range(image['width']):
+            for y in range(image['height']):
+                if (x, y) in self:  # if self.__contains__((x, y)):
+                    set_pixel(image, x, y, color)
+</code></pre>
+<p>These functions are <em>identical</em>!  In general, duplicating complex code like
+this is just inviting bugs into your code; it's giving them lots of places to
+hide and making them harder to find and squash when something goes wrong.</p>
+<p>But even more than that, <code>draw</code> as implemented now is completely general.  It
+will work not just for squares or for rectangles but for <em>any</em> shape that
+knows how to do a containment check (via a <code>__contains__</code> method).</p>
+<p>What we're going to do to remedy this is to move this method (which is
+completely general) out of the subclasses (which are intended to contain only
+those things that are specific to a given type of shape) and lift it into the
+<code>Shape</code> class instead:</p>
+<details class="fh-response"><summary>Show/Hide</summary><div><pre><code class="language-py">class Shape:
+    def __contains__(self, p):
+        raise NotImplementedError("Subclass of Shape didn't define __contains__")
+
+    def draw(self, image, color):
+        for x in range(image['width']):
+            for y in range(image['height']):
+                if (x, y) in self:  # if self.__contains__((x, y)):
+                    set_pixel(image, x, y, color)
+
+class Circle(Shape):
+    def __init__(self, center, radius):
+        self.center = center
+        self.radius = radius
+
+    def __contains__(self, p):
+        assert isinstance(p, tuple) and len(p) == 2
+        return sum((i-j)**2 for i, j in zip(self.center, p)) &lt;= self.radius**2
+
+class Rectangle(Shape):
+    def __init__(self, lower_left, width, height):
+        self.lower_left = lower_left
+        self.width = width
+        self.height = height
+
+    def __contains__(self, p):
+        assert isinstance(p, tuple) and len(p) == 2
+        px, py = p
+        llx, lly = self.lower_left
+        return (
+            llx &lt;= px &lt;= llx+self.width
+            and lly &lt;= py &lt;= lly+self.height
+        )
+
+</code></pre></div></details>
+<p>Once we've done this, any time we look for a <code>draw</code> method inside of any
+subclass of <code>Shape</code>, we won't find draw there, but we will chain up to look in
+<code>Shape</code>, where we will find this one method.</p>
+<p>Something may seem a little bit weird about this, which is that we've defined
+<code>draw</code> inside of the <code>Shape</code> class, but <em>inside</em> of <code>draw</code>, it's calling out to
+a <code>__contains__</code> method.  So will we get the <code>NotImplementedError</code> we raised
+from <code>Shape.__contains__</code> earlier?</p>
+<p>It turns out that this will work just fine!  In general, the way we're going
+to get to the point of calling <code>draw</code> is by way of an instance of <code>Circle</code>
+or <code>Square</code> or some other shape.  So inside of <code>draw</code>, the name <code>self</code> is going
+to refer to an instance of one of those subclasses.  Thus, when I look up
+<code>self.__contains__</code>, Python will find <em>the right <code>__contains__</code> method</em> for
+whatever kind of shape we were calling <code>draw</code> from.  This may feel a little
+bit strange at first, but this idea (moving common pieces of code into a method
+in the superclass that then calls out to specific methods defined in
+subclasses) is a very common and very powerful way of organizing things to
+avoid duplicate code.</p>
+<p>Now that we've made that change, it's a good idea to test things again to make
+sure that, after our refactoring, we're still getting the image we expect to
+get.  And, indeed, we do:</p>
+<center>
+<img alt="A diagram identical to the previous, with a purple circle and a blue rectangle." class="envdia" loading="lazy" src="/media/inheritance/shapes2.png" width="250"/>
+</center>
+<p>So, double hooray for real this time, because not only do we have working code,
+but there's something quite nice about this code from a
+stylistic/organizational perspective as well.
+  
+  </p>
+<h3 class="cs_section_title">5.4) <code>center</code> and the <code>@property</code> Decorator<a class="cs_permalink" href="#_center_and_the_property_decorator">§</a></h3>
+<p>We can take a moment to celebrate what we've done so far, but let's not rest on
+our laurels for too long.  There's still another part of the specification that
+we've not addressed yet: the <code>center</code> attribute.</p>
+<p>Conveniently, our <code>Circle</code> class already has this done since we're storing away
+the center as part of the class definition!  But we need to make sure to
+implement it for <code>Rectangle</code> as well.</p>
+<p>One way that we could do this is familiar: we could simply add another
+attribute at initialization time, like so:</p>
+<pre><code class="language-py">class Rectangle(Shape):
+    def __init__(self, lower_left, width, height):
+        self.lower_left = lower_left
+        self.width = width
+        self.height = height
+        self.center = (lower_left[0] + width//2, lower_left[1] + height//2)
+</code></pre>
+<p>And perhaps that's the right thing to do (it all depends on your choice of
+implementation!).  But let's imagine for a moment that I wanted to allow my
+shapes to be <em>mutable</em>, i.e., I wanted to be able to change <code>r.lower_left</code> for
+some <code>Rectangle</code> instance.  In that case, we kind of have a problem here, in
+that moving the lower-left corner should also affect the center, but the code
+above won't do that!</p>
+<p>In cases like this where we have related values stored in our instance, one way
+to avoid the issue would be to define <code>center</code> as a method instead of as an
+attribute:</p>
+<pre><code class="language-py">class Rectangle(Shape):
+    def __init__(self, lower_left, width, height):
+        self.lower_left = lower_left
+        self.width = width
+        self.height = height
+
+    def center(self):
+        return (self.lower_left[0] + self.width//2, self.lower_left[1] + self.height//2)
+</code></pre>
+<p>This kind of a structure would fix the problem from above, in that if we
+changed <code>r.lower_left</code>, then <code>r.center()</code> would adjust appropriately!  But it
+has one downside, which is it doesn't match our specification anymore.  Our
+spec said that <code>r.center</code> should be a tuple, but with this code we would need
+to write <code>r.center()</code> instead.</p>
+<p>But Python gives us a way around this, by way of the <code>@property</code> decorator.  If
+we write <code>@property</code> just above that method's definition:</p>
+<pre><code class="language-py">class Rectangle(Shape):
+    def __init__(self, lower_left, width, height):
+        self.lower_left = lower_left
+        self.width = width
+        self.height = height
+
+    @property
+    def center(self):
+        return (self.lower_left[0] + self.width//2, self.lower_left[1] + self.height//2)
+</code></pre>
+<p>then when we say <code>r.center</code> (without the round brackets), Python will
+automatically call that method and give us the result (thus giving us a way to
+meet the given specification even with our dynamically computed center value!).</p>
+<p>It turns out that this syntax with the <code>@</code> sign is more general than this (and
+we'll talk more about that in the next reading), but for now it's fine
+to treat <code>@property</code> as a special piece of syntax.</p>
+<p>It's perhaps also worth mentioning that there is an equivalent operation for
+setting a value in such a way that it has a dynamic effect.  So if we wanted to
+be able to say <code>r.center = (2, 3)</code>, for example, but <code>r.center</code> was dynamically
+computed as a <code>@property</code>, we could write something like the following, which
+would adjust the <code>lower_left</code> attribute so that <code>center</code> would have the given
+value:</p>
+<pre><code class="language-py">class Rectangle(Shape):
+    def __init__(self, lower_left, width, height):
+        self.lower_left = lower_left
+        self.width = width
+        self.height = height
+
+    @property
+    def center(self):
+        return (self.lower_left[0] + self.width//2, self.lower_left[1] + self.height//2)
+
+    @center.setter
+    def center(self, value):
+        self.lower_left = (value[0] - self.width//2, value[1] - self.height//2)
+</code></pre>
+<h3 class="cs_section_title">5.5) Adding Another Shape<a class="cs_permalink" href="#_adding_another_shape">§</a></h3>
+<p>Now let's build on things a little bit by adding another new shape: a square!
+We'll implement this as a new class <code>Square</code>, and all instances of <code>Square</code> need
+to support all of the same operations as our other shapes.</p>
+<p>Take a moment to think about <code>Square</code>, and to try to implement it for yourself.
+What should <code>Square</code>'s superclass be?  What arguments should its initializer
+take as input?  What methods do we need to rewrite?</p>
+<details class="fh-response"><summary>Show/Hide</summary><div>As always, there are many different ways that we could implement this.  But
+it's nice to notice a relationship between <code>Square</code> and another shape we've
+already implemented!  A square is a kind of rectangle, and we can leverage that
+fact in our code.  In fact, <em>everything</em> that we wrote for rectangles above
+works just fine for squares.  But one thing maybe wants to be different, the
+initializer; it doesn't make sense to have to specify both a height and a
+width when creating a square since they're always the same.  So it turns out
+that that's all we need to rewrite.  And, even better, we don't need to write
+much code inside of it at all.  Here is one (complete) solution:
+<pre><code class="language-py">class Square(Rectangle):
+    def __init__(self, lower_left, side_length):
+        Rectangle.__init__(self, lower_left, side_length, side_length)
+</code></pre>
+<p>What in the world is going on here?  Well, whenever we make a new instance
+of <code>Square</code>, we're going to provide the location of its lower-left corner,
+as well as a side length.  Then the <code>__init__</code> method's job is to set up
+appropriate attributes for this instance.  We <em>could</em> have rewritten some code
+to assign <code>lower_left</code> and <code>width</code> and <code>height</code> attributes (which are all
+necessary for the other inherited <code>Rectangle</code> methods to work), but here we
+acknowledge that we already have a function to set those things:
+<code>Rectangle.__init__</code>!  So all we do is call that function with our new instance
+passed in alongside appropriate values for <code>lower_left</code>, <code>width</code>, and <code>height</code>;
+and we let that function take care of creating those attributes in our new
+instance.</p></div></details>
+<p>With that code written, we can test again:</p>
+<pre><code class="language-py">out_image = new_image(500, 500)
+
+shapes = [
+    (Circle((100, 100), 30), COLORS['purple']),
+    (Rectangle((200, 300), 70, 20), COLORS['blue']),
+    (Square((150, 400), 40), COLORS['green']),
+]
+
+for shape, color in shapes:
+    shape.draw(out_image, color)
+
+save_color_image(out_image, "test.png")
+</code></pre>
+<p>and we see the following image:</p>
+<center>
+<img alt="A diagram similar to the previous, but with a green square up and to the left of the blue rectangle. " class="envdia" loading="lazy" src="/media/inheritance/shapes3.png" width="250"/>
+</center>
+<h3 class="cs_section_title">5.6) Shape Combinations<a class="cs_permalink" href="#_shape_combinations">§</a></h3>
+<p>We're nearing the end of our adventure with drawing shapes, but let's explore
+just a few more examples first.</p>
+<p>So far, we've defined a few basic shapes.  But one of the things we talked about
+as being powerful, generally, when talking about complex systems is an ability
+to <em>combine primitive pieces together to make more complex pieces</em>.  So let's
+spend a little bit of time thinking about some <em>combinations</em> of shapes we
+could implement.</p>
+<p>Let's imagine that I have two shapes, a circle and a square, that overlap, like
+so:</p>
+<center>
+<img alt="A hand drawn outline of a square on the right and outline of a smaller circle on the left. The two shapes are overlapping, so almost half the circle is in the square." loading="lazy" src="/media/inheritance/combinations_base.png" width="200"/>
+</center>
+<p>Given these two shapes, we might think about ways that we could combine them
+together to make new shapes.  For example, I could think about the <em>intersection</em>
+of the circle and square as being a new shape containing only pixels that exist in both shapes:</p>
+<center>
+<img alt="A diagram similar to the previous, but the overlapping region is colored in black." loading="lazy" src="/media/inheritance/combinations_intersection.png" width="200"/>
+</center>
+<p>The <em>union</em> of the circle and square is a new shape containing all the pixels that are in either (or both)
+of the original shapes:</p>
+<center>
+<img alt="A diagram similar to the previous, but with the inside of the circle and square colored black." loading="lazy" src="/media/inheritance/combinations_union.png" width="200"/>
+</center>
+<p>And the <em>difference</em> between the shapes (e.g., the circle minus the square) might be a new shape with all pixels that are in the circle
+but not the square:</p>
+<center>
+<img alt="A diagram similar to the previous, but now only the part of the circle not in the square is colored black." loading="lazy" src="/media/inheritance/combinations_diff.png" width="200"/>
+</center>
+<p>So let's think about implementing new classes to represent these kinds of
+combinations.</p>
+<div class="question"><b>Check Yourself:</b><p>We just made a design decision to represent unions and differences as new <em>classes</em>.</p>
+<p>But you might be thinking about union and difference as <em>operations</em> that we do on shapes, and you are right.
+Why don't we implement these new operations as new <em>methods</em> of <code>Shape</code> instead, like we did with the operations of <code>Vector2D</code> and <code>LinkedList</code> in the <a href="/fall26/readings/classes">last reading</a>?</p>
+<p>Think about this question for a bit, and consider some of the examples shown above.  Right now the only shapes we can make  are <code>Circles</code> and <code>Rectangles</code>.  Can we represent the union of a circle and a rectangle using a <code>Circle</code> or <code>Rectangle</code> object?  How about the difference between two circles?  Based on this, would we be able to implement the union and difference operations?</p>
+<details class="fh-response"><summary>Show/Hide</summary><div>The union of a circle and a rectangle is neither circular nor rectangular (unless one is completely contained within the other), so we <em>can't</em> create a <code>Shape</code> object to represent it!  The only shapes at our disposal right now are single circles or single rectangles.  Similarly for unions of circles and circles, rectangles and rectangles, and differences of any of them.  We wouldn't be able to write those <code>union()</code> and <code>difference()</code> methods, because they wouldn't be able to create the right shape to return.
+<p>So that's why we will implement new <code>Shape</code> classes instead, to give us the power to represent a wider variety of sets-of-points than the existing <code>Circle</code> and <code>Rectangle</code> classes are able to do.</p></div></details>
+<p><span id="queue_checkyourself_3"></span></p></div>
+<h4 class="cs_section_title">5.6.1) Union<a class="cs_permalink" href="#_union">§</a></h4>
+<p>Let's start by implementing a new kind of shape that represents the <em>union</em>
+of two shapes.  Think for a little while about how we might implement this:
+What inputs should it take at initialization time?  What attributes should it
+store?  How and where should we implement <code>__contains__</code>?</p>
+<p>Give it a try on your own before looking below:</p>
+<details class="fh-response"><summary>Show/Hide</summary><div>Here is one place to start (though, as we'll see, there's room for improvement):
+<pre><code class="language-py">class Union(Shape):
+    def __init__(self, shape1, shape2):
+        self.shape1 = shape1
+        self.shape2 = shape2
+
+    def __contains__(self, p):
+        return (p in self.shape1) or (p in self.shape2)
+</code></pre>
+<p>It's important that <code>Union</code> inherits from <code>Shape</code> so that it inherits the
+<code>draw</code> method, which it needs to support.  Without that inheritance, we would
+need to rewrite draw again inside of <code>Union</code>.</p>
+<p>Here we've also defined an initializer that takes in the two component shapes
+and stores them away.  Then our <code>__contains__</code> check should return <code>True</code> if
+<code>p</code> is in <em>either or both</em> or the component shapes, which we've implemented above.</p></div></details>
+<h4 class="cs_section_title">5.6.2) Intersection and Difference<a class="cs_permalink" href="#_intersection_and_difference">§</a></h4>
+<p>Let's go ahead and implement a class to represent an intersection as well.
+Once again, think about this (and try to implement it) before looking below:</p>
+<details class="fh-response"><summary>Show/Hide</summary><div><p>Here is one possible implementation:</p>
+<pre><code class="language-py">class Intersection(Shape):
+    def __init__(self, shape1, shape2):
+        self.shape1 = shape1
+        self.shape2 = shape2
+
+    def __contains__(self, p):
+        return (p in self.shape1) and (p in self.shape2)
+</code></pre>
+</div></details>
+<p>And, while we're at it, try writing code for a difference as well.  One
+solution is below:</p>
+<details class="fh-response"><summary>Show/Hide</summary><div><p>Here is one possible implementation:</p>
+<pre><code class="language-py">class Difference(Shape):
+    def __init__(self, shape1, shape2):
+        self.shape1 = shape1
+        self.shape2 = shape2
+
+    def __contains__(self, p):
+        return (p in self.shape1) and not (p in self.shape2)
+</code></pre>
+</div></details>
+<h4 class="cs_section_title">5.6.3) Refactoring<a class="cs_permalink" href="#_refactoring_2">§</a></h4>
+<p>The above code works!  It allows us to use code like the following:</p>
+<pre><code class="language-py">out_image = new_image(500, 500)
+c1 = Circle((250, 250), 100)
+c1 = Difference(c1, Circle((220, 280), 20))
+c1 = Difference(c1, Circle((280, 280), 20))
+c1 = Difference(c1, Difference(Circle((250, 250), 80), Rectangle((0, 250), 500, 500)))
+c1.draw(out_image, COLORS['grey'])
+save_color_image(out_image, "test.png")
+</code></pre>
+<p>to make the following image:</p>
+<center>
+<img alt="A grey square with shapes that together look like a smiley face. A dark grey circle is the head, then two smaller grey circles inside are the eyes, and a larger grey half circle inside is the smile." class="envdia" loading="lazy" src="/media/inheritance/shapes4.png" width="250"/>
+</center>
+<p>But you may have noticed something about the implementations above.
+Once again, there's a lot of repeated code between them!  There are ways to
+improve <code>__contains__</code> as well, but for now, let's focus on <code>__init__</code>, which
+is <em>identical</em> between all three of these classes.</p>
+<p>Before, when we noticed this kind of similarity, we moved the offending function
+up into the <code>Shape</code> class so that everyone could inherit from it.  Does that
+make sense here?</p>
+<p>Unfortunately, no!  Remember that our <code>Shape</code> class is the place where we put
+information and behaviors that are shared between <em>all</em> shapes.  While these
+three combinations share something between the three of them (the fact that
+they're made up of two shapes), that property is not shared by all shapes!  So
+what are we to do?</p>
+<p>Well, noticing this similarity, we can create a new class for ourselves
+representing a combination!  Since a combination is a type of shape, it can
+inherit from our <code>Shape</code> class; and since <code>Intersection</code>, <code>Union</code>, and <code>Difference</code>
+are all combinations, they can all inherit from this new class.  This gives us
+a place to put behaviors that are common between all of these combinations but
+not common between all shapes.</p>
+<p>Try thinking about how to structure this (and maybe implementing it for
+yourself) before looking at our code below:</p>
+<details class="fh-response"><summary>Show/Hide</summary><div><pre><code class="language-py">class Combination(Shape):
+    def __init__(self, shape1, shape2):
+        self.shape1 = shape1
+        self.shape2 = shape2
+
+    @property
+    def center(self):
+        c1 = self.shape1.center
+        c2 = self.shape2.center
+        return ((c1[0] + c2[0]) // 2, (c1[1] + c2[1]) // 2)
+
+class Union(Combination):
+    def __contains__(self, p):
+        return (p in self.shape1) or (p in self.shape2)
+
+class Difference(Combination):
+    def __contains__(self, p):
+        return (p in self.shape1) and not (p in self.shape2)
+
+class Intersection(Combination):
+    def __contains__(self, p):
+        return (p in self.shape1) and (p in self.shape2)
+</code></pre></div></details>
+<p>Again, this approach saves us a lot of repeated code!  The general approach
+we're advocating here involves looking for common behaviors between classes
+and moving those general behaviors into superclasses (in whole or in part),
+while letting the subclasses worry only about behaviors and information that
+are specific to them.</p>
+<p>But there is still a lot of similarity in the <code>__contains__</code> methods of these three subclasses.
+Can you find a way to move the common behavior from these <code>__contains__</code> methods into the <code>Combination</code> class, without resorting to explicit checking of types anywhere?
+Try thinking about it before looking at our code below.</p>
+<details class="fh-response"><summary>Show/Hide</summary><div><p>First let's look closely at the three <code>__contains__</code> methods to see the pattern that they share:</p>
+<table>
+<thead>
+<tr>
+<th align="left"></th>
+<th align="left"></th>
+<th align="center"></th>
+<th align="left"></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left"><code>Union</code>:</td>
+<td align="left"><code>return (p in self.shape1)</code></td>
+<td align="center"><strong><code>or</code></strong></td>
+<td align="left"><code>(p in self.shape2)</code></td>
+</tr>
+<tr>
+<td align="left"><code>Difference</code>:</td>
+<td align="left"><code>return (p in self.shape1)</code></td>
+<td align="center"><strong><code>and not</code></strong></td>
+<td align="left"><code>(p in self.shape2)</code></td>
+</tr>
+<tr>
+<td align="left"><code>Intersection</code>:</td>
+<td align="left"><code>return (p in self.shape1)</code></td>
+<td align="center"><strong><code>and</code></strong></td>
+<td align="left"><code>(p in self.shape2)</code></td>
+</tr>
+</tbody>
+</table>
+<p>All three use the same subexpressions, <code>p in self.shape1</code> and <code>p in self.shape2</code>.  They differ only in way those subexpressions are combined: <strong><code>or</code></strong>, <strong><code>and not</code></strong>, <strong><code>and</code></strong>, respectively.</p>
+<p>So we can pull the common parts (the two subexpressions) up into <code>Combination</code>, as long as the subclasses can specify how they should then be combined.  Here is one way to do it, using a method <code>_combine()</code> that is overridden in each subclass:</p>
+<pre><code class="language-py">class Combination(Shape):
+    def __init__(self, shape1, shape2):
+        self.shape1 = shape1
+        self.shape2 = shape2
+
+    @property
+    def center(self):
+        c1 = self.shape1.center
+        c2 = self.shape2.center
+        return ((c1[0] + c2[0]) // 2, (c1[1] + c2[1]) // 2)
+
+    def __contains__(self, p):
+        return self._combine(p in self.shape1, p in self.shape2)
+
+    def _combine(self, in_shape1, in_shape2):
+        """
+        must be overridden by subclass: takes two boolean values
+        (for whether a point is in shape 1 or shape 2, respectively)
+        and combines them according to the operation represented by this class.
+        """
+        raise NotImplementedError
+
+class Union(Combination):
+    def _combine(self, in_shape1, in_shape2):
+        return in_shape1 or in_shape2
+
+class Difference(Combination):
+    def _combine(self, in_shape1, in_shape2):
+        return in_shape1 and not in_shape2
+
+class Intersection(Combination):
+    def _combine(self, in_shape1, in_shape2):
+        return in_shape1 and in_shape2
+</code></pre>
+</div></details>
+<h3 class="cs_section_title">5.7) Optional Extra Challenges<a class="cs_permalink" href="#_optional_extra_challenges">§</a></h3>
+<p>Hopefully this has been a useful example, demonstrating not only a little bit
+about how classes work but also how we can use them (and, in particular, use
+inheritance) to help us avoid repetitious or overly complex code.
+We'll leave that last example as our ending point for the day, but there are
+lots of things that we could still do to improve on this code!  If you have
+the time and interest, it might be fun to tackle any of the following
+additions/improvements (or others of your own devising):</p>
+<ul>
+<li>
+<p>Add support for built-in operations to create combinations.  For example, <code>s1
+| s2</code> could result in <code>Union(s1, s2)</code>, and we could do similar things for the
+other combinations.  How can we accomplish this, and in which classes should
+the associated methods be implemented?</p>
+</li>
+<li>
+<p>Make more kinds of primitive shapes (how could you implement a triangle?  an
+octagon?  etc?).</p>
+</li>
+<li>
+<p>Make a new kind of shape representing an <em>outline</em> of a given shape, so that
+<code>Outline(s, w)</code>, for example, would be a new shape that contains pixels that
+are within <code>w</code> pixels of the <em>edge</em> of an arbitrary shape <code>s</code>.  This can be
+done purely in terms of <code>s.__contains__</code>, without needing to store any
+additional information in <code>s</code>.</p>
+</li>
+<li>
+<p>Implement one or more "transformations" of shapes, for example:</p>
+<ul>
+<li><code>Scaled(s, n)</code> could be a version of <code>s</code> scaled up in size by a factor of <code>n</code>.</li>
+<li><code>Rotated(s, d)</code> could be a version of <code>s</code> rotated by <code>d</code> degrees about its center.</li>
+<li><code>Translated(s, dx, dy)</code> could be a version of <code>s</code> moved through space by <code>dx</code> pixels horizontally and <code>dy</code> pixels vertically.</li>
+</ul>
+</li>
+<li>
+<p>Use the shapes library you've written to draw cool pictures!</p>
+</li>
+<li>
+<p>Our <code>draw</code> code is inefficient because it iterates over every pixel
+of an image to find which pixels we should draw for a specific
+<code>Shape</code>. Typically, the shapes are much smaller than the entire
+image. Implement the notion of a <em>bounding box</em>, namely the smallest
+<code>Rectangle</code> that includes all the pixels of a <code>Shape</code>. With this,
+re-write <code>draw</code> to make use of the bounding box so that only the
+pixels within it need to be scanned to see which are actually in the
+shape and thus which need to be drawn onto the image.</p>
+</li>
+</ul>
+<p>If you take on any of these tasks, we'd be interested to hear about them
+(and/or to help you get them to work if you're having trouble!).</p>
+<h2 class="cs_section_title">6) Summary<a class="cs_permalink" href="#_summary">§</a></h2>
+<p>Per usual, we've covered a lot of ground in this reading.  Our main goal for
+today was to introduce the notion of <em>inheritance</em>, by which classes can share
+methods.</p>
+<p>We started by approaching this from a very low level, looking at small,
+contrived examples to try to develop an intuition for how this new machinery
+works.</p>
+<p>Then we pulled back and looked at inheritance as an <em>organizational tool</em> in
+the context of a real program.  In particular, we looked at leveraging
+inheritance to reduce the amount of redundant code in our programs to make
+them clearer and more extensible.</p>
+<p>As you're thinking about applying these ideas to your own programs, many of
+these ideas are the kind of thing for which some amount of prior planning can
+be done (and it's always a good idea!).  We can think ahead of time about what
+classes we're going to implement, the relationships between them, the
+operations they support, etc.  But some of
+these things may also be things that you notice <em>as you're writing code</em>.  If
+that happens, don't be afraid to go back and refactor your code; a little bit
+of time refactoring now can often save a lot of time debugging later on!  Over
+time, and with more practice, you'll be better able to recognize ahead of time
+what structures are going to work well and what ones aren't.</p>
+<h2 class="cs_section_title">7) Optional Extra Practice<a class="cs_permalink" href="#_optional_extra_practice">§</a></h2>
+<p>There are some optional practice questions related to environment diagrams <a href="https://py.mit.edu/fall26/practice/diagram2" rel="noreferrer">here</a>
+as well as problems related to classes <a href="https://py.mit.edu/fall26/practice/match" rel="noreferrer">here</a>.
+
+</p>
+<div id="cs_footnotes"></div>
+</div>
+</div>

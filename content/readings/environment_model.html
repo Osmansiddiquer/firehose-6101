@@ -1,0 +1,1177 @@
+<center><h1 class="cs_content_header">Environment Model</h1></center>
+<div><div>
+<center></center>
+
+<h2>Table of Contents</h2><ul><li><a href="#_introduction">1) Introduction</a></li><li><a href="#_a_motivating_example">2) A Motivating Example</a></li><li><a href="#_environment_diagrams">3) Environment Diagrams</a></li><ul><li><a href="#_check_yourself">3.1) Check Yourself</a></li></ul><li><a href="#_lists">4) Lists</a></li><ul><li><a href="#_operations_on_lists">4.1) Operations on Lists</a></li><ul><li><a href="#_indexing_and_item_assignment">4.1.1) Indexing and Item Assignment</a></li><li><a href="#_list_slicing_and_copying">4.1.2) List Slicing and Copying</a></li><li><a href="#_adding_elements_to_lists">4.1.3) Adding Elements to Lists</a></li><li><a href="#_removing_elements_from_lists">4.1.4) Removing Elements from Lists</a></li><li><a href="#_concatenation">4.1.5) Concatenation</a></li></ul></ul><li><a href="#_more_practice_matching_environment_diagrams">5) More Practice: Matching Environment Diagrams</a></li><li><a href="#_tuples">6) Tuples</a></li><ul><li><a href="#_check_yourself_2">6.1) Check Yourself</a></li></ul><li><a href="#_when_to_use_environment_diagrams">7) When To Use Environment Diagrams</a></li><li><a href="#_summary">8) Summary</a></li></ul>
+<h2>How To Use These Readings</h2>
+<p>When learning to program, it is not enough just to listen or to read; you need
+to practice!  In this course, readings will not only introduce new ideas; they
+will also ask you to participate.</p>
+<p>There will be times on this page when you are asked to try things on your own
+(some of these may be "checked" for correctness by our system, but some are
+just suggested activities).  Either way, it is important to do (and understand)
+all of these activities.  If you are having trouble understanding why something
+behaved as it did (even if you were able to produce the expected result),
+please <a href="https://py.mit.edu/fall26/info/help" rel="noreferrer">ask for help</a>!  We will try to provide you with all
+the materials and support you need, but it is up to you to make use of them
+(and also to let us know how best we can help you!).</p>
+<p>At several points throughout the 6.101 readings, we will ask you to stop and
+make a guess about something before trying it out using Python.  We ask you to
+do this because research<a href="#catsoop_footnote_1"><sup>1</sup></a> shows that the process of thinking through a problem and
+making an educated guess helps you remember the answer better when you come
+across it, compared to simply being told the answer.  So when we ask you to
+make a guess about something, we encourage you to think through the problem and
+commit to an educated guess before continuing on.</p>
+<p>Another common pattern in these readings will involve asking you to run code
+examples on your own machine to observe the results.  In these cases, we
+strongly encourage you to type the code out character-by-character into your
+Python environment of choice rather than using copy/paste.  While it may seem
+tedious, typing out the examples yourself and making sure they match requires
+engaging with them on a deeper level than copy/paste does.</p>
+<p>Finally, you will see several questions on the page that allow you to check
+your understanding.  We strongly encourage you to work through these problems
+earnestly.  Some of them are easily game-able (multiple-choice questions that
+allow infinitely many submissions, for example), and it can be tempting to
+click through a bunch of options mostly at random in order to make the little
+green checkmark (which indicates correctness) show up; but we're asking you to
+resist that temptation and <em>only submit answers to questions when you're
+reasonably well convinced that they're correct</em> and to keep going until you
+get each question right.  Even then, once you have the right answer, it's worth
+taking the time to reflect and make sure you understand <em>why</em> it's correct.</p>
+<p>For many questions, once you have submitted a correct answer, a new button will
+appear labeled "View Answer;" clicking that button will show you an answer and,
+in many cases, an explanation as well.  These explanations are considered part
+of the reading, and you should definitely make use of them; but in order to
+maximize your learning, it is important that you get the question right on your
+own and try to make sure you understand why it's right before looking at our
+answers and explanations (because there is a big difference between watching someone
+solve a problem and being able to solve it yourself).</p>
+<h2 class="cs_section_title">1) Introduction<a class="cs_permalink" href="#_introduction">§</a></h2>
+<p>Our goals in 6.101 involve helping you to improve your skills in several
+different areas related to computation:</p>
+<ul>
+<li><strong>programming</strong>: analyzing problems, breaking them down, and forming plans</li>
+<li><strong>coding</strong>: translating those plans into working code</li>
+<li><strong>debugging</strong>: finding, understanding, and fixing errors</li>
+</ul>
+<p>New concerns arise in each of these areas as we move to writing bigger and more
+complex programs.  As such, a central theme of 6.101 is about <em>controlling
+complexity</em>: as our programs grow to a point where the code no longer fits on
+one screen, and as the big ideas no longer fit in our head all at once, how can
+we manage things so that we can still reason about those programs?</p>
+<p>A critical part of managing complexity involves understanding the system we're
+working with.  This generalizes to any kind of engineering.  For example,
+people building bridges or designing airplanes need to know the relevant
+physics and materials science for the problems they're trying to solve.
+Without a deep knowledge of the underlying processes, there's no realistic hope
+of designing the kinds of big, complex systems that those engineers deal with.</p>
+<p>In that sense, software engineering is no different from those other
+disciplines: in order to effectively engineer solutions to problems involving
+computation, we need to know something about how the computer works and how
+it responds to the various inputs we can give to it.  In 6.101, we're going
+to focus on developing a model of Python specifically, but many pieces of this
+framework will generalize to other languages.  This reading will
+introduce some of the basics of this model, as well as some of the rationale
+for the particulars of the model.  We'll expand on these ideas throughout the term,
+fleshing out our model piece-by-piece so that as we learn new features and
+syntax of Python, we'll also learn how they fit into this model (i.e., what's
+happening "behind the scenes" when we use those things).</p>
+<h2 class="cs_section_title">2) A Motivating Example<a class="cs_permalink" href="#_a_motivating_example">§</a></h2>
+<p>Before we get too far, let's start by looking at an example Python program:</p>
+<pre><code class="language-py highlight-lines">functions = []
+for i in range(5):
+    def func(x):
+        return x + i
+    functions.append(func)
+
+for f in functions:
+    print(f(12))
+</code></pre>
+<section>
+<div class="question question-multiplechoice" id="cs_qdiv_scoping1" data-fh-practice="scoping1" data-fh-kind="radio">
+<div id="scoping1_rendered_question" role="group" aria-labelledby="catsoop_prompt_scoping1">
+<div id="catsoop_preamble_scoping1"></div>
+<div id="catsoop_prompt_scoping1"><em>Without running this code</em>, take a few moments to predict what is going to
+happen when it is run.  Which of the following do you think is going to happen?
+<p>(you will not be graded on correctness for this question, just go ahead and mark your best guess)</p></div><div>
+<div class="fh-practice-option"><input type="radio" name="fh_scoping1" id="fh_scoping1_0" value="0" data-fh-answer="" autocomplete="off"><label for="fh_scoping1_0">It prints <code>12</code>, then <code>13</code>, then <span class="fh-math"><math display="inline"><mrow><mi>…</mi></mrow></math></span>, then <code>16</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_scoping1" id="fh_scoping1_1" value="1" data-fh-answer="" autocomplete="off"><label for="fh_scoping1_1">It prints <code>13</code>, then <code>14</code>, then <span class="fh-math"><math display="inline"><mrow><mi>…</mi></mrow></math></span>, then <code>17</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_scoping1" id="fh_scoping1_2" value="2" data-fh-answer="" autocomplete="off"><label for="fh_scoping1_2">It prints <code>16</code>, then <code>15</code>, then <span class="fh-math"><math display="inline"><mrow><mi>…</mi></mrow></math></span>, then <code>12</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_scoping1" id="fh_scoping1_3" value="3" data-fh-answer="" autocomplete="off"><label for="fh_scoping1_3">It prints <code>17</code>, then <code>16</code>, then <span class="fh-math"><math display="inline"><mrow><mi>…</mi></mrow></math></span>, then <code>13</code></label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_scoping1" id="fh_scoping1_4" value="4" data-fh-answer="" autocomplete="off"><label for="fh_scoping1_4">A Python error occurs</label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_scoping1" id="fh_scoping1_5" value="5" data-fh-answer="" autocomplete="off"><label for="fh_scoping1_5">Something else</label></div>
+</div>
+</div><div class="fh-controls"><button type="button" data-fh-check>Check answer</button> <span data-fh-status role="status"></span></div>
+<div data-fh-feedback role="status" aria-live="polite"></div>
+</div>
+</section>
+<p><em>Now, only once you have made an educated guess above</em>, type this code into your
+favorite text editor or IDE and run it.  Does the result match your
+expectation?</p>
+<p>If you're anything like the vast majority of 6.101 students in the past, the
+actual result of running this code will be surprising!  And even if this example
+wasn't surprising, there will be times in the future where unexpected things
+happen, where code you've written does not behave in the way you expected.
+It's those moments where it's most helpful to have a mental model of what's
+going on "behind the scenes," which we can then use to explain the surprising
+behavior.</p>
+<p>A major goal of 6.101 is helping each of you develop a coherent, consistent
+model that describes Python's behavior, which can then be used to help you make
+better plans, turn those plans into code, and debug that code more effectively.
+Our model will (necessarily) be a simplification.  This idea is summed up in
+the following (highly scientific) diagram:</p>
+<center>
+<img height="150" loading="lazy" src="/media/environment_model/littlepython.png"/>
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+<img height="150" loading="lazy" src="/media/environment_model/notionalmachine.png"/>
+</center>
+<p>On the left, we have an actual Python, representing the real Python interpreter
+running in your machine.  It's got a lot of things going on, in far more
+detail than we could realistically hope to keep in our heads at one time.  On
+the right, however, is a depiction of our goal for a mental model of Python: it
+doesn't contain all of the details of the real Python interpreter, but it's
+still able to accurately predict (and explain) the behavior of the real
+interpreter.</p>
+<p>Our main tool for this purpose in 6.101 is called an <em>environment diagram</em>
+(which some people refer to as a <em>memory diagram</em>), a pictorial way to keep
+track of what is going on inside your computer as we run our code, and
+specifically as a way to keep track of variable bindings and how they evolve
+over time.  In this reading, we'll introduce some of the basic rules
+for environment diagrams, largely by way of small examples; and we'll expand on
+these ideas in future readings.</p>
+<h2 class="cs_section_title">3) Environment Diagrams<a class="cs_permalink" href="#_environment_diagrams">§</a></h2>
+<p>Whenever Python needs to work with an object, that object is stored in memory;
+and, additionally, Python also needs a way to associate names with the objects
+it has stored in memory.  And so there will be two important categories of
+things for us to keep track of in our diagrams: we'll need to keep track of the
+objects that are in play, and we'll also need to keep track of the names that
+we can use to refer to those objects.  In our diagrams, we'll keep track of
+these in two distinct regions, which correspond to logically separate regions
+in memory: the <strong>heap</strong> (where objects are stored) and the <strong>stack</strong> (where we
+keep track of names).  So an empty environment diagram will typically start by
+separating a drawing into those two regions, with the stack on the left and the heap on the right.</p>
+<p>The stack is organized into structures called <strong>frames</strong>, which we use to store
+mappings from names to objects.  We'll represent each frame with a box in our
+diagram, and we will always <em>start</em> execution with a single frame called the
+<strong>global frame</strong>, which we'll usually label as GF as a kind of shorthand.  So
+whenever we're setting up a new environment diagram, things will start out
+looking something like this:</p>
+<center>
+<img alt="An empty environment diagram with a region labeled stack on the left, and a region labeled heap on the right. Under the stack label is an empty box labeled GF for global frame." class="envdia catsoop-darkmode-invert" loading="lazy" src="/media/environment_model/empty_diagram.png" width="400"/>
+</center>
+<p>There isn't much going on the diagram yet, but let's go ahead and fix that.
+We'll start by looking at a very small example and then build from there.
+Let's start with the following program:</p>
+<pre><code class="language-py highlight-lines">x = 307
+x = 308
+y = x
+y = 342
+</code></pre>
+<p>Python is going to work its way through this one line at a time, and the first
+piece we encounter is the statement <code>x = 307</code>.  This kind of statement, with
+the equals sign <code>=</code>, is called an <em>assignment statement</em>, and Python executes
+this statement by first evaluating the expression on the right-hand side of the
+equals sign and then associating that result with the name on the left.</p>
+<p>In this case, the expression on the right-hand side of the equals sign is
+<code>307</code>; and, evaluating that, Python creates a new object to represent <code>307</code>.
+So we'll need to update our diagram to account for this.  In this class, we'll
+generally denote an object on the heap with both a type and a value; so after
+evaluating <code>307</code> (but before associating it with a name), our diagram has
+evolved and looks like this, showing our new object, the integer 307, on the heap:</p>
+<center>
+<img alt="An environment diagram similar to the previous environment diagram, but with the integer 307 under the heap on the right side." class="envdia" loading="lazy" src="/media/environment_model/diagram1_1.png" width="400"/>
+</center>
+<p>Next, we associate this object with the name <code>x</code> in the frame in which we're
+currently running (in this case, the global frame).  In our diagrams, we'll
+show this relationship with an arrow pointing from the name of a variable to
+the object referenced by that variable, so in this case our diagram becomes:</p>
+<center>
+<img alt="An environment diagram similar to the previous environment diagram, but with an x in the box labeled GF for global frame under the stack on the left side, and an arrow pointing from x to the integer 307 under the heap." class="envdia" loading="lazy" src="/media/environment_model/diagram1_2.png" width="400"/>
+</center>
+<p>and this is how things look after we're done executing the assignment statement
+on line 1.  Just to clarify some terminology here: in this case, we'll refer to
+<code>x</code> as a <strong>variable</strong>, which is <strong>bound</strong> to the object on the heap
+representing 307; we'll also refer to the arrow itself (representing the
+linkage between the variable <code>x</code> and the value to which it is bound) as a
+<strong>reference</strong>.</p>
+<p>In order to evaluate the variable <code>x</code>, we follow the arrow to find whatever
+object it points to.  For example, running <span class="hl"><code class="lang-py">print(x)</code></span> would cause Python to
+evaluate <code>x</code>, finding the <code>int</code> object representing 307 (importantly, we find
+<em>exactly</em> that object, not a copy or anything like that) and display a
+representation of it to the screen.</p>
+<p>It's worth mentioning that what we've done with the diagram above is not an
+arbitrary choice; it's a close approximation of what happens inside of your
+machine when we run that same code in the actual Python interpreter.  Python
+does store an object representing 307 someplace in memory, and it separately
+keeps track of where that object is in memory (and that when we look up <code>x</code>,
+that's the spot where we will find the associated value).</p>
+<p>Now let's take a look at what happens when we run the following line (line 2,
+<code>x = 308</code>).  Here we see another assignment statement, so we proceed in exactly
+the same way.  We start by evaluating the expression on the right-hand side of
+the equals sign, which gives us a new integer object on the heap representing
+308:</p>
+<center>
+<img alt="An environment diagram similar to the previous environment diagram, but with the integer 308 under the heap on the right side, below the integer 307." class="envdia" loading="lazy" src="/media/environment_model/diagram1_3.png" width="400"/>
+</center>
+<p>And then we bind the name <code>x</code> to that value <code>308</code>.  But wait, <code>x</code> already has
+an arrow pointing from it to someplace else, so what happens?  Well, each
+variable can only reference one location in memory, so Python proceeds by
+removing the existing binding and instead binding <code>x</code> to this new object.  In
+our diagram, we'll represent that by erasing the existing arrow that we had
+drawn from <code>x</code> to <code>307</code> and drawing a new arrow from <code>x</code> to the new <code>308</code>
+object we created, resulting in a diagram like the following, which represents
+the result after we've finished running line 2:</p>
+<center>
+<img alt="An environment diagram similar to the previous environment diagram, but with the arrow pointing from x to the integer 308 in the heap, instead of the integer 307." class="envdia" loading="lazy" src="/media/environment_model/diagram1_4.png" width="400"/>
+</center>
+<p>We should also say something about that object representing 307, which is now
+left all alone on the heap with nothing pointing to it.  No arrows pointing to
+that object means that we no longer have any way to access it from our program!
+And everyone's computer has a finite amount of memory, and so it generally
+doesn't make sense to waste valuable space in memory on objects that we can no
+longer use.  Through a process called "garbage collection," Python will free up
+that memory for later use by effectively deleting objects that can no longer be
+reached from our program.</p>
+<p>The actual internals of Python's garbage-collection process are quite
+complex<a href="#catsoop_footnote_2"><sup>2</sup></a>, but in our diagrams, we'll approximate that by replicating
+a core aspect of Python's garbage collection: reference counting.  Python does
+this by keeping track of the number of references to each object on the heap
+(in terms of our diagrams, the numbers of arrows pointing to each object); if and
+when an object reaches 0 references, Python removes it and frees up the associated
+memory for later use.  In our diagrams, we will mimic this by erasing any object
+on the heap that has no arrows pointing to it after each line is done running.</p>
+<p>In this case, we've followed the rules to finish up line 2, and that object
+<code>307</code> is left with no arrows pointing to it.  So we'll "garbage collect" it by
+erasing it from our diagrams (and just like your computer can use that region
+of memory for other purposes in the future, erasing that object from our
+diagram gives us more room to draw other objects later on if we need to!).
+After our <code>307</code> has been garbage collected, our diagram looks like this:</p>
+<center>
+<img alt="An environment diagram similar to the previous environment diagram, but with the integer 307 removed from the heap." class="envdia" loading="lazy" src="/media/environment_model/diagram1_5.png" width="400"/>
+</center>
+<p>Note that at this point, evaluating <code>x</code> would cause us to follow the arrow to
+find the <code>308</code> object on the heap.</p>
+<h3 class="cs_section_title">3.1) Check Yourself<a class="cs_permalink" href="#_check_yourself">§</a></h3>
+<p>At this point, our diagram accurately reflects the state of our program's
+execution after lines 1 and 2 have been evaluated.  Now it's your turn to give
+the next step a shot!  Starting from the diagram above, how will things change
+when we run <code>y = x</code>?  Try following the rules we've laid out so far to draw
+what the diagram will look like after executing line 3. Which of the following
+diagrams best represents the state of the program after running line 3?</p>
+<section>
+<div class="question question-multiplechoice" id="cs_qdiv_diagram1" data-fh-practice="diagram1" data-fh-kind="radio">
+<div id="diagram1_rendered_question" role="group" aria-labelledby="catsoop_prompt_diagram1">
+<div id="catsoop_preamble_diagram1"></div>
+<div id="catsoop_prompt_diagram1"></div><div>
+<div class="fh-practice-option"><input type="radio" name="fh_diagram1" id="fh_diagram1_0" value="0" data-fh-answer="" autocomplete="off"><label for="fh_diagram1_0"><img alt="An environment diagram similar to the earlier environment diagram. Under the heap label is the integer 308. An arrow points from x to 308, and an arrow points from y to 308." class="envdia" loading="lazy" src="/media/environment_model/diagram1_6a.png" width="300">
+</label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_diagram1" id="fh_diagram1_1" value="1" data-fh-answer="" autocomplete="off"><label for="fh_diagram1_1"><img alt="An environment diagram similar to the earlier environment diagram. Under the heap label is the integer 308. An arrow points from x to 308, and an arrow points from y to x." class="envdia" loading="lazy" src="/media/environment_model/diagram1_6b.png" width="300">
+</label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_diagram1" id="fh_diagram1_2" value="2" data-fh-answer="" autocomplete="off"><label for="fh_diagram1_2"><img alt="An environment diagram similar to the earlier environment diagram. Under the heap label is two objects both representing the integer 308. An arrow points from x to the first 308, and an arrow points from y to the second 308." class="envdia" loading="lazy" src="/media/environment_model/diagram1_6c.png" width="300">
+</label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_diagram1" id="fh_diagram1_3" value="3" data-fh-answer="" autocomplete="off"><label for="fh_diagram1_3">The program runs to completion, but the diagram doesn't match any of the options above.</label></div>
+<div class="fh-practice-option"><input type="radio" name="fh_diagram1" id="fh_diagram1_4" value="4" data-fh-answer="" autocomplete="off"><label for="fh_diagram1_4">The program does not run to completion but rather raises an exception.</label></div>
+</div>
+</div><div class="fh-controls"><button type="button" data-fh-check>Check answer</button> <span data-fh-status role="status"></span></div>
+<div data-fh-feedback role="status" aria-live="polite"></div>
+</div>
+</section>
+<section>
+<div class="question question-smallbox" id="cs_qdiv_diagram_multiple_308" data-fh-practice="diagram_multiple_308" data-fh-kind="text">
+<div id="diagram_multiple_308_rendered_question">
+<div id="catsoop_preamble_diagram_multiple_308"></div>
+<div id="catsoop_prompt_diagram_multiple_308">Suppose we had run <code>y = 308</code> on line 3 instead of <code>y = x</code>. Following the rules above, how many separate <code>int</code> objects holding 308 would appear in the diagram?<br></div>
+<input type="text" id="fh_diagram_multiple_308" size="30" aria-labelledby="catsoop_prompt_diagram_multiple_308" data-fh-answer="" autocomplete="off" spellcheck="false"></div><div class="fh-controls"><button type="button" data-fh-check>Check answer</button> <span data-fh-status role="status"></span></div>
+<div data-fh-feedback role="status" aria-live="polite"></div>
+</div>
+</section>
+<p>Returning from the hypothetical scenario represented by the question we just
+finished, let's finish up evaluating the program we started with:</p>
+<pre><code class="language-py highlight-lines">x = 307
+x = 308
+y = x
+y = 342
+</code></pre>
+<p>and at this point, we know what the diagram looks like after executing the
+first three lines (it matches the correct answer to the multiple-choice
+question above).  Take a moment now to finish drawing the diagram before
+looking at the answer below (click "Show/Hide"):</p>
+<details class="fh-response"><summary>Show/Hide</summary><div><center>
+<img alt="An environment diagram similar to the earlier environment diagram. The global frame contains the names x and y. Under the heap label is the integer 308 and the integer 342. An arrow points from x to 308, and an arrow points from y to 342." class="envdia" loading="lazy" src="/media/environment_model/diagram1_7.png" width="400"/>
+</center>
+<p>Importantly, setting <code>y = 342</code> only affected <code>y</code>'s binding, <em>not</em> <code>x</code>'s!
+</p>
+</div></details>
+<h2 class="cs_section_title">4) Lists<a class="cs_permalink" href="#_lists">§</a></h2>
+<p>Of course, we're not just limited to integers in our programs; we can use all
+kinds of other types as well, and we'll need ways to draw those things in our
+diagrams as well.  For many kinds of things, we will just draw them in a similar
+way to how we drew our <code>int</code>s in the example above, i.e. by writing both the type
+and value of the object.  So, for example, the following code and diagram match:</p>
+<div class="flex">
+<pre><code class="language-py">pi = 3.14
+x = "cat"
+</code></pre>
+<img alt="An environment diagram with the names pi and x in the global frame, and the float 3.14 and string cat in the heap. An arrow points from pi to the float 3.14, and an arrow points from x to the string cat." class="envdia" loading="lazy" src="/media/environment_model/other_types.png" width="300"/>
+</div>
+<p>But other types of things require a little bit more care to represent
+faithfully in our diagrams.  One such category of objects is <em>collections</em>,
+i.e., objects that contain other objects, like <code>list</code>s, <code>set</code>s, <code>tuple</code>s,
+etc., as we'll want to be careful to represent those objects in a way that
+captures some of the detail (and subtlety) of the way those objects are
+constructed, so that we can use our diagrams to explain the behavior of these
+kinds of objects in our programs.</p>
+<p>Today's readings are going to focus almost exclusively on lists, but we'll
+introduce lots of other types of objects in future readings.</p>
+<p>As a small example, let's consider the following code and the corresponding diagram:</p>
+<div class="flex">
+<pre><code class="language-py">mylist = [309, 310, "cat"]
+</code></pre>
+<img alt="An environment diagram with the name my_list in the global frame, and a blue arrow pointing from my_list to a list object in the heap. The list object is a row of 3 boxes, the first box has a red arrow pointing to the integer 309, the second box has a red arrow pointing to the integer 310, and the third box has a red arrow pointing to the string cat." class="envdia" loading="lazy" src="/media/environment_model/list1.png" width="400"/>
+</div>
+<p>One thing to note is that Python's handling of assignment statements is always
+the same, regardless of the form of the expression on the right-hand side of
+the equals sign and regardless of the type of object that we get when
+evaluating that expression.  So here, as before, we start by evaluating the
+expression on the right-hand side of the equals sign, and whatever object
+results from this is what we will bind to the name <code>mylist</code>.</p>
+<p>We will draw a list in our diagrams as a box labeled <code>list</code>, with a little
+internal box for each element in the list.  Importantly, when Python makes
+a list like this, the list's contents (items) are explicitly stored in memory as
+<em>references</em> to other Python objects, not the objects
+themselves. To ensure that we are accurately describing the way actual Python
+lists work, the lists we draw in our diagrams reflect that relationship. Here
+we've drawn the references in the list in a different color from those in the
+global frame, but that is purely a visual distinction to make the diagram easier
+for us to look at and interpret; the red and blue arrows mean exactly the same
+thing.</p>
+<p>So in this case, Python sees a literal representation of a list containing
+three elements.  So we get a new list object, and the references inside of that
+list point to the results of evaluating each of the subexpressions (<code>309</code>,
+<code>310</code>, and <code>"cat"</code>, respectively).  In this case, since each of those is a
+literal expression, evaluating each one gives us a brand-new object on the
+heap.</p>
+<p>If one or more elements inside the square brackets had not been literals (for
+example, if we had referred to a variable in one of those spaces), we would
+follow our normal evaluation rules to figure out where the references in the
+list should point.  For example, in the following piece of code, we end up with
+both the variable <code>x</code> and the first spot (index <code>0</code>) in the list pointing to
+the same object:</p>
+<div class="flex">
+<pre><code class="language-py">x = 311
+y = [x, 312]
+</code></pre>
+<img alt="An environment diagram with the names x and y in the global frame. The heap contains the integer 311, the integer 312, and a list object with two boxes. x has a blue arrow pointing to 311, and y has a blue arrow pointing to the list object. The first list box has a red arrow pointing to 311, and the second list box has a red arrow pointing to 312." class="envdia" loading="lazy" src="/media/environment_model/list3.png" width="400"/>
+</div>
+<p>We will also want a way to draw <em>empty</em> lists in our programs.  Since each
+box in our list representation contains an element, it does not make sense to
+draw an empty list as a single box.  Instead, we'll draw it as a single vertical
+line (representing the left-hand side of a box), for example:</p>
+<div class="flex">
+<pre><code class="language-py">x = []
+</code></pre>
+<img alt="An environment diagram with the name x in the global frame. A blue arrow points from x to a list object in the heap with 0 boxes. The list object is represented as a vertical line." class="envdia" loading="lazy" src="/media/environment_model/list4.png" width="300"/>
+</div>
+<h3 class="cs_section_title">4.1) Operations on Lists<a class="cs_permalink" href="#_operations_on_lists">§</a></h3>
+<p>Now that we have a way to represent lists, let's talk about some common
+operations on lists and see how they work in our diagrams.  We obviously won't
+be able to cover everything here, but we'll try to hit some of the highlights
+and talk about how these operations work in terms of our environment diagrams,
+as well as describing some common kinds of error messages we might see when
+working with lists.  If you want to know all of the details, they are documented
+in <a href="https://docs.python.org/3/library/stdtypes.html#list" rel="noreferrer">the
+official Python documentation entry for <code>list</code> objects</a>, though it takes
+some clicking to see all of the supported behaviors.</p>
+<h4 class="cs_section_title">4.1.1) Indexing and Item Assignment<a class="cs_permalink" href="#_indexing_and_item_assignment">§</a></h4>
+<p>One of the most common operations we'll perform on lists is looking into the
+list to get one of the objects contained therein.  This operation is referred
+to by several different names: we might say we are "indexing into" the list,
+or "getting an item" from the list, or "subscripting" the list.  All of these
+refer to the same operation, which we denote with square brackets.  As an
+example, let's start with one of our earlier examples:</p>
+<div class="flex">
+<pre><code class="language-py">mylist = [309, 310, "cat"]
+</code></pre>
+<img alt="An environment diagram with the name my_list in the global frame, and a blue arrow pointing from my_list to a list object in the heap. The list object is a row of 3 boxes, the first box has a red arrow pointing to the integer 309, the second box has a red arrow pointing to the integer 310, and the third box has a red arrow pointing to the string cat." class="envdia" loading="lazy" src="/media/environment_model/list1.png" width="400"/>
+</div>
+<p>When we index into the list using <code>mylist[0]</code>, for example, Python starts by
+evaluating the thing to the left of the square brackets to figure out what
+object we're going to look in.  In this case, we evaluate the <code>mylist</code> by following
+the reference from the global frame to the list object in memory (the heap).  Then the
+part in the square bracket tells us to look at index <code>0</code>, so we follow the first
+reference in the list and find the object representing the integer <code>309</code> (and
+as before, since we followed a reference to get here, we don't make a copy or
+anything like that; we find exactly this <code>309</code> object).</p>
+<p>If we were being really pedantic about drawing every step of the process, it's
+worth noting that Python would also have made a new object to represent the <code>0</code>
+in that expression and used it to index into the list.  But since the <code>0</code> would
+be immediately garbage collected (there are no arrows pointing to it), we will
+often omit things like that in the diagrams.</p>
+<p>Lists are also <em>mutable</em>, in the sense that we are able to modify them (by
+changing what references are stored in them).  One way that we can mutate
+a list is through an operation called "item assignment," using familiar syntax
+with square brackets.  For example, let's look at how our diagram would evolve
+if we say <code>mylist[0] = 313</code>, starting from the diagram above.  This looks like
+an assignment statement, and so we'll begin the same way we have done in the other
+examples of assignment statements above: we'll evaluate the expression on the
+right side of the equals sign, which makes us a new integer representing the
+value 313:</p>
+<center>
+<img alt="An environment diagram similar to the last, but with the integer 313 under the heap along with the list of 3 elements." class="envdia" loading="lazy" src="/media/environment_model/itemassignment_1.png" width="400"/>
+</center>
+<p>Then Python will change the list such that the first reference contained
+therein (the one at index <code>0</code>) now points to that new object:</p>
+<center>
+<img alt="An environment diagram similar to the last, but now the first element of the list in the heap has a red arrow pointing to 313 instead of 309." class="envdia" loading="lazy" src="/media/environment_model/itemassignment_2.png" width="400"/>
+</center>
+<p>And since the <code>309</code> object now has no references left pointing to it, it
+will be garbage collected, resulting in the diagram below:</p>
+<center>
+<img alt="An environment diagram similar to the last, but now there is no integer 309 object in the heap." class="envdia" loading="lazy" src="/media/environment_model/itemassignment_3.png" width="400"/>
+</center>
+<p>Note that our variable <code>mylist</code> still refers to the exact same list it started
+out pointing to (i.e., to the same spot in memory), but that list has been
+mutated such that it now contains a different set of objects.</p>
+<p><strong>Common Error Messages</strong></p>
+<p>Lots of things can go wrong when indexing into a list or assigning a new value
+to an item in a list.  Some of these will just result in bizarre behaviors, but
+some will result in exceptions.  Let's just take a quick look at some common
+kinds of error messages that can arise from these operations (and note that
+information can be gleaned both from the type of exception we see (<code>IndexError</code>
+versus <code>TypeError</code> versus ...) and from the details of the message):
+<br/> <br/></p>
+<ul>
+<li>
+<p><b><code>IndexError: list index out of range</code></b></p>
+<p>This error message occurs when we try to access an invalid index in a list.
+For example, if we had <code>x = [9, 8, 7]</code>, the valid indices are <code>0</code>, <code>1</code>, and
+<code>2</code> (or, we can index from the other end with <code>-1</code>, <code>-2</code>, and <code>-3</code>).  And
+so we would see this error message if we tried to do, for example, <code>x[8]</code>
+or <code>x[-4]</code> or any other integer value that isn't a valid index.
+<br/> <br/></p>
+</li>
+<li>
+<p><b><code>TypeError: list indices must be integers or slices, not ...</code></b></p>
+<p>This error occurs when we try to use a value as an index that is not an
+integer.  For example, if we had <code>x = [9, 8, 7]</code> and we tried to do <code>x[6.101]</code>,
+we would see <code>TypeError: list indices must be integers or slices, not float</code>.
+<br/> <br/></p>
+</li>
+<li>
+<p><b><code>TypeError: '...' object is not subscriptable</code></b></p>
+<p>This error occurs when we try to use square brackets to index into (to "subscript")
+an object that doesn't support it.  For example, if we tried to do <code>8.2[7]</code>, we would
+see <code>TypeError: 'float' object is not subscriptable</code>.  This kind of error rarely
+comes about by directly writing an expression like that, though (it's kind of silly),
+but rather when indexing into an object referred to by a variable name.  For example,
+if we did <code>x[7]</code> instead, we would still get this kind of error if the variable <code>x</code>
+referred to a float.
+<br/> <br/></p>
+</li>
+</ul>
+<p>Keep an eye out for those kinds of error messages in your own programs.  Once you
+know what they mean, the error messages can be a helpful tool to help us find,
+understand, and fix the errors that caused them!</p>
+<p><strong>Practice Problems</strong></p>
+<section>
+<div class="question question-bigbox" id="cs_qdiv_q000000" data-fh-practice="q000000" data-fh-kind="textarea">
+<div id="q000000_rendered_question">
+<div id="catsoop_preamble_q000000"></div>
+<div id="catsoop_prompt_q000000">Consider the following piece of code:
+<pre><code class="language-py highlight-lines">x = ["baz", 302, 303, 304]
+y = x
+
+x[0] = 342
+
+print(x)
+print(y)
+</code></pre>
+<p>What will be printed to the screen when we run this program?  Try to use what
+we've seen so far to draw an environment diagram and use it to predict the
+behavior of the program, using Python only as a fallback; then enter your
+answer in the box below.</p></div><br>
+<textarea id="fh_q000000" rows="10" cols="60" aria-labelledby="catsoop_prompt_q000000" data-fh-answer="" spellcheck="false" autocomplete="off"></textarea></div><div class="fh-controls"><button type="button" data-fh-check>Check answer</button> <span data-fh-status role="status"></span></div>
+<div data-fh-feedback role="status" aria-live="polite"></div></div>
+</section>
+<section>
+<div class="question question-pythonic" id="cs_qdiv_q000001" data-fh-practice="q000001" data-fh-kind="text">
+<div id="q000001_rendered_question">
+<div id="catsoop_preamble_q000001"></div>
+<div id="catsoop_prompt_q000001">In the example above, how many total Python <code>list</code> objects were created while that program was running?<br></div>
+<input type="text" id="fh_q000001" size="50" aria-labelledby="catsoop_prompt_q000001" data-fh-answer="" autocomplete="off" spellcheck="false"></div><div class="fh-controls"><button type="button" data-fh-check>Check answer</button> <span data-fh-status role="status"></span></div>
+<div data-fh-feedback role="status" aria-live="polite"></div></div>
+</section>
+<p>In the example we just saw, <code>x</code> and <code>y</code> are <em>aliases</em> for the same list.
+In other words, they are two names for the same object in memory; they are <em>not</em> two separate copies of the list.
+While aliasing has its uses, <em>unintentional</em> aliasing is
+a very common cause of bugs.  When we accidentally have two separate names for
+the same object but think we have two separate objects, it can be surprising
+when changes we make in one place show up in the other.  The more we understand
+about how these things work behind the scenes, though, the better able we'll be
+to recognize and fix these kinds of issues when they occur and to plan so as
+to avoid them in the first place!</p>
+<section>
+<div class="question question-bigbox" id="cs_qdiv_q000002" data-fh-practice="q000002" data-fh-kind="textarea">
+<div id="q000002_rendered_question">
+<div id="catsoop_preamble_q000002"></div>
+<div id="catsoop_prompt_q000002">Now consider the following:
+<pre><code class="language-py highlight-lines">a = [301, 302, 303]
+b = [a, a, a]
+
+b[0][0] = 304
+
+print(a)
+print(b)
+</code></pre>
+<p>What will be printed to the screen when we run this program?  Try to use what
+we've seen so far to draw an environment diagram and use it to predict the
+behavior of the program, using Python only as a fallback; then enter your
+answer in the box below.</p></div><br>
+<textarea id="fh_q000002" rows="10" cols="60" aria-labelledby="catsoop_prompt_q000002" data-fh-answer="" spellcheck="false" autocomplete="off"></textarea></div><div class="fh-controls"><button type="button" data-fh-check>Check answer</button> <span data-fh-status role="status"></span></div>
+<div data-fh-feedback role="status" aria-live="polite"></div></div>
+</section>
+<section>
+<div class="question question-pythonic" id="cs_qdiv_q000003" data-fh-practice="q000003" data-fh-kind="text">
+<div id="q000003_rendered_question">
+<div id="catsoop_preamble_q000003"></div>
+<div id="catsoop_prompt_q000003">In the example above, how many total Python <code>list</code> objects were created while that program was running?<br></div>
+<input type="text" id="fh_q000003" size="50" aria-labelledby="catsoop_prompt_q000003" data-fh-answer="" autocomplete="off" spellcheck="false"></div><div class="fh-controls"><button type="button" data-fh-check>Check answer</button> <span data-fh-status role="status"></span></div>
+<div data-fh-feedback role="status" aria-live="polite"></div></div>
+</section>
+<h4 class="cs_section_title">4.1.2) List Slicing and Copying<a class="cs_permalink" href="#_list_slicing_and_copying">§</a></h4>
+<p>We can also find <em>sublists</em> of a given list using a cool idea called <em>slicing</em>.
+The typical slicing syntax looks like <code>x[start:stop]</code>, where <code>x</code> is a list, and
+<code>start</code> and <code>stop</code> are integers representing indices into <code>x</code>.  This operation
+will create a new list that contains a subset of the references from <code>x</code>,
+starting at the index given by <code>start</code> (inclusive) and ending at the index
+given by <code>stop</code> (exclusive).  So, for example, if we had <code>x = [9, 8, 7, 6, 5,
+4, 3, 2]</code> and computed <code>x[2:5]</code>, the result would be <code>[7, 6, 5]</code>.  Note that
+this is a <em>new list</em> but that it references the same items that <code>x</code>
+references.</p>
+<p>Leaving off one or the other of the given indices provides a shorthand way to
+grab a sublist from the beginning or end of the list.  <code>x[:N]</code> gives us a
+new list containing the first <code>N</code> items from <code>x</code>, and <code>x[N:]</code> gives us a new
+list containing the items from index <code>N</code>, <code>N+1</code>, <code>N+2</code>, ..., all the way to the
+end of <code>x</code>.  We can also use negative indices here, so <code>x[-N:]</code> is a way to get
+the <em>last</em> <code>N</code> elements in <code>x</code>.</p>
+<p>Leaving off both arguments, like <code>x[:]</code>, gives us a copy of <code>x</code>.  Importantly,
+though, it is what we call a <em>shallow</em> copy of <code>x</code>, in that it is a new list
+containing all of the same references that <code>x</code> contained.</p>
+<p>We can also provide a <em>third</em> piece when using this syntax, like
+<code>x[start:stop:step]</code>.  In this form, the third value represents the number of
+values we should skip in between each element we include in our new list.  So
+<code>x[0:7:3]</code>, for example, will go from index <code>0</code> (inclusive) to index <code>7</code>
+(exclusive), but counting by 3's instead of taking every element.</p>
+<p>This gives us yet another cute shorthand, <code>x[::-1]</code>, which makes a new list
+with all of the references from <code>x</code> but in the reverse order.</p>
+<p><strong>Practice Problems</strong></p>
+<section>
+<div class="question question-pythonic" id="cs_qdiv_q000004" data-fh-practice="q000004" data-fh-kind="text">
+<div id="q000004_rendered_question">
+<div id="catsoop_preamble_q000004"></div>
+<div id="catsoop_prompt_q000004">After running <code>x = [9, 8, 7, 6, 5, 4, 3, 2]</code>, what is the value of <code>x[1:5]</code>?  Enter your answer as a Python list in the box below:<br></div>
+<input type="text" id="fh_q000004" size="50" aria-labelledby="catsoop_prompt_q000004" data-fh-answer="" autocomplete="off" spellcheck="false"></div><div class="fh-controls"><button type="button" data-fh-check>Check answer</button> <span data-fh-status role="status"></span></div>
+<div data-fh-feedback role="status" aria-live="polite"></div></div>
+</section>
+<section>
+<div class="question question-pythonic" id="cs_qdiv_q000005" data-fh-practice="q000005" data-fh-kind="text">
+<div id="q000005_rendered_question">
+<div id="catsoop_preamble_q000005"></div>
+<div id="catsoop_prompt_q000005">After running <code>x = [9, 8, 7, 6, 5, 4, 3, 2]</code>, what is the value of <code>x[:5]</code>?  Enter your answer as a Python list in the box below:<br></div>
+<input type="text" id="fh_q000005" size="50" aria-labelledby="catsoop_prompt_q000005" data-fh-answer="" autocomplete="off" spellcheck="false"></div><div class="fh-controls"><button type="button" data-fh-check>Check answer</button> <span data-fh-status role="status"></span></div>
+<div data-fh-feedback role="status" aria-live="polite"></div></div>
+</section>
+<section>
+<div class="question question-pythonic" id="cs_qdiv_q000006" data-fh-practice="q000006" data-fh-kind="text">
+<div id="q000006_rendered_question">
+<div id="catsoop_preamble_q000006"></div>
+<div id="catsoop_prompt_q000006">After running <code>x = [9, 8, 7, 6, 5, 4, 3, 2]</code>, what is the value of <code>x[:-3]</code>?  Enter your answer as a Python list in the box below:<br></div>
+<input type="text" id="fh_q000006" size="50" aria-labelledby="catsoop_prompt_q000006" data-fh-answer="" autocomplete="off" spellcheck="false"></div><div class="fh-controls"><button type="button" data-fh-check>Check answer</button> <span data-fh-status role="status"></span></div>
+<div data-fh-feedback role="status" aria-live="polite"></div></div>
+</section>
+<section>
+<div class="question question-pythonic" id="cs_qdiv_q000007" data-fh-practice="q000007" data-fh-kind="text">
+<div id="q000007_rendered_question">
+<div id="catsoop_preamble_q000007"></div>
+<div id="catsoop_prompt_q000007">After running <code>x = [9, 8, 7, 6, 5, 4, 3, 2]</code>, what is the value of <code>x[5:]</code>?  Enter your answer as a Python list in the box below:<br></div>
+<input type="text" id="fh_q000007" size="50" aria-labelledby="catsoop_prompt_q000007" data-fh-answer="" autocomplete="off" spellcheck="false"></div><div class="fh-controls"><button type="button" data-fh-check>Check answer</button> <span data-fh-status role="status"></span></div>
+<div data-fh-feedback role="status" aria-live="polite"></div></div>
+</section>
+<section>
+<div class="question question-pythonic" id="cs_qdiv_q000008" data-fh-practice="q000008" data-fh-kind="text">
+<div id="q000008_rendered_question">
+<div id="catsoop_preamble_q000008"></div>
+<div id="catsoop_prompt_q000008">After running <code>x = [9, 8, 7, 6, 5, 4, 3, 2]</code>, what is the value of <code>x[-3:]</code>?  Enter your answer as a Python list in the box below:<br></div>
+<input type="text" id="fh_q000008" size="50" aria-labelledby="catsoop_prompt_q000008" data-fh-answer="" autocomplete="off" spellcheck="false"></div><div class="fh-controls"><button type="button" data-fh-check>Check answer</button> <span data-fh-status role="status"></span></div>
+<div data-fh-feedback role="status" aria-live="polite"></div></div>
+</section>
+<p><strong>Another Slicing Example</strong></p>
+<p>Consider the following piece of code:</p>
+<pre><code class="language-py highlight-lines">x = [[9, 8], [7, 6, 5]]
+y1 = x
+y2 = x[:]
+
+x[0] = 20
+x[1][0] = 30
+
+print(x)
+print(y1)
+print(y2)
+</code></pre>
+<p>Before trying to run any code or draw any diagrams, try to predict what will be
+printed to the screen when we run this code.  Now type this program into Python
+and run it.  Do the results match your expectation?</p>
+<p>Regardless of whether you correctly predicted the output or not, let's spend
+some time to try to make sure that we understand what happened, since there is
+a lot going on in that little program!</p>
+<p>We'll talk through this example step-by-step in detail below.  We encourage you
+to follow along on your own, trying to draw the diagram on your own for each
+step before clicking through the interactive diagram below to see our work.</p>
+<div class="multistep response">
+<div class="step">
+<h5 class="step-label"></h5>
+<img alt="An environment diagram with a region labeled stack on the left, and a region labeled heap on the right. Under the stack label is an empty box labeled GF for global frame." class="wrap-around catsoop-darkmode-invert" loading="lazy" src="/media/environment_model/slicing_explanation_0.png" width="400"/>
+<p>Before we start running this program, we start in the usual place, setting
+aside regions of the diagram for the stack and the heap, and starting with a
+single frame (the global frame, <strong>GF</strong>).</p>
+<p>The next step to be executed is the assignment statement on line 1.  What
+should the diagram look like after that statement has been executed?
+Try drawing it out yourself before moving on to the next step.</p>
+</div>
+<div class="step">
+<h5 class="step-label"></h5>
+<img alt="An environment similar to the last, but with the name x in the global frame, and a blue arrow pointing from x to a list in the heap with 2 boxes. The first box has a red arrow pointing to a second list with 2 boxes. The first box of this second list has a red arrow pointing to the integer 9, and the second box of this second list has a red arrow pointing to the integer 8. The second box of the first list has a red arrow pointing to a third list with 3 boxes. The first box of this third list has a red arrow pointing to the integer 7, the second box of this third list has a red arrow pointing to the integer 6, and the third box of this third list has a red arrow pointing to the integer 5." class="wrap-around catsoop-darkmode-invert" loading="lazy" src="/media/environment_model/slicing_explanation_1.png" width="400"/>
+<p>There were actually several steps involved in that one line of code!  And
+after we're done, we end up with <code>x</code> pointing to a somewhat complex
+structure in memory.  During that process, we created a total of 5 new
+<code>int</code> objects and 3 <code>list</code> objects.</p>
+<p>Double-check that your diagram matches the above before we move on.</p>
+<p>The next statement we're going to run is on line 2: <code>y1 = x</code>.
+Try making the relevant updates to your diagram before moving on to the next step.</p>
+</div>
+<div class="step">
+<h5 class="step-label"></h5>
+<img alt="An environment diagram similar to the last, but with the name y1 in the global frame, with a blue arrow pointing from y1 to the same list object in the heap that x points to." class="wrap-around catsoop-darkmode-invert" loading="lazy" src="/media/environment_model/slicing_explanation_2.png" width="400"/>
+<p>When evaluating the <code>x</code> on the right-hand side of the equals sign,
+we follow the arrow pointing from <code>x</code>, and we find the top-most
+<code>list</code> object we drew on the heap, so <code>y1</code> is going to
+refer to that same object.</p>
+<p>The next step is going to be to run line 3: <code>y2 = x[:]</code>.  This
+line looks very similar to line 2, but it's different in an important way, the
+usage of the slicing operator.  Remember that this will make a new list object
+containing all the same references as <code>x</code>.  Try to update your
+diagram before moving on to the next step.</p>
+</div>
+<div class="step">
+<h5 class="step-label"></h5>
+<img alt="An environment diagram similar to the last, but with the name y2 in the global frame, with a blue arrow pointing from y2 to a fourth list object in the heap with 2 boxes, pointing to the same list objects as the first list. The first box of this fourth list has a red arrow pointing to the second list, and the second box of this fourth list has a red arrow pointing to the third list." class="wrap-around catsoop-darkmode-invert" loading="lazy" src="/media/environment_model/slicing_explanation_3.png" width="400"/>
+<p>Here is how things should look at this point.  We have our new list object
+called <code>y2</code>, and it contains the same two references as the list
+object called <code>x</code> (which is also called <code>y1</code>).</p>
+<p>Next, we're going to run line 5.  Try to update your diagram based on this
+before moving on.  Which arrows (references) in the diagram are going to
+change?  Which of our variables (<code>x</code>, <code>y1</code>, and/or
+<code>y2</code>) will be affected?</p>
+</div>
+<div class="step">
+<h5 class="step-label"></h5>
+<img alt="An environment diagram similar to the last, but now the first box of the list object that x and y1 point to has a red arrow pointing to the integer 20, instead of previously pointing to the second list object, the one that points to integers 9 and 8." class="wrap-around catsoop-darkmode-invert" loading="lazy" src="/media/environment_model/slicing_explanation_4.png" width="400"/>
+<p>Notice that the reference we changed was the one at index <code>0</code> in
+the list called <code>x</code>.  This only affects that one object and not any
+of the other objects.  But despite the fact that only one <em>object</em> was
+changed, both <code>x</code> and <code>y1</code> will 'notice' that change, in
+the sense that if were were to <code>print(x)</code> and
+<code>print(y1)</code>, we would see that <code>20</code> in both of the
+outputs.</p>
+<p>Now that that's done, we're ready to execute line 6.  Again, try to update your
+diagram before moving on.  Which reference(s) will change, and which of our variables will be affected?</p>
+</div>
+<div class="step">
+<h5 class="step-label"></h5>
+<img alt="An environment diagram similar to the last, but now the first box of the third list has a red arrow pointing to the integer 10 instead of 9. The third list is pointed to from the second box of the list pointed to by y2." class="wrap-around catsoop-darkmode-invert" loading="lazy" src="/media/environment_model/slicing_explanation_5.png" width="400"/>
+<p>This command caused us to change index <code>0</code> of the
+bottom-right-most list object in the diagram (which had previously pointed to
+an integer <code>7</code> that we also garbage-collected as part of the last
+step).</p>
+<p>One question remains: which <code>print</code> statements will have a
+<code>30</code> in them now as a result of this change?  Try to think through
+that before moving on to the next step.</p>
+</div>
+<div class="step">
+<h5 class="step-label"></h5>
+<img alt="An environment diagram identical to the last." class="wrap-around catsoop-darkmode-invert" loading="lazy" src="/media/environment_model/slicing_explanation_6.png" width="400"/>
+<p>The result of the three <code>print</code> statements is:</p>
+<pre><code class="language-python">[20, [30, 6, 5]]
+[20, [30, 6, 5]]
+[[9, 8], [30, 6, 5]]
+</code></pre>
+<p>Importantly, since the list we mutated in the last step is an element in both
+top-level lists, <em>all</em> of the print statements notice this change!</p>
+</div>
+</div>
+<pre><code class="language-python highlight-lines">x = [[9, 8], [7, 6, 5]]
+y1 = x
+y2 = x[:]
+
+x[0] = 20
+x[1][0] = 30
+
+print(x)
+print(y1)
+print(y2)
+</code></pre>
+<div></div>
+<p>The main takeaway here is that if you notice similar kinds of behaviors in
+your own programs ("I only changed that in <code>x</code>!  Why is it showing
+up in <code>y</code>?"), be on the lookout for accidental aliasing of this
+form!</p>
+<h4 class="cs_section_title">4.1.3) Adding Elements to Lists<a class="cs_permalink" href="#_adding_elements_to_lists">§</a></h4>
+<p>Python also gives us ways to mutate lists by adding additional items to them.
+Here, we'll introduce three built-in list methods that add items to lists:</p>
+<ul>
+<li>
+<p><code>append</code></p>
+<p>The <code>append</code> method allows us to add an item to the end of a list.  If
+we have a list called <code>x</code> that has <span class="fh-math"><math display="inline"><mrow><mi>m</mi></mrow></math></span> elements in it and we call
+<code>x.append(v)</code>, <code>x</code> will be mutated such that its length is now <span class="fh-math"><math display="inline"><mrow><mi>m</mi><mo>+</mo><mn>1</mn></mrow></math></span>; it
+still contains all of the items it contained before, but it now has one more
+item on the end: whatever object we specified when calling <code>append</code>.</p>
+<p>For example, let's look at the following code:</p>
+<pre><code class="language-py">x = 7
+y = [4, 5, 6]
+y.append(x)
+</code></pre>
+<p>After the first two lines (before calling <code>append</code>), we have something like
+the following:</p>
+<center>
+<img alt="An environment diagram with the names x and y in the global frame. x has a blue arrow pointing to the integer 7 in the heap. y has a blue arrow pointing to a list object in the heap with 3 boxes with red arrows pointing to the integers 4, 5, and 6, respectively." class="envdia" loading="lazy" src="/media/environment_model/append_1.png" width="350"/>
+</center>
+<p>And after running <code>y.append(x)</code>, we see that we have mutated <code>y</code> so
+that it contains one additional reference, pointing to the object that
+was passed in when calling <code>append</code>.</p>
+<center>
+<img alt="An environment diagram similar to the last, but now the list y points to has 4 boxes, and the fourth box has a red arrow pointing to the integer 7 that x points to." class="envdia" loading="lazy" src="/media/environment_model/append_2.png" width="350"/>
+</center>
+<p>One thing to be careful of when calling <code>append</code> is that it works by
+mutating the list we invoke it on, but it always returns <code>None</code>.  Consider
+the following small example:</p>
+<pre><code class="language-py">x = [4, 5, 6]
+y = x.append(7)
+</code></pre>
+<p>In this example, <code>x</code> will be mutated so that it has a <code>7</code> on the end, but
+<code>y</code> will be <code>None</code>.</p>
+<p><br/> <br/></p>
+</li>
+<li>
+<p><code>extend</code></p>
+<p>The <code>extend</code> method gives us a way to add multiple elements to the end of
+a list with a single method call.  <code>x.extend(items)</code> takes an <em>iterable
+object</em> (a list or some other structure that can be looped over), and it
+appends each element to <code>x</code>.</p>
+<p>For example, consider two lists created with <code>x = [1, 2, 3]</code> and <code>y = [4,
+5]</code>, respectively:</p>
+<center>
+<img alt="An environment diagram with the names x and y in the global frame. x has a blue arrow pointing to a list object with 3 boxes with red arrows pointing to the integers 1, 2, and 3, respectively. y has a blue arrow pointing to a list object with 2 boxes with red arrows pointing to the integers 4 and 5, respectively." class="envdia" loading="lazy" src="/media/environment_model/extend_1.png" width="350"/>
+</center>
+<p>Calling <code>y.extend(x)</code> will add each reference from <code>x</code> to <code>y</code>, in order,
+resulting in the following diagram:</p>
+<center>
+<img alt="An environment diagram similar to the last, but the list that y points to now has 5 boxes, and the additional 3 boxes have red arrows pointing to the integers 1, 2, and 3, respectively, the same integers that the boxes point to in the list that x points to." class="envdia" loading="lazy" src="/media/environment_model/extend_2.png" width="350"/>
+</center>
+<p><br/> <br/></p>
+</li>
+<li>
+<p><code>insert</code></p>
+<p>Both of the methods described above add elements to the <em>end</em> of the list
+in question.  But when we want to add elements elsewhere in the list (at
+the beginning or in the middle), they won't help us.  But another method
+will: <code>insert</code>!</p>
+<p><code>x.insert(N, val)</code> takes an index <code>N</code> in addition to the value we want to
+add to the list.  It adds a new reference to the list, such that <code>val</code>
+will now be at index <code>N</code>, and everything that was previously at <code>N</code> or
+later in the list is now one index higher.</p>
+
+<p><br/> <br/></p>
+</li>
+</ul>
+<p><strong>Practice Problems</strong></p>
+<section>
+<div class="question question-pythonic" id="cs_qdiv_q000009" data-fh-practice="q000009" data-fh-kind="text">
+<div id="q000009_rendered_question">
+<div id="catsoop_preamble_q000009"></div>
+<div id="catsoop_prompt_q000009">Consider a list defined by <code>x = [7, 7, 7, 7, 7]</code>.  After running <code>x.insert(N, 8)</code> (for some non-negative value of <code>N</code>), printing x shows the following value: <code>[7, 7, 8, 7, 7, 7]</code>
+<p>What value of <code>N</code> was used?<br></p></div>
+<input type="text" id="fh_q000009" size="50" aria-labelledby="catsoop_prompt_q000009" data-fh-answer="" autocomplete="off" spellcheck="false"></div><div class="fh-controls"><button type="button" data-fh-check>Check answer</button> <span data-fh-status role="status"></span></div>
+<div data-fh-feedback role="status" aria-live="polite"></div></div>
+</section>
+<section>
+<div class="question question-multiplechoice" id="cs_qdiv_q000010" data-fh-practice="q000010" data-fh-kind="select">
+<div id="q000010_rendered_question">
+<div id="catsoop_preamble_q000010"></div>
+<div id="catsoop_prompt_q000010">Consider a list defined by <code>x = [1, 2, 3]</code>.  We
+perform some operation <code>x.______([4, 5])</code>, and then, when printing
+<code>x</code>, we see <code>[1, 2, 3, 4, 5]</code>.  What operation did we perform, <code>append</code> or <code>extend</code>?<br></div>
+<select id="fh_q000010" aria-labelledby="catsoop_prompt_q000010" data-fh-answer="" autocomplete="off"><option value="">--</option><option value="0">append</option><option value="1">extend</option></select></div><div class="fh-controls"><button type="button" data-fh-check>Check answer</button> <span data-fh-status role="status"></span></div>
+<div data-fh-feedback role="status" aria-live="polite"></div>
+</div>
+</section>
+<section>
+<div class="question question-pythonic" id="cs_qdiv_q000011" data-fh-practice="q000011" data-fh-kind="text">
+<div id="q000011_rendered_question">
+<div id="catsoop_preamble_q000011"></div>
+<div id="catsoop_prompt_q000011">From the question above, what value would <code>x</code> have had if we had used the other of these
+two methods instead?  Enter a Python list in the box below:<br></div>
+<input type="text" id="fh_q000011" size="50" aria-labelledby="catsoop_prompt_q000011" data-fh-answer="" autocomplete="off" spellcheck="false"></div><div class="fh-controls"><button type="button" data-fh-check>Check answer</button> <span data-fh-status role="status"></span></div>
+<div data-fh-feedback role="status" aria-live="polite"></div></div>
+</section>
+<h4 class="cs_section_title">4.1.4) Removing Elements from Lists<a class="cs_permalink" href="#_removing_elements_from_lists">§</a></h4>
+<p>Python also provides a couple of ways to <em>remove</em> items from lists.  Among
+other ways, the <code>pop</code> and <code>remove</code> methods allow for mutating a list to remove
+elements.</p>
+<ul>
+<li>
+<p><code>pop</code></p>
+<p>The <code>pop</code> method allows us to remove an item from a list based on its index.
+<code>x.pop(N)</code> takes an index <code>N</code> as input.  It removes the associated element
+from the list and returns it.  Everything that was at index <code>N+1</code> or later
+in the list will then be one index lower.</p>
+<p><code>x.pop()</code>, with no argument specified, is equivalent to <code>x.pop(len(x)-1)</code>,
+i.e., it removes the last element in the list and returns it.
+<br/> <br/></p>
+</li>
+<li>
+<p><code>remove</code></p>
+<p>The <code>remove</code> method allows us to remove an item from a list based on its
+<em>value</em> rather than an index.  <code>x.remove(v)</code> takes an arbitrary object as
+its input.  If that object exists as an item in <code>x</code>, it will be removed.
+If <code>v</code> occurs more than once in <code>x</code>, only the earliest (least index) occurrence will be
+removed.  If <code>v</code> does not exist as an item in <code>x</code>, an exception will be raised.</p>
+</li>
+</ul>
+<p><strong>Common Error Messages</strong></p>
+<ul>
+<li>
+<p><b><code>ValueError: list.remove(x): x not in list</code></b></p>
+<p>This error occurs when we try to use <code>remove</code> to remove an element from a list, but
+that element is not present in the list.
+<br/> <br/></p>
+</li>
+<li>
+<p><b><code>IndexError: pop index out of range</code></b></p>
+<p>This error is similar to the one we saw with regular list indexing earlier
+in this reading.  It occurs when the index given to <code>pop</code> is not a
+valid index into the relevant list.
+<br/> <br/></p>
+</li>
+<li>
+<p><b><code>IndexError: pop from empty list</code></b></p>
+<p>As you might expect, this error happens when we try to call <code>pop</code> with an
+empty list.
+<br/> <br/></p>
+</li>
+</ul>
+<p><strong>Practice Problems</strong></p>
+<section>
+<div class="question question-pythonic" id="cs_qdiv_q000012" data-fh-practice="q000012" data-fh-kind="text">
+<div id="q000012_rendered_question">
+<div id="catsoop_preamble_q000012"></div>
+<div id="catsoop_prompt_q000012">Consider a list defined by <code>x = [1, 5, 8, 9, 7, 6, 0, 4, 2, 3]</code>.  After running <code>x.pop(N)</code> (for some non-negative value of <code>N</code>), printing x shows the following value: <code>[1, 5, 8, 7, 6, 0, 4, 2, 3]</code>
+<p>What value of <code>N</code> was used?<br></p></div>
+<input type="text" id="fh_q000012" size="50" aria-labelledby="catsoop_prompt_q000012" data-fh-answer="" autocomplete="off" spellcheck="false"></div><div class="fh-controls"><button type="button" data-fh-check>Check answer</button> <span data-fh-status role="status"></span></div>
+<div data-fh-feedback role="status" aria-live="polite"></div></div>
+</section>
+<section>
+<div class="question question-pythonic" id="cs_qdiv_q000013" data-fh-practice="q000013" data-fh-kind="text">
+<div id="q000013_rendered_question">
+<div id="catsoop_preamble_q000013"></div>
+<div id="catsoop_prompt_q000013">Consider a list defined by <code>x = [1, 5, 8, 9, 7, 6, 0, 4, 2, 3]</code>.  After running <code>x.remove(N)</code> (for some non-negative value of <code>N</code>), printing x shows the following value: <code>[1, 5, 8, 9, 6, 0, 4, 2, 3]</code>
+<p>What value of <code>N</code> was used?<br></p></div>
+<input type="text" id="fh_q000013" size="50" aria-labelledby="catsoop_prompt_q000013" data-fh-answer="" autocomplete="off" spellcheck="false"></div><div class="fh-controls"><button type="button" data-fh-check>Check answer</button> <span data-fh-status role="status"></span></div>
+<div data-fh-feedback role="status" aria-live="polite"></div></div>
+</section>
+<section>
+<div class="question question-pythonic" id="cs_qdiv_q000014" data-fh-practice="q000014" data-fh-kind="text">
+<div id="q000014_rendered_question">
+<div id="catsoop_preamble_q000014"></div>
+<div id="catsoop_prompt_q000014">Consider a list defined by <code>x = [1, 2, 3, 4, 5, 4, 3, 2, 1]</code>.  After running <code>x.remove(3)</code>, what is the new value of <code>x</code>?  Enter your answer as a Python list in the box below:<br></div>
+<input type="text" id="fh_q000014" size="50" aria-labelledby="catsoop_prompt_q000014" data-fh-answer="" autocomplete="off" spellcheck="false"></div><div class="fh-controls"><button type="button" data-fh-check>Check answer</button> <span data-fh-status role="status"></span></div>
+<div data-fh-feedback role="status" aria-live="polite"></div></div>
+</section>
+<h4 class="cs_section_title">4.1.5) Concatenation<a class="cs_permalink" href="#_concatenation">§</a></h4>
+<p>Python also supports using the <code>+</code> operator on lists, to implement an operation
+called <em>concatenation</em>.  Concatenating two lists using <code>+</code> makes a <em>new</em> list
+containing all of the references from the left-side operand, followed by all of
+the references from the right-side operand.  For example, consider the following:</p>
+<div class="flex">
+<pre><code class="language-py">x = [1, 2, 3]
+y = [4, 5]
+</code></pre>
+<img alt="An environment diagram with the names x and y in the global frame. x has a blue arrow pointing to a list object with 3 boxes with red arrows pointing to the integers 1, 2, and 3, respectively. y has a blue arrow pointing to a list object with 2 boxes with red arrows pointing to the integers 4 and 5, respectively." class="envdia" loading="lazy" src="/media/environment_model/extend_1.png" width="300"/>
+</div>
+<p>Running <code>z = y + x</code> starting from this point would produce a new list containing
+5 elements (the 2 elements from <code>y</code>, followed by the three elements from <code>x</code>).</p>
+<center>
+<img alt="An environment diagram similar to the last, but with the name z in the global frame, pointing to a list with 5 boxes with red arrows pointing to the integers 4, 5, 1, 2, and 3, respectively. The integers this list points to are the same integers pointed to by the lists that x and y point to." class="envdia" loading="lazy" src="/media/environment_model/plus_1.png" width="400"/>
+</center>
+<p>The end result here is similar to what we would have gotten from using <code>extend</code>,
+except that instead of modifying <code>y</code> in-place and mutating it to add the new elements,
+we instead made a brand-new list.</p>
+<p>Note also that, unlike the <code>+</code> operator for numbers (addition), the <code>+</code> operator for
+lists (concatenation) is not commutative; while <code>y + x</code> above gave us <code>[4, 5, 1, 2, 3]</code>,
+<code>x + y</code> would instead give us <code>[1, 2, 3, 4, 5]</code>.</p>
+<p>Python does support the <code>+=</code> operator on lists, but it behaves differently than
+you might expect: it mutates the left-side list in-place.  That is, <code>a += b</code> is
+<em>exactly</em> equivalent to <code>a.extend(b)</code>; it mutates <code>a</code> rather than making a new
+list.</p>
+<p>So for lists (and other mutable types built into Python), <code>a += b</code> is <strong>not</strong> the same as <code>a = a + b</code>.
+This may be surprising, because for immutable types like strings and tuples, <code>a += b</code> is <em>indeed</em> the same as <code>a = a + b</code>.
+Both statements reassign <code>a</code> to a new value rather than mutating <code>a</code>.
+It's also surprising if you have learned another programming language like Java, JavaScript, or C, because in those
+languages, <code>a += b</code> is <em>always</em> the same as <code>a = a + b</code>, for both mutable and immutable types.
+So beware about Python's peculiarity here.</p>
+<p><strong>Common Error Messages</strong></p>
+<ul>
+<li>
+<p><b><code>TypeError: can only concatenate list (not "...") to list</code></b></p>
+<p>This error occurs when we try to use <code>+</code> when the left-side operand is a list but the right-side operand is not.
+For example, if we tried <code>[1, 2, 3] + 8</code>, we would see <code>TypeError: can only concatenate list (not "int") to list</code>.</p>
+<p>Note, though, that the exact error message we see depends on the order of
+the operands.  The error message shown above is what happens if we try <code>[1, 2,
+3] + 8</code>; if we were to try <code>8 + [1, 2, 3]</code> instead, we would see a different
+error message: <code>TypeError: unsupported operand type(s) for +: 'int' and
+'list'</code>.
+<br/> <br/></p>
+</li>
+<li>
+<p><b><code>TypeError: '...' object is not iterable</code></b></p>
+<p>This error occurs when we try to use the <code>+=</code> when the left-side operand is a list but the right-side operand is not.
+For example, if we tried <code>x = [1, 2, 3]</code> followed by <code>x += 8</code>, we would see <code>TypeError: 'int' object is not iterable</code>.
+<br/> <br/></p>
+</li>
+</ul>
+<p><strong>Practice Problems</strong></p>
+<p>Consider the following Python code:</p>
+<pre><code class="nohighlight">a = [1, 2]
+b = a
+c = b + [3]
+b += [4]
+</code></pre>
+<section>
+<div class="question question-multiplechoice" id="cs_qdiv_append_aliases" data-fh-practice="append_aliases" data-fh-kind="checkbox">
+<div id="append_aliases_rendered_question" role="group" aria-labelledby="catsoop_prompt_append_aliases">
+<div id="catsoop_preamble_append_aliases"></div>
+<div id="catsoop_prompt_append_aliases">After this code runs, which variables are <em>aliases</em> with each other?<br></div>
+<div class="fh-practice-option"><input type="checkbox" name="fh_append_aliases_0" id="fh_append_aliases_0" value="0" data-fh-answer="" autocomplete="off"><label for="fh_append_aliases_0">a</label></div>
+<div class="fh-practice-option"><input type="checkbox" name="fh_append_aliases_1" id="fh_append_aliases_1" value="1" data-fh-answer="" autocomplete="off"><label for="fh_append_aliases_1">b</label></div>
+<div class="fh-practice-option"><input type="checkbox" name="fh_append_aliases_2" id="fh_append_aliases_2" value="2" data-fh-answer="" autocomplete="off"><label for="fh_append_aliases_2">c</label></div>
+<div class="fh-practice-option"><input type="checkbox" name="fh_append_aliases_3" id="fh_append_aliases_3" value="3" data-fh-answer="" autocomplete="off"><label for="fh_append_aliases_3">None of them are aliases</label></div>
+</div><div class="fh-controls"><button type="button" data-fh-check>Check answer</button> <span data-fh-status role="status"></span></div>
+<div data-fh-feedback role="status" aria-live="polite"></div>
+</div>
+</section>
+<section>
+<div class="question question-pythonic" id="cs_qdiv_append_a" data-fh-practice="append_a" data-fh-kind="text">
+<div id="append_a_rendered_question">
+<div id="catsoop_preamble_append_a"></div>
+<div id="catsoop_prompt_append_a">What is the value of <code>a</code>?<br></div>
+<input type="text" id="fh_append_a" size="50" aria-labelledby="catsoop_prompt_append_a" data-fh-answer="" autocomplete="off" spellcheck="false"></div><div class="fh-controls"><button type="button" data-fh-check>Check answer</button> <span data-fh-status role="status"></span></div>
+<div data-fh-feedback role="status" aria-live="polite"></div></div>
+</section>
+<section>
+<div class="question question-pythonic" id="cs_qdiv_append_b" data-fh-practice="append_b" data-fh-kind="text">
+<div id="append_b_rendered_question">
+<div id="catsoop_preamble_append_b"></div>
+<div id="catsoop_prompt_append_b">What is the value of <code>b</code>?<br></div>
+<input type="text" id="fh_append_b" size="50" aria-labelledby="catsoop_prompt_append_b" data-fh-answer="" autocomplete="off" spellcheck="false"></div><div class="fh-controls"><button type="button" data-fh-check>Check answer</button> <span data-fh-status role="status"></span></div>
+<div data-fh-feedback role="status" aria-live="polite"></div></div>
+</section>
+<section>
+<div class="question question-pythonic" id="cs_qdiv_append_c" data-fh-practice="append_c" data-fh-kind="text">
+<div id="append_c_rendered_question">
+<div id="catsoop_preamble_append_c"></div>
+<div id="catsoop_prompt_append_c">What is the value of <code>c</code>?<br></div>
+<input type="text" id="fh_append_c" size="50" aria-labelledby="catsoop_prompt_append_c" data-fh-answer="" autocomplete="off" spellcheck="false"></div><div class="fh-controls"><button type="button" data-fh-check>Check answer</button> <span data-fh-status role="status"></span></div>
+<div data-fh-feedback role="status" aria-live="polite"></div></div>
+</section>
+<h2 class="cs_section_title">5) More Practice: Matching Environment Diagrams<a class="cs_permalink" href="#_more_practice_matching_environment_diagrams">§</a></h2>
+<section>
+<div class="question question-pythoncode" id="cs_qdiv_q000015" data-fh-practice="q000015" data-fh-kind="code">
+<div id="q000015_rendered_question">
+<div id="catsoop_preamble_q000015"></div>
+<div id="catsoop_prompt_q000015">Consider the following environment diagram:
+<center>
+<img alt="An environment diagram with the names a and b in the global frame. a points to a list in the heap with 5 boxes. The first box points to the integer 307. The second box points to a list with one box that points to the integer 308. The third box points to a list with two boxes that point to 309 and 310, respectively. The fourth box points to a list that b points to, which has one box that points to the integer 311. The fifth box points to a list with one box that points to the same list that b points to." class="envdia" loading="lazy" src="/media/environment_model/list_question_2.png" width="400">
+</center>
+<p>In the box below, write Python code that, when run, would result in a diagram
+matching this one.  You may use as many lines as you need, and you may create
+extra variables or objects, but when the code is done running, the structures
+of <code>a</code> and <code>b</code> should match those shown in the diagram above.<br></p></div>
+
+<textarea id="fh_q000015" rows="14" cols="60" aria-labelledby="catsoop_prompt_q000015" data-fh-answer="" spellcheck="false" autocomplete="off" data-fh-code="">pass  # Your code here
+</textarea></div><div class="fh-controls"><button type="button" data-fh-check>Check answer</button> <span data-fh-status role="status"></span></div>
+<div data-fh-feedback role="status" aria-live="polite"></div>
+</div>
+</section>
+<section>
+<div class="question question-pythoncode" id="cs_qdiv_q000016" data-fh-practice="q000016" data-fh-kind="code">
+<div id="q000016_rendered_question">
+<div id="catsoop_preamble_q000016"></div>
+<div id="catsoop_prompt_q000016">Consider the following environment diagram:
+<center>
+<img alt="An environment diagram with the names c and d in the global frame. c points to a list with four boxes. The first box points to the integer 0. The second box points to the integer 1. The third box points to a list with two boxes that point to the integers 4 and 5, respectively. The fourth box points to the list that d points to, which has four boxes. The first box points to 2. The second box points to 3. The third box points to the list that c points to. The fourth box points to the list that the third box of c points to." class="envdia" loading="lazy" src="/media/environment_model/list_question_3.png" width="400">
+</center>
+<p>In the box below, write Python code that, when run, would result in a diagram
+matching this one.  You may use as many lines as you need, and you may create
+extra variables or objects, but when the code is done running, the structures
+of <code>c</code> and <code>d</code> should match those shown in the diagram above.<br></p></div>
+
+<textarea id="fh_q000016" rows="14" cols="60" aria-labelledby="catsoop_prompt_q000016" data-fh-answer="" spellcheck="false" autocomplete="off" data-fh-code="">pass  # Your code here
+</textarea></div><div class="fh-controls"><button type="button" data-fh-check>Check answer</button> <span data-fh-status role="status"></span></div>
+<div data-fh-feedback role="status" aria-live="polite"></div>
+</div>
+</section>
+<h2 class="cs_section_title">6) Tuples<a class="cs_permalink" href="#_tuples">§</a></h2>
+<p>We're nearing the end of this reading, but it's worth spending just a
+little bit of time to introduce a data type closely related to lists: tuples.
+Like lists, tuples are ordered collections of arbitrary Python objects.  Like
+lists, the items in tuples are stored as references to other objects on the heap.
+The main place where they differ is that tuples are <em>immutable</em>; that is to
+say, once we have built a tuple, we cannot change any of the references therein,
+nor can we add or remove items.</p>
+<p>Syntactically, a tuple is represented by a comma-separated list of expressions
+that is not surrounded by square brackets <code>[]</code> or squiggly brackets <code>{}</code>.  You
+will often see tuples surrounded by round brackets <code>()</code>, but that turns out not
+to be necessary.  For example, both of the following lines of Python create tuples:</p>
+<pre><code class="language-py">x = (1, 2, 3)
+y = 7, 8, 9
+</code></pre>
+<p>Parentheses on their own do not make a tuple.  They are just used for grouping.</p>
+<p>In particular, <code>(7)</code> is still an integer, not a tuple.  If you do want to make a tuple with a single
+element in it, you can follow that element with a comma, for example <code>(7,)</code> or
+<code>7,</code>.
+For tuples with more than one element, trailing commas are optional. (This is also true for lists and dictionaries.)</p>
+<p>Parentheses are necessary for grouping when the tuple is being created as an element of another list or tuple, like <code>[1, (2,3), 4]</code>, or passed as an argument to a function, like <code>print((1,2,3))</code>.</p>
+<p>One place where parentheses <em>do</em> represent a tuple is an <em>empty</em> tuple, which you can create
+with <code>()</code>.
+You can also create an empty tuple with its constructor, <code>tuple()</code>.</p>
+<p>Graphically, we'll depict tuples similarly to how we depict lists, with two
+main differences: obviously, we'll write <code>tuple</code> instead of <code>list</code> above the
+object; and we'll also usually round the edges of the tuple object in our
+drawings to mimic the way they often show up in code (surrounded by round
+brackets).  For example, consider the following piece of code and the
+associated diagram:</p>
+<div class="flex">
+<pre><code class="language-py">x = (307, 308, 309)
+</code></pre>
+<img alt="An environment diagram with the name x in the global frame, which points to a tuple in the heap with 3 boxes that point to the integers 307, 308, and 309, respectively." class="envdia" loading="lazy" src="/media/environment_model/tuple.png" width="300"/>
+</div>
+<h3 class="cs_section_title">6.1) Check Yourself<a class="cs_permalink" href="#_check_yourself_2">§</a></h3>
+<section>
+<div class="question question-smallbox" id="cs_qdiv_q000017" data-fh-practice="q000017" data-fh-kind="text">
+<div id="q000017_rendered_question">
+<div id="catsoop_preamble_q000017"></div>
+<div id="catsoop_prompt_q000017">Consider the following variable definitions:
+<pre><code class="language-py">a = ()
+b = 6.101
+c = 6.101,
+d = 6,1,0,1
+e = 6,1,0,1,
+f = (6.101)
+g = (6.101,)
+h = (6, 1, 0, 1)
+i = (6, 1, 0, 1,)
+</code></pre>
+<p>Which of these are tuples?  Enter your answer below as a sequence of characters
+representing the variable names corresponding to tuples (e.g.,
+<code>xyz</code>), or enter "none" if none of the expressions evaluate to
+tuples.  Make your best guess before using Python, but feel free to use Python
+to help out once you have a guess.</p></div>
+<input type="text" id="fh_q000017" size="30" aria-labelledby="catsoop_prompt_q000017" data-fh-answer="" autocomplete="off" spellcheck="false"></div><div class="fh-controls"><button type="button" data-fh-check>Check answer</button> <span data-fh-status role="status"></span></div>
+<div data-fh-feedback role="status" aria-live="polite"></div></div>
+</section>
+<section>
+<div class="question question-multiplechoice" id="cs_qdiv_q000018" data-fh-practice="q000018" data-fh-kind="checkbox">
+<div id="q000018_rendered_question" role="group" aria-labelledby="catsoop_prompt_q000018">
+<div id="catsoop_preamble_q000018"></div>
+<div id="catsoop_prompt_q000018">Consider the two tuples created with the code below:
+<pre><code class="language-py">x = ("baz", [1, 2], (3, 4), 5)
+y = (7, 8)
+</code></pre>
+<p>Which of the following statements would be able to run without raising an
+exception?  Check the boxes associated with the statements that will run
+successfully, and leave those that would raise exceptions unchecked.</p></div>
+<div class="fh-practice-option"><input type="checkbox" name="fh_q000018_0" id="fh_q000018_0" value="0" data-fh-answer="" autocomplete="off"><label for="fh_q000018_0"><code>x[1] = 20</code></label></div>
+<div class="fh-practice-option"><input type="checkbox" name="fh_q000018_1" id="fh_q000018_1" value="1" data-fh-answer="" autocomplete="off"><label for="fh_q000018_1"><code>x[1][0] = 20</code></label></div>
+<div class="fh-practice-option"><input type="checkbox" name="fh_q000018_2" id="fh_q000018_2" value="2" data-fh-answer="" autocomplete="off"><label for="fh_q000018_2"><code>x[2] = 20</code></label></div>
+<div class="fh-practice-option"><input type="checkbox" name="fh_q000018_3" id="fh_q000018_3" value="3" data-fh-answer="" autocomplete="off"><label for="fh_q000018_3"><code>x[2][0] = 20</code></label></div>
+<div class="fh-practice-option"><input type="checkbox" name="fh_q000018_4" id="fh_q000018_4" value="4" data-fh-answer="" autocomplete="off"><label for="fh_q000018_4"><code>x.append(y)</code></label></div>
+<div class="fh-practice-option"><input type="checkbox" name="fh_q000018_5" id="fh_q000018_5" value="5" data-fh-answer="" autocomplete="off"><label for="fh_q000018_5"><code>x.extend(y)</code></label></div>
+<div class="fh-practice-option"><input type="checkbox" name="fh_q000018_6" id="fh_q000018_6" value="6" data-fh-answer="" autocomplete="off"><label for="fh_q000018_6"><code>y = x</code></label></div>
+</div><div class="fh-controls"><button type="button" data-fh-check>Check answer</button> <span data-fh-status role="status"></span></div>
+<div data-fh-feedback role="status" aria-live="polite"></div>
+</div>
+</section>
+<h2 class="cs_section_title">7) When To Use Environment Diagrams<a class="cs_permalink" href="#_when_to_use_environment_diagrams">§</a></h2>
+<p>While we spent some time focusing on the specifics of Python lists, our real
+main focus in this reading has been on starting to develop a mental
+model of Python, using environment diagrams as a technique for keeping track of
+what's going on "behind the scenes" as our programs run.  But it's reasonable
+to be asking at this point, just to what extent we're expecting you to use them
+in 6.101.</p>
+<p>We believe that environment diagrams have tremendous explanatory power (there
+is a reason you'll often see us draw these diagrams during recitations to
+explain some unexpected result, after all!) and that having an understanding
+of the computer's internals on this level is critical to being an effective
+programmer, coder, and debugger.  That said, drawing the diagrams can be a
+little bit slow and tedious.</p>
+<p>Our ultimate goal is that drawing the diagrams by hand will eventually be
+completely unnecessary; we expect this to happen eventually, not because the
+diagrams are not useful, but because your brain is subconsciously thinking
+through these steps on its own.  However, it takes time to internalize the way
+these things work, and drawing things out carefully in the meantime will help
+you internalize things more quickly.  And having a specific, consistent way of
+drawing these things means that we all have a shared language that we can use
+when discussing ideas about the <em>internals</em> of Python (beyond just syntax).  So
+we will draw a lot of these diagrams over the course of the term, and we will
+ask you to draw and interpret diagrams as well (as you work through the
+readings, during recitations, and on exams).</p>
+<p>Outside of those contexts, there will be times when drawing these diagrams
+makes sense and times when it doesn't.  When we get near the end of the
+semester and are writing programs with thousands of lines and tens of
+functions, for example, we probably don't want to draw a diagram for the
+<em>whole</em> program because it would take a long time and be very complex.  But we
+think that it can still be useful to draw diagrams for small programs of your
+own or, perhaps even more usefully, for small portions of bigger programs.</p>
+<h2 class="cs_section_title">8) Summary<a class="cs_permalink" href="#_summary">§</a></h2>
+<p>We've covered a lot of ground in this reading!  Firstly, we introduced
+the idea of an <em>environment diagram</em> as a graphical model for keeping track of
+how things evolve behind the scenes as we run a program.  Then we saw a couple
+of examples of fitting different kinds of Python objects into our model, with a
+focus on lists.  We also introduced several common operations on lists and
+demonstrated how they fit into our environment model, as well as some common
+error messages that can arise when performing those operations.</p>
+<p>In next week's reading, we'll expand this model to include one of the most
+powerful tools we have in our programming toolkit: functions.  We'll explain
+the rules by which function objects operate behind the scenes, and we'll explore
+some of the neat higher-level behaviors that arise from those rules, in
+addition to exploring the use of functions as a powerful organizational tool in
+our programs.</p>
+<p>For now, we're going to need to leave you on the edges of your seats about the
+first example from today's reading (why did it print <code>16</code> five times instead
+of doing something else?), but by the end of the next reading, we'll
+have all of the tools necessary both to understand the behavior of that
+program and also to write a version that does something more like what the
+author of that code probably intended!
+
+</p>
+<div id="cs_footnotes"><br/> <hr/><b>Footnotes</b><p><sup>1</sup><a href="https://www.tandfonline.com/doi/abs/10.1080/09658211.2018.1464189" rel="noreferrer">here</a> is
+one example paper <a href="#catsoop_footnote_ref_1"><span class="noprint">(click to return to text)</span></a></p><p><sup>2</sup>you can read about them in the <a href="https://github.com/python/cpython/blob/main/InternalDocs/garbage_collector.md" rel="noreferrer">CPython internal docs</a> if
+you're so inclined <a href="#catsoop_footnote_ref_2"><span class="noprint">(click to return to text)</span></a></p></div>
+</div>
+</div>

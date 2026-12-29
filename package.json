@@ -1,1 +1,17 @@
-{"name":"firehose-6101","private":true,"type":"module","engines":{"node":"22.x"},"scripts":{"test":"node --test test/*.test.mjs"},"dependencies":{"@vercel/blob":"3.0.1"}}
+{
+  "name": "firehose-6101",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs && npm run test:grader",
+    "test:grader": "python3 test/grader_test.py",
+    "test:browser": "node test/browser.mjs",
+    "dev": "node scripts/dev.mjs"
+  },
+  "dependencies": {
+    "@vercel/blob": "3.0.1"
+  }
+}

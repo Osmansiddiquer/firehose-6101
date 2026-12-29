@@ -1,0 +1,1210 @@
+<center><h1 class="cs_content_header">Efficiency</h1></center>
+<div><div>
+<center></center>
+<h2>Table of Contents</h2><ul><li><a href="#_introduction">1) Introduction</a></li><li><a href="#_how_to_find_and_fix_performance_bugs">2)  How to Find and Fix Performance Bugs </a></li><ul><li><a href="#_establish_correctness_before_optimizing_performance">2.1)  Establish Correctness Before Optimizing Performance </a></li><li><a href="#_find_and_run_a_benchmark">2.2)  Find and Run a Benchmark </a></li><li><a href="#_identify_potential_bottlenecks_and_make_hypotheses">2.3)  Identify Potential Bottlenecks and Make Hypotheses </a></li><li><a href="#_fix_the_performance_bug">2.4)  Fix the Performance Bug </a></li></ul><li><a href="#_common_performance_bugs">3) Common Performance Bugs</a></li><ul><li><a href="#_superfluous_computation">3.1) Superfluous Computation</a></li><ul><li><a href="#_failing_to_cache">3.1.1) Failing to Cache</a></li><li><a href="#_failing_to_short_circuit">3.1.2) Failing to Short Circuit</a></li><li><a href="#_executing_dead_code">3.1.3) Executing Dead Code</a></li><li><a href="#_extra_copying">3.1.4) Extra Copying</a></li><li><a href="#_failing_to_hoist">3.1.5) Failing to Hoist</a></li><li><a href="#_extra_loop_recursive_overhead">3.1.6) Extra Loop / Recursive Overhead</a></li></ul><li><a href="#_suboptimal_data_structure_design">3.2) Suboptimal Data Structure Design</a></li><ul><li><a href="#_slow_data_structure">3.2.1) Slow Data Structure</a></li><li><a href="#_expensive_data_transformation">3.2.2) Expensive Data Transformation</a></li></ul><li><a href="#_suboptimal_algorithm_design">3.3) Suboptimal Algorithm Design</a></li><ul><li><a href="#_solving_irrelevant_subproblems">3.3.1) Solving Irrelevant Subproblems</a></li><li><a href="#_misordering_subproblems">3.3.2) Misordering Subproblems</a></li><li><a href="#_repeatedly_solving_subproblems">3.3.3) Repeatedly Solving Subproblems</a></li><li><a href="#_reimplementing_builtins">3.3.4) Reimplementing Builtins</a></li></ul></ul><li><a href="#_conclusion">4)  Conclusion </a></li></ul>
+<h2 class="cs_section_title">1) Introduction<a class="cs_permalink" href="#_introduction">§</a></h2>
+<p>What makes for a good program? One of the first things that people may think of
+is program correctness. In most programming courses, style and readability are
+also emphasized. Correct and readable programs are not very useful, however, if
+they do not run in a reasonable amount of time. This is where efficiency and
+program performance come into play.</p>
+<p>Print-statement debugging and thoughtful test cases can help programmers fix
+correctness issues, and tools like <a href="https://pypi.org/project/pylint/" rel="noreferrer">Pylint</a> and
+<a href="https://docs.astral.sh/ruff/" rel="noreferrer">Ruff</a> can find and fix many style
+issues. <strong>Performance bugs</strong> slow a program down by doing unnecessary
+work and can be more difficult to pinpoint because they do not affect
+correctness. In 6.101, performance bugs often show up as a timed-out test
+case on the submission server, but may also appear as a program that takes a
+long time to run, or never stops running, on your own machine.</p>
+<p>In this reading, we will cover a systematic process for how to find and fix
+performance bugs and provide examples of a number of common performance
+bugs so that you can learn to recognize these bugs in your own code. Just like
+correctness bugs and style issues, performance bugs become easier to find and
+fix with practice.</p>
+<h2 class="cs_section_title">2)  How to Find and Fix Performance Bugs <a class="cs_permalink" href="#_how_to_find_and_fix_performance_bugs">§</a></h2>
+<p>In this section, we will cover a general process for finding and
+fixing performance bugs. This four-step process involves:</p>
+<ol>
+<li>Establishing correctness</li>
+<li>Finding and running a performance benchmark</li>
+<li>Identifying performance bottlenecks and forming optimization hypotheses</li>
+<li>Applying a fix and measuring its effect on performance</li>
+</ol>
+<p>The following sections will explain each of these steps in greater detail.</p>
+<h3 class="cs_section_title">2.1)  Establish Correctness Before Optimizing Performance <a class="cs_permalink" href="#_establish_correctness_before_optimizing_performance">§</a></h3>
+<p>When programming, it is often helpful to focus on
+correctness for small, simple test cases first before worrying about efficiency.
+It takes time and effort to improve performance, so it's best to start with a
+simple, working program, and then optimize it to make it more efficient as
+needed after general correctness has been achieved.</p>
+<p>In 6.101, as you complete the lab assignments, you should focus on fixing
+any test cases that are failing before addressing timeouts.</p>
+<h3 class="cs_section_title">2.2)  Find and Run a Benchmark <a class="cs_permalink" href="#_find_and_run_a_benchmark">§</a></h3>
+<p>After establishing correctness, the first step to improving code performance
+is to determine a benchmark, a deterministic collection of tasks that simulates
+real-world usage of your program, which can serve as a reference point in terms of timing. If you
+improve the performance of your code, the time it takes your program to
+complete the benchmark should reliably and measurably decrease.</p>
+<p>Defining a realistic benchmark that models actual input sizes and usage
+frequencies is important, because what constitutes a performance bug is
+often dependent on the characteristics of the current problem. For example,
+many small problems do not require a highly optimized solution; it is fine to
+sort through a small list of numbers with a slow selection sort, as long as
+the list will always be small. Performance becomes more important as the size
+or frequency of the problem increases. For example, the efficiency of sorting
+algorithms used by search engines has large implications for global energy usage.</p>
+<p>After determining a benchmark, it is a good idea to know both the current
+performance of your program and the desired performance criteria (after all, if
+your program already meets the desired performance level, there is no need to
+hunt for performance bugs!) The current program performance can be measured
+by timing how long it takes your program to complete the benchmark.</p>
+<p>In the context of 6.101, a single well-chosen test case can often serve as
+a good benchmark. A good way to find a benchmark is by submitting
+your code to the server and looking at whether your code experiences a timeout.
+Often, but not always, the test case that was running when the timeout occurred
+can serve as a good benchmark. The time limit that was exceeded can serve
+as a desired performance threshold, but note that the server is often running
+a group of test cases with a set time limit. It is also a good idea to record
+how many test cases passed within the time limit so that you can compare
+whether your program's performance improved on the next submission both in
+terms of reducing time and increasing the number of passing test cases.</p>
+<p>Once you have isolated a specific test case to use as a benchmark, run the
+test on your own machine to get a sense for how much time running the
+test actually takes. As discussed in the <a href="/fall26/readings/command_line#_running_pytest">Command Line reading</a>,
+running <code>pytest -k TEST_NAME test.py</code> will allow you to select a specific test
+case to run. Record this performance time as well so that you
+can compare it to later versions of your program to see whether there was any
+improvement.</p>
+<div class="callout callout-note"><div class="callout-title">Be careful when measuring runtime!</div>
+<p>While running pytest or using <code>time.time()</code> as discussed in later sections
+are useful as a <strong>rough</strong> measure of runtime, using a single real-time
+runtime data point to determine a program's overall performance can be very
+misleading. This is because the real-time runtime of a piece of code can vary
+wildly, especially for small programs. Some machines are simply faster than
+others, which is why you may get different results when you run
+the test cases on your machine versus when you submit your code to the server.</p><p>Additional factors beyond your control can cause varied runtimes even on the
+same machine running the same code repeatedly. For example, if the operating
+system is running many programs in the background, the Python program may run
+more slowly.</p><p>To minimize the impact of this variance, it is a good idea to run the code
+multiple times and take an average of the trials. This is why for
+many of the small examples in later sections, we calculated the runtime by
+repeating the operation thousands of times. As you make changes to your code
+running multiple repeated trials will allow you to determine whether your
+code's average runtime has substantially decreased or increased.</p><p>There are other reliable ways of evaluating the efficiency of programs that
+don't involve measuring the code's runtime, but 6.101 does not focus on those
+methods.<a href="#catsoop_footnote_1"><sup>1</sup></a></p>
+</div>
+<h3 class="cs_section_title">2.3)  Identify Potential Bottlenecks and Make Hypotheses <a class="cs_permalink" href="#_identify_potential_bottlenecks_and_make_hypotheses">§</a></h3>
+<p>After timing your code on the benchmark, inspect the program you are running. What functions
+does the benchmark call, and do those functions use any helper
+functions? From this information, you can start to get a sense for which
+functions are potential <a href="https://en.wikipedia.org/wiki/Bottleneck_(software)" rel="noreferrer">bottlenecks</a>
+or hot spots in your code that are taking too much time to run. Accurately
+identifying bottlenecks is important because improving the performance of a
+part of your code that spends very little time running is unlikely to lead to
+large performance gains.</p>
+<p>Because it is often hard to spot performance bottlenecks by looking at the
+code itself, it can be helpful to collect fine-grained timing statistics
+that measure how much time is being spent in specific parts of the
+code. Here are two ways to time your code:</p>
+<ul>
+<li>
+<p>Using print statements and the <code>time</code> module.
+The <a href="/fall26/readings/flood_fill#_timing_the_program">Flood Fill reading</a> gives an example of how to do this.</p>
+</li>
+<li>
+<p>Using a <a href="https://en.wikipedia.org/wiki/Profiling_(computer_programming)" rel="noreferrer">profiler</a>.
+In 6.101, whenever your lab assignment experiences a timeout, the server automatically
+uses Hypothesis Profiler (HyProf) to generate a timing statistic
+report for the test case that was running when the timeout occurred.  But you can
+also use other tools to profile your code.</p>
+</li>
+</ul>
+<p>Note that taking detailed time measurements usually adds significant overhead,
+so the time your program will take to run during these measurements will
+likely increase as a result and should thus not be used as a benchmark time.</p>
+<p>After you have collected more detailed timing data and found at least one or
+two bottlenecks that may be sources of performance bugs, make hypotheses for
+what may be causing the slowdown. For each performance bug hypothesis, think
+about what could potentially fix this bug.</p>
+<h3 class="cs_section_title">2.4)  Fix the Performance Bug <a class="cs_permalink" href="#_fix_the_performance_bug">§</a></h3>
+<p>After identifying the performance bottlenecks and making your hypotheses,
+take your best potential performance bug hypothesis (either the one that is the easiest
+to fix or the one you think will lead to the biggest performance improvement)
+and implement it. It is usually a good idea to save the original code in a
+separate file, in case you need to go back to this version of the code.</p>
+<p>Next, determine if the change made things faster or slower by running your
+benchmark test without extra profiling on your machine and recording the time.
+Calculate the difference between this time and your original code time.
+Big performance bug fixes should be apparent on the first run (generally
+improvements that make ≥ 1 second or ≥ 10%
+improvements). Small improvements may require a few measurements to see if it
+truly made a difference. If the code turns out to be <em>slower</em> (which
+happens sometimes!), then revert to the previous version and go back to
+selecting a new hypothesis. If the code is faster (hooray!), compare the
+current performance to the desired performance, and decide whether to repeat
+this process again.</p>
+<p>In 6.101, this means that after you have successfully improved the
+performance of your code on your machine, you should submit your code to the
+server. Remember to note the difference both in terms of time and number of
+test cases that are passing. If the code still experiences a timeout, start
+the process again. Just like with correctness bugs, a program may contain
+multiple performance bugs!</p>
+<h2 class="cs_section_title">3) Common Performance Bugs<a class="cs_permalink" href="#_common_performance_bugs">§</a></h2>
+<p>In this section, we will discuss the underlying causes and cures of common performance
+bugs that the 6.101 staff have observed in student code. We have observed that
+while what constitutes a performance bug depends on the problem context and
+desired performance, the root causes of performance bugs across various
+contexts are often similar. For the purposes of 6.101, this reading focuses on
+time-related performance bugs, across the following three general categories
+and twelve subcategories:</p>
+<ul>
+<li><strong>Superfluous Computation</strong>:
+Code that can be deleted, or computation that can be repeated fewer times,
+without affecting correct functionality.
+<ul>
+<li><a href="/fall26/readings/efficiency#_failing_to_cache">Failing to Cache</a>:
+Not storing or not using data, resulting in repeated computation.</li>
+<li><a href="/fall26/readings/efficiency#_failing_to_short_circuit">Failing to Short Circuit</a>:
+Continuing a computation after the answer has already been determined,
+or ordering computation in a way that prevents exiting sooner.</li>
+<li><a href="/fall26/readings/efficiency#_executing_dead_code">Executing Dead Code</a>:
+Including code that can be removed with very slight changes, when removing the
+code would increase efficiency without modifying correct functionality.</li>
+<li><a href="/fall26/readings/efficiency#_extra_copying">Extra Copying</a>:
+Creating shallow or deep copies of data that either will not be modified,
+or that could safely be modified without copying.</li>
+<li><a href="/fall26/readings/efficiency#_failing_to_hoist">Failing to Hoist</a>:
+Performing a computation at every recursive step or loop iteration,
+when a single computation external to the loop or recursive structure
+would suffice.</li>
+<li><a href="/fall26/readings/efficiency#_extra_loop_recursive_overhead">Extra Loop / Recursive Overhead</a>:
+Implementing multiple steps of an algorithm using similar loops or recursive
+operations, when those steps could be combined more efficiently into one
+loop or recursive operation.</li>
+</ul>
+</li>
+<li><strong>Suboptimal Data Structure Design</strong>:
+Creating or using a data structure that has slow operations, when a more
+efficient data structure exists.
+<ul>
+<li><a href="/fall26/readings/efficiency#_slow_data_structure">Slow Data Structure</a>:
+Poor choice of data structure resulting in inefficient operations.</li>
+<li><a href="/fall26/readings/efficiency#_expensive_data_transformation">Expensive Data Transformation</a>:
+The amount of time taken to create a data structure is significantly greater
+than the amount of time saved by using this new structure.</li>
+</ul>
+</li>
+<li><strong>Suboptimal Algorithm Design</strong>:
+Not taking advantage of problem characteristics
+that would enable a significantly more efficient algorithm.
+<ul>
+<li><a href="/fall26/readings/efficiency#_solving_irrelevant_subproblems">Solving Irrelevant Subproblems</a>:
+A brute-force approach involving solving unnecessary subproblems before
+checking constraints.</li>
+<li><a href="/fall26/readings/efficiency#_misordering_subproblems">Misordering Subproblems</a>:
+Failing to explore subproblems according to a valid heuristic, when doing
+so would lead to performance gains.</li>
+<li><a href="/fall26/readings/efficiency#_repeatedly_solving_subproblems">Repeatedly Solving Subproblems</a>:
+Re-exploring parts of the problem space.</li>
+<li><a href="/fall26/readings/efficiency#_reimplementing_builtins">Reimplementing Builtins</a>:
+Implementing an algorithm instead of using a more efficient builtin.</li>
+</ul>
+</li>
+</ul>
+<p>The following sections will provide specific code examples of these performance
+bug categories and show how to fix them. While this section largely skips over the first
+few steps of establishing correctness, finding a benchmark, and identifying hotspots,
+the 6.101 course staff have found that students often struggle the most with
+the last step of fixing performance bugs.</p>
+<h3 class="cs_section_title">3.1) Superfluous Computation<a class="cs_permalink" href="#_superfluous_computation">§</a></h3>
+<p>Superfluous computations can be fixed with small modifications to code that
+eliminate unnecessary or duplicate computation. The 6.101 course staff have
+noticed that the first two bugs in this category — failing to cache and
+failing to short circuit — are the most common performance bugs in
+student code.</p>
+<h4 class="cs_section_title">3.1.1) Failing to Cache<a class="cs_permalink" href="#_failing_to_cache">§</a></h4>
+<ul>
+<li><strong>Definition</strong>:
+Not storing or not using data, resulting in repeated computation.</li>
+</ul>
+<p>The term <em>caching</em> means temporarily storing a data value that was expensive to obtain,
+with the expectation of reusing it later in a program. In the code below, the result of calling <code>slow_call</code> on
+<code>y</code> is cached in the variable <code>y_result</code>. Notice, however, that the cached value
+stored in <code>y_result</code> is never used -- instead, <code>slow_call(y)</code> is just called repeatedly.</p>
+<pre><code class="language-py highlight-lines">y_result = slow_call(y)
+if slow_call(x) &lt; 0:
+    foo(slow_call(x), slow_call(y))
+else:
+    bar(slow_call(x), slow_call(y))
+</code></pre>
+<div class="question"><b>Check Yourself:</b><p>How many times will running the code above lead <code>slow_call</code> to be called with
+the same arguments?</p>
+<details class="fh-response"><summary>Show/Hide</summary><div>Twice! The calls to <code>slow_call(y)</code> and <code>slow_call(x)</code> in lines 1 and 2 will always occur.
+Then, depending on the result of the conditional statement either line 3 or
+line 5 will get executed. However, both lines 3 and 5 repeat
+the calls to <code>slow_call(x)</code> and <code>slow_call(y)</code>. This creates a bottleneck,
+because now our program has to do twice as much work.</div></details>
+<p><span id="queue_checkyourself_1"></span></p></div>
+<p>The following code is an improvement, using the cached value stored in <code>y_result</code>
+rather than recalculating <code>slow_call(y)</code>. However, there still remains a failure
+to cache in the code below.</p>
+<pre><code class="language-py">y_result = slow_call(y)
+if slow_call(x) &lt; 0:
+    foo(slow_call(x), y_result)
+else:
+    bar(slow_call(x), y_result)
+</code></pre>
+<p>The following code caches the result of <code>slow_call(x)</code> in the variable <code>x_result</code>,
+eliminating the redundant calls to <code>slow_call(x)</code>.</p>
+<pre><code class="language-py">y_result = slow_call(y)
+x_result = slow_call(x)
+if x_result &lt; 0:
+    foo(x_result, y_result)
+else:
+    bar(x_result, y_result)
+</code></pre>
+<p>Keep an eye out for ways to avoid calling functions repeatedly with the same inputs in
+your own code! We can often avoid this performance bug by storing the results of
+function calls in variables and re-using these variables throughout our code.</p>
+<h4 class="cs_section_title">3.1.2) Failing to Short Circuit<a class="cs_permalink" href="#_failing_to_short_circuit">§</a></h4>
+<ul>
+<li><strong>Definition</strong>:
+Continuing a computation after the answer has already been determined,
+or ordering computation in a way that prevents exiting sooner, when it is possible to exit sooner.</li>
+</ul>
+<p>The following function determines if a given list of words from a book has any
+spelling errors.</p>
+<pre><code class="language-py">def book_has_error(book_words):
+    has_error = False
+    for word in book_words:
+        if spelling_error(word):
+            has_error = True
+    return has_error
+</code></pre>
+<p>If there is an error in a word early in the book, this
+function will still keep running until the end of the book, long after the return value of the
+function has been determined.  This is a failure to short circuit, and leads
+to a bottleneck (more time than necessary will be spent in the loop). One
+way to fix the code could be to add a <code>break</code> statement after the
+return value is determined, to prevent the continued execution of the loop.</p>
+<pre><code class="language-py">def book_has_error(book_words):
+    has_error = False
+    for word in book_words:
+        if spelling_error(word):
+            has_error = True
+            break
+    return has_error
+</code></pre>
+<p>Another way to fix the performance bug is by returning as soon as
+<code>spelling_error(word)</code> evaluates to <code>True</code>.</p>
+<pre><code class="language-py">def book_has_error(book_words):
+    for word in book_words:
+        if spelling_error(word):
+            return True
+    return False
+</code></pre>
+
+<p>The term <em>short circuiting</em> is also used in programming to refer to the
+short-circuit evaluation of conditional expressions. The Python interpreter
+stops evaluating boolean expressions as soon as it determines the value
+of the expression.</p>
+<div class="question"><b>Check Yourself:</b><p>What happens when you execute the following block of code?</p>
+<pre><code class="language-py">if not (1 == 2 and ("5" + 5) == 10):
+    print("I am printed")
+</code></pre>
+<details class="fh-response"><summary>Show/Hide</summary><div><br/>
+This program outputs:
+<p><code>I am printed</code></p>
+<p>This may be surprising because evaluating <code>"5" + 5</code> would normally cause a
+<code>TypeError</code>. However, because <code>1 == 2</code> evaluates to <code>False</code>, and
+<code>False and something_else</code> will always evaluate to <code>False</code>, the Python
+interpreter short-circuits and does not evaluate the rest of the
+conditional statement. Because <code>"5" + 5</code> is never executed, the <code>TypeError</code>
+never occurs!</p>
+</div></details>
+<p><span id="queue_checkyourself_2"></span></p></div>
+
+<div class="question"><b>Check Yourself:</b><p>Ordering the boolean-valued functions in a boolean expression strategically
+can often lead to program speedups. Which of the following code blocks do you think will
+generally run faster on random integer inputs?</p>
+<pre><code class="language-py">def even_with_n_prime_factors(x, n):
+    return len(get_prime_factors(x)) == n and x % 2 == 0
+</code></pre>
+<pre><code class="language-py">def even_with_n_prime_factors(x, n):
+    return x % 2 == 0 and len(get_prime_factors(x)) == n
+</code></pre>
+<details class="fh-response"><summary>Show/Hide</summary><div>The second code block will generally perform better on a random integer.
+A random integer is odd about half the time, and in those cases,
+the slower <code>get_prime_factors</code> function will not be called. In contrast,
+the first implementation will call <code>get_prime_factors</code> on every integer.</div></details>
+<p><span id="queue_checkyourself_3"></span></p></div>
+<h4 class="cs_section_title">3.1.3) Executing Dead Code<a class="cs_permalink" href="#_executing_dead_code">§</a></h4>
+<ul>
+<li><strong>Definition</strong>:
+Including code that can be removed with very slight changes, when removing the
+code would increase efficiency without modifying correct functionality.</li>
+</ul>
+<p>Strategically placed print statements are a great debugging tool.
+However, when print statements are left in debugged code, they can
+cause significant code slowdown.</p>
+<div class="question"><b>Check Yourself:</b><p>How much more time do you think it will take to run the second code
+block than the first?</p>
+<pre><code class="language-py">total = 0
+for i in range(1_000_000):
+    total += i
+</code></pre>
+<pre><code class="language-py">total = 0
+for i in range(1_000_000):
+    total += i
+    print(i, total)
+</code></pre>
+<details class="fh-response"><summary>Show/Hide</summary><div>Using the Python time module, we can find out!
+<pre><code class="language-py">import time
+start_time = time.time()
+
+total = 0
+for i in range(1_000_000):
+    total += i
+
+end_time = time.time()
+total_time = end_time - start_time
+print(f"{total_time=}")
+</code></pre>
+<p>Running the following code produces the output <code>total_time=0.09513139724731445</code>,
+which means it ran in under .1 seconds.</p>
+<pre><code class="language-py">start_time = time.time()
+
+total = 0
+for i in range(1_000_000):
+    total += i
+    print(i, total)
+
+end_time = time.time()
+total_time = end_time - start_time
+print(f"{total_time=}")
+</code></pre>
+<p>This code, however, prints out <code>total_time=90.36704635620117</code>.
+While the <code>total_time</code> you get on your computer may differ, it is safe to say
+that adding the print statement makes the code well over a hundred times slower!</p></div></details>
+<p><span id="queue_checkyourself_4"></span></p></div>
+<div class="callout callout-note"><div class="callout-title">Optional: Why are print statements so slow?</div>
+<p>In an interesting <a href="https://www.quora.com/Do-print-statements-in-the-programming-language-slows-down-the-execution" rel="noreferrer">Quora discussion</a>, Steve Baker wrote:</p><blockquote>
+The thing is that beginners [...] often kinda imagine that the amount of time something takes depends (more or less) on how many lines of code there are executed… which is very much not the case.<br/><p>On a modern computer, [a] print statement will usually result in… <br/></p><ul>
+<li>Calling a library function.</li>
+<li>Which may have to do things like turning a number into a string of digits in hex or decimal - or into a scientific notation or something…resulting in a new string.</li>
+<li>The characters in the string being copied into a buffer.</li>
+<li>The buffered string being passed to some operating system function.</li>
+<li>Which will find the device driver for the “virtual teletype” device which will pass it on to the windowing system…possibly requiring your program to be paused while the windowing system does it’s work.</li>
+<li>The windowing system now has to decide whether your text is visible on-screen or hidden behind another window…and whether it causes your window to scroll or something.</li>
+<li>Then the string has to be turned into graphics commands that are sent to the GPU, which has to turn them into pixels on the screen.</li>
+<li>The GPU might be busy doing something else - so your graphics commands may be queued up behind other commands…</li>
+<li>And on and on.</li>
+</ul><p>Each of those steps could easily be hundreds - maybe even thousands of lines of code.<br/></p><p>So - yeah - print statements are very often the slowest thing in your entire program - and in many cases, a single print statement can take more time than the rest of your ENTIRE program.</p></blockquote>
+</div>
+<p>Not all instances of dead code are as straightforward to find as stray
+print statements. For example, if you look closely at the <code>get_nested_items</code>
+function below you will notice that the inner <code>helper</code> function does
+a lot of duplicate work.</p>
+<pre><code class="language-py">def get_nested_items(nested_list):
+    """
+    Given a nested list of numbers, return a set of all the numbers that it contains.
+
+    input: [1, 2, [3, 4, [5, 6, 7]], 8, [9, 10]]
+    output: {1, 2, 3, 4, 5, 6, 7, 8, 9, 10}
+    """
+    items = set()
+
+    def helper(nested_list):
+        for item in nested_list:
+            if isinstance(item, list):
+	        # Recurse on sublist
+                helper(item)
+
+		# Add items of sublist
+                for sub_item in item:
+                    if isinstance(sub_item, list):
+                        helper(sub_item)
+                    else:
+                        items.add(sub_item)
+            else:
+                items.add(item)
+
+    helper(nested_list)
+    return(items)
+</code></pre>
+<p>The second version of the function, shown below, produces an identical result:</p>
+<pre><code class="language-py">def get_nested_items(nested_list):
+    """
+    Given a nested list of numbers, return a set of all the numbers that it contains.
+
+    input: [1, 2, [3, 4, [5, 6, 7]], 8, [9, 10]]
+    output: {1, 2, 3, 4, 5, 6, 7, 8, 9, 10}
+    """
+    items = set()
+
+    def helper(nested_list):
+        for item in nested_list:
+            if isinstance(item, list):
+	    	# Recurse on sublist.
+		# After this, there's no need to iterate!
+                helper(item)
+            else:
+                items.add(item)
+
+    helper(nested_list)
+    return(items)
+</code></pre>
+<div class="question"><b>Check Yourself:</b><p>How much extra work does the first version of <code>get_nested_items</code> perform?</p>
+<details class="fh-response"><summary>Show/Hide</summary><div><br/>
+<p>Changing <code>items</code> from a <code>set</code> to a <code>list</code> makes it clear how much extra
+work the initial code does.</p>
+<pre><code class="language-py">def get_nested_items(nested_list):
+    """
+    input: [1, 2, [3, 4, [5, 6, 7]], 8, [9, 10]]
+    (expected) output: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    """
+    items = []
+
+    def helper(nested_list):
+        for item in nested_list:
+            if isinstance(item, list):
+                helper(item)
+                for sub_item in item:
+                    if isinstance(sub_item, list):
+                        helper(sub_item)
+                    else:
+                        items.append(sub_item)
+            else:
+                items.append(item)
+
+    helper(nested_list)
+    return(items)
+
+input = [1, 2, [3, 4, [5, 6, 7]], 8, [9, 10]]
+print(get_nested_items(input))
+</code></pre>
+<pre><code class="language-py">def get_nested_items(nested_list):
+    """
+    input: [1, 2, [3, 4, [5, 6, 7]], 8, [9, 10]]
+    output: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    """
+    items = []
+
+    def helper(nested_list):
+        for item in nested_list:
+            if isinstance(item, list):
+                helper(item)
+            else:
+                items.append(item)
+
+    helper(nested_list)
+    return(items)
+
+input = [1, 2, [3, 4, [5, 6, 7]], 8, [9, 10]]
+print(get_nested_items(input))
+</code></pre>
+<p>The first code block outputs
+<code>[1, 2, 3, 4, 5, 6, 7, 5, 6, 7, 3, 4, 5, 6, 7, 8, 9, 10, 9, 10]</code> whereas the
+second version outputs <code>[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]</code>, as desired.</p>
+</div></details>
+<p><span id="queue_checkyourself_5"></span></p></div>
+<p>It is often tempting when writing a recursive function to include
+an extra layer of explicit computation beyond the necessary base cases and
+recursive cases, but this can lead to the creation of dead code.</p>
+<h4 class="cs_section_title">3.1.4) Extra Copying<a class="cs_permalink" href="#_extra_copying">§</a></h4>
+<ul>
+<li><strong>Definition</strong>:
+Creating shallow or deep copies of data that either will not be modified,
+or that could safely be modified without copying.</li>
+</ul>
+<p>Unexpected modification of a mutable object (called an <em>aliasing bug</em>) is a common source of correctness bugs.
+For example,
+in the following function, modifying a list while iterating through it results
+in an infinite loop:</p>
+<pre><code class="language-py">def duplicate_even_elts(my_list):
+    """
+    Modify my_list to create adjacent duplicates of even numbers.
+    input: [1, 2, 3, 4, 5, 6]
+    (expected) output: [1, 2, 2, 3, 4, 4, 5, 6, 6]
+    """
+    index = 0
+
+    for elt in my_list:
+        if elt % 2 == 0:
+            my_list.insert(index, elt)
+            index += 2
+        else:
+            index += 1
+
+    return my_list
+</code></pre>
+<p>This issue can be quickly fixed by making a copy of <code>my_list</code> to iterate
+through, as shown in the code block below (which produces the correct output):</p>
+<pre><code class="language-py">def duplicate_even_elts(my_list):
+    """
+    Modify my_list to create adjacent duplicates of even numbers.
+    input: [1, 2, 3, 4, 5, 6]
+    output: [1, 2, 2, 3, 4, 4, 5, 6, 6]
+    """
+    index = 0
+
+    for elt in my_list.copy():
+        if elt % 2 == 0:
+            my_list.insert(index, elt)
+            index += 2
+        else:
+            index += 1
+
+    return my_list
+</code></pre>
+<div class="question"><b>Check Yourself:</b><p>How can you fix <code>duplicate_even_elts</code> without creating a copy of <code>my_list</code>?</p>
+<details class="fh-response"><summary>Show/Hide</summary><div><p>This is one example where a while loop is useful!</p>
+<pre><code class="language-py">def duplicate_even_elts(my_list):
+    """
+    Modify my_list to create adjacent duplicates of even numbers.
+    input: [1, 2, 3, 4, 5, 6]
+    output: [1, 2, 2, 3, 4, 4, 5, 6, 6]
+    """
+    index = 0
+    while index &lt; len(my_list):
+        elt = my_list[index]
+        if elt % 2 == 0:
+            my_list.insert(index, elt)
+            index += 2
+        else:
+            index += 1
+
+    return my_list
+</code></pre>
+</div></details>
+<p><span id="queue_checkyourself_6"></span></p></div>
+<p>Due to the common occurrence of aliasing bugs, many programmers
+have a tendency to create copies of data structures, even when there
+is no risk of aliasing bugs. In the case below, the programmer creates
+a copy before iterating over it, which results in unnecessary computation:</p>
+<pre><code class="language-py">def list_special_sum(my_list):
+    """
+    Sums list values, doubling the values of even elements
+
+    input: [1, 2, 3, 4, 5, 6]
+    output: 33
+    """
+    total = 0
+
+    for elt in my_list.copy(): # unnecessary copy -- we can use my_list without copying
+        if elt % 2 == 0:
+            total += 2 * elt
+        else:
+            total += elt
+
+    return total
+</code></pre>
+<div class="question"><b>Check Yourself:</b><p>Other instances of extra copying are less explicit. Can you spot the
+extra copying in the code below?</p>
+<pre><code class="language-py">def make_full_names(name_tuples):
+    """
+    name_tuples is a list of tuples in the form of
+    [("Kevin", "Bacon"), ("Tim", "Beaver"), ...]
+
+    Returns a new list of strings in the form of ["Kevin Bacon", "Tim Beaver", ... ]
+    """
+    full_names = []
+
+    for first, last in name_tuples:
+        full_names = full_names + [str(first) + " " + str(last)]
+
+    return full_names
+</code></pre>
+<details class="fh-response"><summary>Show/Hide</summary><div><br/>
+<p>In this case, <code>first</code> and <code>last</code> are already of type <code>str</code>, so calling <code>str()</code>
+results in the creation of extra copies of <code>first</code> and <code>last</code>. This extra-copying
+bug is fixed in the following code:</p>
+<pre><code class="language-py">def make_full_names(name_tuples):
+    """
+    name_tuples is a list of tuples in the form of
+    [("Kevin", "Bacon"), ("Tim", "Beaver"), ...]
+
+    Returns a new list of strings in the form of ["Kevin Bacon", "Tim Beaver", ... ]
+    """
+    full_names = []
+
+    for first, last in name_tuples:
+        full_names = full_names + [first + " " + last]
+
+    return full_names
+</code></pre>
+</div></details>
+<p><span id="queue_checkyourself_7"></span></p></div>
+<p>However, even after removing the extra copying of strings, there is still another
+instance of extra copying in the code! Another kind of extra copying results
+from creating a new list during concatenation, rather than
+adding values to an existing list through mutation via the
+list append or extend methods. Additional details about the differences between
+concatenation, append, and extend can be found in the <a href="/fall26/readings/environment_model#_concatenation">environment model reading</a>.</p>
+<div class="question"><b>Check Yourself:</b><p>How would you resolve the last extra copying bug in <code>make_full_names</code>?</p>
+<details class="fh-response"><summary>Show/Hide</summary><div><pre><code class="language-py">def make_full_names(name_tuples):
+    """
+    name_tuples is a list of tuples in the form of
+    [("Kevin", "Bacon"), ("Tim", "Beaver"), ...]
+
+    Returns a new list of strings in the form of ["Kevin Bacon", "Tim Beaver", ... ]
+    """
+    full_names = []
+
+    for first, last in name_tuples:
+        full_names += [first + " " + last]
+        # or full_names.extend([first + " " + last])
+        # or full_names.append(first + " " + last)
+
+    return full_names
+</code></pre></div></details>
+<p><span id="queue_checkyourself_8"></span></p></div>
+<h4 class="cs_section_title">3.1.5) Failing to Hoist<a class="cs_permalink" href="#_failing_to_hoist">§</a></h4>
+<ul>
+<li><strong>Definition</strong>:
+Performing a computation at every recursive step or loop iteration,
+when a single computation external to the loop or recursive structure
+would suffice.</li>
+</ul>
+<p>It may be best to demonstrate failing to hoist with an example. In the
+code below, the <code>is_palindrome</code> function checks the type of the input <code>word</code>
+during each recursive call, even though whether or not <code>word</code> is a <code>str</code> does
+not change between calls.</p>
+<pre><code class="language-py">def is_palindrome(word):
+    if not isinstance(word, str):
+        raise TypeError("Input must be a str")
+    if not word:
+        return True
+    return word[0] == word[-1] and is_palindrome(word[1:-1])
+</code></pre>
+<p>The repeated type checking can be hoisted out of the recursive structure
+by using an inner helper function, as shown below:</p>
+<pre><code class="language-py">def is_palindrome(word):
+    if not isinstance(word, str):
+        raise TypeError("Input must be a str")
+
+    def helper(word):
+        if not word:
+            return True
+        return word[0] == word[-1] and helper(word[1:-1])
+
+    return helper(word)
+</code></pre>
+<p>We can improve performance even more by changing the arguments of the
+inner helper function to avoid repeatedly slicing the string (another
+instance of extra copying!):</p>
+<pre><code class="language-py">def is_palindrome(word):
+    if not isinstance(word, str):
+        raise TypeError("Input must be a str")
+
+    def helper(start_i, end_i):
+        if start_i == end_i:
+            return True
+        elif word[start_i] != word[end_i]:
+            return False
+        return helper(start_i+1, end_i-1)
+
+    return helper(0, len(word)-1)
+
+    return helper(word)
+</code></pre>
+<p>We can also fail to hoist in iterative looping structures as well.
+For example, what is slow about the <code>variance</code> function below?</p>
+<pre><code class="language-py">def variance(nums, is_sample=True):
+    """
+    Calculate the variance for a non-empty list of numbers. If is_sample
+    is True, calculate sample variance (divide by N-1), otherwise calculate
+    the population variance (divide by N).
+    """
+    var = 0
+
+    for x in nums:
+        mean = sum(nums) / len(nums)
+        var += (x - mean) ** 2
+
+    N = len(nums) - (is_sample is True)
+    return var / N
+</code></pre>
+<p>Each iteration of the loop calculates the mean of the list of numbers
+repeatedly, which requires repeatedly adding all the numbers together.
+It would be better to hoist that calculation outside of the loop so it
+only gets performed once, as follows:</p>
+<pre><code class="language-py">def variance(nums, is_sample=True):
+    """
+    Calculate the variance for a non-empty list of numbers. If is_sample
+    is True, calculate sample variance (divide by N-1), otherwise calculate
+    the population variance (divide by N).
+    """
+    var = 0
+    mean = sum(nums) / len(nums)
+
+    for x in nums:
+        var += (x - mean) ** 2
+
+    N = len(nums) - (is_sample is True)
+    return var / N
+</code></pre>
+<h4 class="cs_section_title">3.1.6) Extra Loop / Recursive Overhead<a class="cs_permalink" href="#_extra_loop_recursive_overhead">§</a></h4>
+<ul>
+<li><strong>Definition</strong>:
+Implementing multiple steps of an algorithm using similar loops or recursive
+operations, when those steps could be combined more efficiently into one
+loop or recursive operation.</li>
+</ul>
+<p>The <code>check_name_formats</code> function below checks for the <code>first</code> and <code>last</code> names
+in separate <code>for</code> loops:</p>
+<pre><code class="language-py">def check_name_formats(name_tuples):
+    """
+    name_tuples is a list of tuples in the form of
+    [("Kevin", "Bacon"), ("Tim", "Beaver"), ...]
+
+    Returns whether the first letter of each first and last name
+    is capitalized and that the remaining letters are lowercase.
+    """
+
+    for first, last in name_tuples:
+        if not str.isupper(first[0]) or not str.islower(first[1:]):
+            return False
+
+    for first, last in name_tuples:
+        if not str.isupper(last[0]) or not str.islower(last[1:]):
+            return False
+
+    return True
+</code></pre>
+<p>This extra loop not only costs more in loop overhead (since the list is iterated twice), but
+also can lead to <a href="#_failing_to_short_circuit">failing to short circuit</a>
+if all the first names are properly formatted
+but some last name is not.</p>
+<p>The code below improves on the previous version by combining the two separate
+loops for the <code>first</code> and <code>last</code> names into a single <code>for</code> loop.</p>
+<pre><code class="language-py">def check_name_formats(name_tuples):
+    """
+    name_tuples is a list of tuples in the form
+    [("Kevin", "Bacon"), ("Tim", "Beaver"), ...]
+
+    Returns whether the first letter of each first and last name
+    is capitalized and that the remaining letters are lowercase.
+    """
+
+    for first, last in name_tuples:
+        if not str.isupper(first[0]) or not str.islower(first[1:]):
+            return False
+        if not str.isupper(last[0]) or not str.islower(last[1:]):
+            return False
+
+    return True
+</code></pre>
+<h3 class="cs_section_title">3.2) Suboptimal Data Structure Design<a class="cs_permalink" href="#_suboptimal_data_structure_design">§</a></h3>
+<p>Optimally structuring data often depends both on the information that is being
+stored and the tasks that it is being used for. Designing efficient data
+structures requires careful planning.</p>
+<h4 class="cs_section_title">3.2.1) Slow Data Structure<a class="cs_permalink" href="#_slow_data_structure">§</a></h4>
+<ul>
+<li><strong>Definition</strong>:
+Poor choice of data structure resulting in inefficient operations.</li>
+</ul>
+<p>When choosing a data structure for a program, it helps to
+think about the most common operations the data will be used for. For example,
+if frequent containment checks will be necessary, a <code>set</code> or <code>dict</code> may be most
+effective, but if data is going to be added to a collection in order, a <code>list</code>
+might be most appropriate.</p>
+<p>For example, the following function returns the unique words from a collection of words.</p>
+<pre><code class="language-py">def get_unique_words(words):
+    unique_words = []
+    for word in words:
+        if word not in unique_words:
+            unique_words.append(word)
+    return unique_words
+</code></pre>
+<p>As discussed in the <a href="/fall26/readings/flood_fill#_using_the_right_data_structure">Flood Fill reading</a>,
+the convenience of the Python <code>in</code> keyword disguises the slow <code>list</code> containment
+check operation. Using a <code>set</code> for <code>unique_words</code> leads to faster containment
+checks, so it is better suited to this problem:</p>
+<pre><code class="language-py">def get_unique_words(words):
+    unique_words = set()
+    for word in words:
+        unique_words.add(word)
+    return unique_words
+</code></pre>
+<p>Conveniently, the <code>get_unique_words</code> function can be written much more simply
+as follows:</p>
+<pre><code class="language-py">def get_unique_words(words):
+    return set(words)
+</code></pre>
+<p>The 6.101 course staff have noticed that using a <code>list</code> or <code>tuple</code> where using a
+<code>set</code> would lead to more efficient operations is one of the most common
+causes of slow data structure performance bugs.</p>
+
+<p>Sometimes, the provided data isn’t formatted well for solving a given problem.
+Consider the following code, which groups people by their favorite color:</p>
+<pre><code class="language-py">color_preferences = [
+    ("Jaeyun", "blue"),
+    ("Paola", "blue"),
+    ("Nayra", "violet"),
+    ("Julia", "green"),
+    ("Mayu", "blue"),
+    ("Jack", "pink"),
+    ("Ximeng", "green"),
+    ("Shreya", "red"),
+    ("Kareem", "blue"),
+]
+
+unique_colors = set([color for _,color in color_preferences])
+
+for color in unique_colors:
+    names = [name for name, color_pref in color_preferences if color_pref == color]
+    print(f"These people like {color}: {names}")
+</code></pre>
+<p>In order to go from the <code>color_preferences</code> list to the names of people with
+each color preference, the code above repeatedly loops through <code>color_preferences</code>
+for each color. While this does not pose a big problem for a small list of
+<code>color_preferences</code>, if the list grew to hundreds of thousands or millions of
+people, this would start to pose a greater issue.</p>
+<div class="question"><b>Check Yourself:</b><p>What kind of data structure would allow us to more efficiently display
+people's color preferences?</p>
+<details class="fh-response"><summary>Show/Hide</summary><div>In this case, a dictionary mapping a color to a list of people who prefer that
+color will do the trick:
+<pre><code class="language-py">color_preferences = [
+    ("Jaeyun", "blue"),
+    ("Paola", "blue"),
+    ("Nayra", "violet"),
+    ("Julia", "green"),
+    ("Mayu", "blue"),
+    ("Jack", "pink"),
+    ("Ximeng", "green"),
+    ("Shreya", "red"),
+    ("Kareem", "blue"),
+]
+
+color_preference_dict = {}
+
+for name, color in color_preferences:
+    if color not in color_preference_dict:
+        color_preference_dict[color] = []
+    color_preference_dict[color].append(name)
+
+for color in color_preference_dict:
+    print(f"These people like {color}: {color_preference_dict[color]}")
+</code></pre>
+<p>Adding additional computation to store the color preferences in a <code>dict</code>
+eliminates all but one iteration through the original <code>color_preferences</code> list.</p></div></details>
+<p><span id="queue_checkyourself_9"></span></p></div>
+<h4 class="cs_section_title">3.2.2) Expensive Data Transformation<a class="cs_permalink" href="#_expensive_data_transformation">§</a></h4>
+<ul>
+<li><strong>Definition</strong>:
+The amount of time taken to create a data structure is significantly greater
+than the amount of time saved by using this new structure.</li>
+</ul>
+<p>There is a tradeoff between time spent transforming data and the time spent
+interacting with data. As shown in the previous section, effective data
+transformations may take some extra initial computation, but can greatly
+improve the overall efficiency of a program, especially when common operations
+will be repeated many times. In some cases, however, the
+time taken to transform data outweighs the efficiency gains from the transformation.</p>
+<p>The code below precomputes the positive factors of a million integers.
+In cases where these factors were used many times, this could be useful, but in
+this case, where a human is entering in the input manually, it is likely that
+precomputing a million answers will lead to a lot of wasted computation.</p>
+<pre><code class="language-py">def get_positive_factors(x):
+    factors = set()
+    for num in range(1, int(x ** 0.5) + 1):
+        if x % num == 0:
+            factors.add(num)
+            factors.add(x // num)
+    return factors
+
+factor_map = {num : get_positive_factors(num) for num in range(1, 1_000_001)}
+
+while True:
+    try:
+        x = int(input("Enter a positive integer between 1 and 1,000,000: "))
+    except ValueError:
+        break
+
+    if not 1 &lt;= x &lt;= 1_000_000:
+        print("The integer must be between 1 and 1,000,000 \n")
+        continue
+    print(f"The factors of {x} are: {', '.join(str(num) for num in factor_map[x])}\n")
+
+</code></pre>
+<div class="question"><b>Check Yourself:</b><p>How would you restructure the code to avoid the expensive data transformation?</p>
+<details class="fh-response"><summary>Show/Hide</summary><div>One way to fix this is to compute and cache the factors only as needed as shown
+in this code:
+<pre><code class="language-py">def get_positive_factors(x):
+    factors = set()
+    for num in range(1, int(x ** 0.5) + 1):
+        if x % num == 0:
+            factors.add(num)
+            factors.add(x // num)
+    return factors
+
+factor_map = {}
+
+while True:
+    try:
+        x = int(input("Enter a positive integer between 1 and 1,000,000: "))
+    except ValueError:
+        break
+
+    if not 1 &lt;= x &lt;= 1_000_000:
+        print("The integer must be between 1 and 1,000,000 \n")
+        continue
+    if x not in factor_map:
+        factor_map[x] = get_positive_factors(x)
+    print(f"The factors of {x} are: {', '.join(str(num) for num in factor_map[x])}\n")
+</code></pre>
+<p>Notice that we are still using <code>factor_map</code> as a <a href="#_failing_to_cache">cache</a>, to avoid recomputing the factors of a number we've already seen.  But getting rid of <code>factor_map</code> and computing the factors each time a number is
+entered would also work, assuming that a human user isn't likely to ask for the same
+numbers over and over again.</p></div></details>
+<p><span id="queue_checkyourself_10"></span></p></div>
+<p>If you are unsure whether a data transformation is too expensive,
+you can use <code>time.time()</code> to determine how long the
+transformation takes and how long the actual operation takes.</p>
+<h3 class="cs_section_title">3.3) Suboptimal Algorithm Design<a class="cs_permalink" href="#_suboptimal_algorithm_design">§</a></h3>
+<p>Different solutions to the same problem may be appropriate for different contexts.
+As mentioned earlier, a slow sorting algorithm may work well for
+small cases, but more efficient sorting algorithms become necessary as the data size
+scales up. Whereas superfluous computations tend to be low-level performance bugs
+that can be solved with small adjustments to existing code, suboptimal algorithm
+design may require making more substantial changes to the code as a result of
+changing the higher-level algorithm.</p>
+<p>The first three subcategories of suboptimal algorithm design can be fixed
+with algorithm optimizations or more effective use of problem constraints.
+The last subcategory is more language specific: reimplementing builtins
+reduces performance for Python programs and may result in
+slowdowns in other languages as well, depending on their implementation.</p>
+<h4 class="cs_section_title">3.3.1) Solving Irrelevant Subproblems<a class="cs_permalink" href="#_solving_irrelevant_subproblems">§</a></h4>
+<ul>
+<li><strong>Definition</strong>:
+A brute-force approach involving solving unnecessary subproblems before
+checking constraints.</li>
+</ul>
+<p>Consider the <code>get_valid_moves</code> function that finds the <code>valid_moves</code> from
+a <code>current_loc</code>, avoiding obstacles.</p>
+<pre><code class="language-py">def get_all_locations(board):
+    for r in range(board["rows"]):
+        for c in range(board["cols"]):
+            yield (r, c)
+
+def get_valid_moves(board, current_loc):
+    """
+    Gets valid_moves from current_loc
+    A valid move must be in bounds and adjacent horizontally
+    or vertically to the current_loc and not be on an obstacle
+
+    inputs:
+
+    board = {
+        "rows" : 5,
+        "cols" : 6,
+        "obstacles" : {(0, 0), (3, 0), (2, 5)}, # (row, col)
+    }
+    current_loc = (1, 5)
+
+    output: {(1, 4), (0, 5)}
+    """
+    valid_moves = set()
+    for r, c in get_all_locations(board):
+        if (r, c) in board["obstacles"]:
+            continue
+        # move must be directly above or to the side of current_loc
+        distance = abs(r - current_loc[0]) + abs(c - current_loc[1])
+        if distance == 1:
+            valid_moves.add((r, c))
+    return valid_moves
+</code></pre>
+<p>In the code above, generating and looping through all the locations before
+checking the constraint of the move being directly adjacent to the
+<code>current_loc</code> is an example of unnecessary brute force. The moves that are not
+directly adjacent horizontally or vertically to <code>current_loc</code> do not need to be
+explored at all, so generating and checking each of these distant locations is
+irrelevant.</p>
+<div class="question"><b>Check Yourself:</b><p>How would you refactor <code>get_valid_moves</code>?</p>
+<details class="fh-response"><summary>Show/Hide</summary><div><p>The approach shown here uses the constraint that <code>valid_moves</code> must be directly
+adjacent to the <code>current_loc</code> in order to only explore viable neighboring moves.</p>
+<pre><code class="language-py">def get_valid_moves(board, current_loc):
+    valid_moves = set()
+
+    for row_delta, col_delta in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        r = current_loc[0] + row_delta
+        c = current_loc[1] + col_delta
+        if not ( 0 &lt;= r &lt; board["rows"] ):
+            continue
+        if not ( 0 &lt;= c &lt; board["cols"] ):
+            continue
+        move = (r,c)
+        if move in board["obstacles"]:
+            continue
+        valid_moves.add(move)
+
+    return valid_moves
+</code></pre>
+</div></details>
+<p><span id="queue_checkyourself_11"></span></p></div>
+
+<p>However, the utility of writing brute force approaches to problem solving should
+not be fully discounted. It is often helpful to write a correct solution to a
+problem (even if it is slow) before figuring out a more efficient solution as
+needed. Sometimes, this means writing a preliminary brute force approach and
+then applying problem constraints to a faster future version.</p>
+<h4 class="cs_section_title">3.3.2) Misordering Subproblems<a class="cs_permalink" href="#_misordering_subproblems">§</a></h4>
+<ul>
+<li><strong>Definition</strong>:
+Failing to explore subproblems according to a valid heuristic, when doing
+so would lead to performance gains.</li>
+</ul>
+<p>Typically, a <a href="https://en.wikipedia.org/wiki/Heuristic_(computer_science)" rel="noreferrer">heuristic</a>
+technique involves a ranking of items to explore, such that items which are more
+likely to lead to a solution are ranked higher, and explored first. For example,
+the popular word game <a href="https://en.wikipedia.org/wiki/Wordle" rel="noreferrer">Wordle</a> involves
+guessing a five-letter word in as few guesses as possible. Each time you guess
+a word, you gain information about which letters are correct, which letters are
+in the word but in the wrong location, and which letters are incorrect. A good
+heuristic to help solve the subproblem of unknown letters within the word might
+involve selecting a word that has distinct letters that haven't been used in
+previous guesses but are commonly found in five-letter words. For example,
+a word like "raise" may be a good first guess because it contains five distinct
+common letters, while "esses" may be less wise because it contains only two
+distinct letters.</p>
+<p>More concretely, in the following example, suppose <code>shortest_to_longest</code> is a list of the words
+found in Mary Shelley's <em>Frankenstein</em> sorted in ascending order by length. The
+goal of the code is to identify the longest word in <em>Frankenstein</em> starting with
+the letter 'z'.</p>
+<pre><code class="language-py"># explore words from shortest to longest by length
+for word in shortest_to_longest:
+    if word[0] == "z":
+        longest_z_word = word
+
+print(longest_z_word)
+</code></pre>
+<p>This code has the subproblem of finding the words in the book that start with
+the desired letter "z". However, exploring the words from shortest to longest
+means we are exploring some of the least likely words first. If instead we used
+a heuristic like exploring the longest words first, we could
+potentially avoid looking through all the words, because the first word found
+starting with 'z' would also be the longest word starting with 'z'.</p>
+<pre><code class="language-py"># explore words from longest to shortest by length
+for word in reversed(shortest_to_longest):
+    if word[0] == "z":
+        longest_z_word = word
+        break
+
+print(longest_z_word)
+</code></pre>
+<p>However, if there are no words starting with 'z' in all of <em>Frankenstein</em>, both
+solutions would have to check all the words. (This is not the case;
+<em>Frankenstein</em> uses the word "zeal" four times.) While iterating through words
+from longest to shortest will not lead to performance gains for all books or
+individual letters, for most general cases, this change will significantly
+improve efficiency.</p>
+<h4 class="cs_section_title">3.3.3) Repeatedly Solving Subproblems<a class="cs_permalink" href="#_repeatedly_solving_subproblems">§</a></h4>
+<ul>
+<li><strong>Definition</strong>:
+Re-exploring parts of the problem space.</li>
+</ul>
+<p>Consider the problem of finding all the pairwise sums of numbers in a list called <code>nums</code>:</p>
+<pre><code class="language-py">all_pairwise_sums = set()
+
+for num1 in nums:
+    for num2 in nums:
+        all_pairwise_sums.add(num1 + num2)
+</code></pre>
+<p>This code is doing about twice as much work as it has to, because addition is commutative.
+Suppose that <code>nums = [1, 2, 4, 7, 13]</code>. Then, the code above will add both <code>2 + 13</code>
+and <code>13 + 2</code> to <code>all_pairwise_sums</code>. By adjusting the index of the first
+<code>num2</code> element, this duplicate computation can be eliminated:</p>
+<pre><code class="language-py">all_pairwise_sums = set()
+
+for i in range(len(nums)):
+    for j in range(i, len(nums)):
+        all_pairwise_sums.add(nums[i] + nums[j])
+</code></pre>
+<p>However, sometimes we need to keep track of which subproblems we have solved in
+order to avoid re-solving them. This is the purpose of using a visited set, as
+discussed in the <a href="https://py.mit.edu/fall24/readings/flood_fill" rel="noreferrer">Flood Fill reading</a>.
+Later on, the <a href="https://py.mit.edu/fall24/readings/functional_programming#_memoization" rel="noreferrer">Functional Programming</a>
+reading discusses the concept of <a href="https://en.wikipedia.org/wiki/Memoization" rel="noreferrer">memoization</a>,
+which is when a function caches the answers to inputs to avoid re-computing the
+answer when it comes across an input it has seen previously. For the purposes
+of 6.101, memoization is a useful technique but is not emphasized in the labs.</p>
+<h4 class="cs_section_title">3.3.4) Reimplementing Builtins<a class="cs_permalink" href="#_reimplementing_builtins">§</a></h4>
+<ul>
+<li><strong>Definition</strong>:
+Implementing an algorithm instead of using a more efficient builtin.</li>
+</ul>
+<p>Because CPython, the default Python interpreter, implements Python builtin
+functions such as <code>sum</code> or <code>max</code> in the C language (which is much faster),
+using builtins rather than reimplementing equivalent functionality in Python
+usually leads to faster code.</p>
+<p>The code below finds the maximum value in a list of numbers.</p>
+<pre><code class="language-py">
+def max_num(nums):
+    if not nums:
+        raise ValueError("nums argument is empty")
+
+    best = nums[0]
+    for num in nums:
+        if num &gt; best:
+            best = num
+    return best
+
+</code></pre>
+<p>The <code>max_num</code> function has nearly identical behavior to the builtin <code>max</code>
+function. Using the Python <code>time</code> module, the time difference between the
+builtin and reimplemented <code>max</code> function can be seen.</p>
+<pre><code class="language-py">from random import randint
+import time
+
+nums = [randint(1, 1000) for _ in range(1000)]
+
+def max_num(nums):
+    if not nums:
+        raise ValueError("max_num() nums argument is empty")
+
+    best = nums[0]
+    for num in nums:
+        if num &gt; best:
+            best = num
+    return best
+
+start_time = time.time()
+
+for i in range(100_000):
+    x = max_num(nums)
+
+end_time = time.time()
+total_time_reimplemented = end_time - start_time
+print(f"{total_time_reimplemented=}")
+
+start_time = time.time()
+
+for i in range(100_000):
+    x = max(nums)
+
+end_time = time.time()
+total_time_builtin = end_time - start_time
+print(f"{total_time_builtin=}")
+</code></pre>
+<p>Running the code above produces the following:</p>
+<pre><code class="nohighlight">total_time_reimplemented=2.5645499229431152
+total_time_builtin=0.8306694030761719
+</code></pre>
+
+<p>Reimplementing builtins can be a great way to learn how to program, but if
+efficiency is important for the task at hand, using builtins is the way to go.</p>
+<h2 class="cs_section_title">4)  Conclusion <a class="cs_permalink" href="#_conclusion">§</a></h2>
+<p>This reading has described a general process for finding and fixing performance
+bugs and described some causes and cures to some of the most common performance bugs
+that the 6.101 course staff have observed in student code across three general
+categories of superfluous computation, suboptimal data structure, and
+suboptimal algorithm design. Being aware of these categories will aid you as you
+systematically debug performance issues both in 6.101 and in future programs.<a href="#catsoop_footnote_2"><sup>2</sup></a></p>
+
+<div id="cs_footnotes"><br/> <hr/><b>Footnotes</b><p><sup>1</sup>However, 6.121 (Introduction to Algorithms) and other theory courses
+cover this topic in much more detail! <a href="#catsoop_footnote_ref_1"><span class="noprint">(click to return to text)</span></a></p><p><sup>2</sup>For those interested in learning more about efficiency,
+6.106 Performance Engineering provides an in depth journey into the rabbit hole
+of speeding up code. <a href="#catsoop_footnote_ref_2"><span class="noprint">(click to return to text)</span></a></p></div>
+</div>
+</div>

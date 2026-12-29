@@ -1,0 +1,81 @@
+<center><h1 class="cs_content_header">Python Container Types</h1></center>
+<div><div>
+<center></center>
+<p>"linear" means the operation get proportionally slower as the container grows<br/>
+"constant" means the operation takes roughly the same amount of time regardless of the size of the container<br/>
+"<a href="/fall26/readings/flood_fill#_using_the_right_data_structure">hashable</a>" means having a hash function whose output will not change over time (and hence can be used safely as a set element or dictionary key)</p>
+<table id="collections">
+<thead>
+<tr>
+<th>Type</th>
+<th>Can contain</th>
+<th>Ordered?</th>
+<th>Mutable?</th>
+<th>Hashable?</th>
+<th><code>x[...]</code><br/>Subscripting</th>
+<th>Adding<br/>elements</th>
+<th>Removing<br/>elements</th>
+<th><code>y in x</code><br/>Membership test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th id="list"><a href="https://docs.python.org/3/library/stdtypes.html#lists" rel="noreferrer">list</a></th>
+<td>anything</td>
+<td>yes</td>
+<td>yes</td>
+<td>no</td>
+<td>constant</td>
+<td>constant at end<br/> (<code>append</code>),<br/>linear elsewhere</td>
+<td>constant at end,<br/>linear elesewhere</td>
+<td>linear</td>
+</tr>
+<tr>
+<th id="tuple"><a href="https://docs.python.org/3/library/stdtypes.html#tuples" rel="noreferrer">tuple</a></th>
+<td>anything</td>
+<td>yes</td>
+<td>no</td>
+<td>if everything<br/>inside is<br/>hashable</td>
+<td>constant</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>linear</td>
+</tr>
+<tr>
+<th id="set"><a href="https://docs.python.org/3/library/stdtypes.html#set-types-set-frozenset" rel="noreferrer">set</a></th>
+<td>hashable<br/>things</td>
+<td>no</td>
+<td>yes</td>
+<td>no</td>
+<td>N/A</td>
+<td>constant</td>
+<td>constant</td>
+<td>constant</td>
+</tr>
+<tr>
+<th id="frozenset"><a href="https://docs.python.org/3/library/stdtypes.html#set-types-set-frozenset" rel="noreferrer">frozenset</a></th>
+<td>hashable<br/>things</td>
+<td>no</td>
+<td>no</td>
+<td>yes</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>constant</td>
+</tr>
+<tr>
+<th id="dict"><a href="https://docs.python.org/3/library/stdtypes.html#mapping-types-dict" rel="noreferrer">dict</a></th>
+<td>hashable keys,<br/>any values</td>
+<td><a href="https://docs.python.org/3/library/stdtypes.html#:~:text=Dictionaries%20preserve%20insertion%20order." rel="noreferrer">insertion<br/>order</a></td>
+<td>yes</td>
+<td>no</td>
+<td>constant</td>
+<td>constant</td>
+<td>constant</td>
+<td>constant for keys</td>
+</tr>
+</tbody>
+</table>
+<div id="cs_footnotes"></div>
+</div>
+</div>

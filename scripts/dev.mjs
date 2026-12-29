@@ -1,0 +1,18 @@
+/* Local server: npm run dev, then open the printed address. Progress is not stored. */
+import http from "node:http";
+import {adapt} from "../api/firehose.js";
+
+const env = {
+  FIREHOSE_INVITE_CODE: "local-development-code",
+  FIREHOSE_SESSION_SIGNING_KEY: "local-development-signing-key-000000",
+  ...process.env,
+};
+const port = Number(process.env.PORT || 3000);
+http.createServer(async (req, res) => {
+  const reply = await adapt(req, env, null);
+  res.statusCode = reply.status;
+  for (const [name, value] of reply.headers) if (name !== "set-cookie") res.setHeader(name, value);
+  const cookies = reply.headers.getSetCookie();
+  if (cookies.length) res.setHeader("set-cookie", cookies);
+  res.end(Buffer.from(await reply.arrayBuffer()));
+}).listen(port, "127.0.0.1", () => console.log(`http://localhost:${port}  invitation code: ${env.FIREHOSE_INVITE_CODE}`));

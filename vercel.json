@@ -1,1 +1,16 @@
-{"version":2,"framework":null,"routes":[{"src":"/(.*)","dest":"/api/firehose?__fh_path=$1"}],"functions":{"api/firehose.js":{"maxDuration":30}}}
+{
+  "version": 2,
+  "framework": null,
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "/api/firehose?__fh_path=$1"
+    }
+  ],
+  "functions": {
+    "api/firehose.js": {
+      "maxDuration": 30,
+      "includeFiles": "content/**"
+    }
+  }
+}

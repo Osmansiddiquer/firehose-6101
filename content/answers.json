@@ -1,0 +1,924 @@
+{
+ "backtracking/bfs_dfs": {
+  "type": "choice",
+  "explain": "Items are added to the end with `append` and removed from the end with `pop()`, so the newest is always considered first.",
+  "values": [
+   "0"
+  ]
+ },
+ "backtracking/failure_base_case_return": {
+  "type": "text",
+  "answers": [
+   "None"
+  ],
+  "explain": "The docstring says to return `None` when no mixtape works, and running out of songs with time left to fill is exactly that case."
+ },
+ "backtracking/first_error_decoding": {
+  "type": "choice",
+  "explain": "Each recursive call removes a song. No set of songs adds up to 1000, so eventually none are left, and index 0 of an empty list does not exist.",
+  "values": [
+   "2"
+  ]
+ },
+ "backtracking/so_far_return": {
+  "type": "text",
+  "answers": [
+   "so_far",
+   "set(so_far)"
+  ],
+  "explain": "When the remaining duration reaches 0, the songs gathered so far are the answer."
+ },
+ "backtracking/sudoku_helpers": {
+  "type": "code",
+  "solution": "def values_in_row(board, r):\n    return {val for val in board[r] if val != 0}\n\ndef values_in_column(board, c):\n    return {row[c] for row in board if row[c] != 0}\n\ndef values_in_subgrid(board, sr, sc):\n    return {\n        board[r][c]\n        for r in range(sr * 3, sr * 3 + 3)\n        for c in range(sc * 3, sc * 3 + 3)\n        if board[r][c] != 0\n    }",
+  "explain": "Subgrid (sr, sc) starts at row `3 * sr` and column `3 * sc`. Sets suit this job, since we only need to ask whether a number is present."
+ },
+ "backtracking/truthiness_bug": {
+  "type": "choice",
+  "explain": "The successful base case returns `set()`, and an empty set counts as false. The code mistakes success for failure and returns `None`. Test `recursive_result is not None` instead.",
+  "values": [
+   "1"
+  ]
+ },
+ "classes/calling_error": {
+  "type": "choice",
+  "explain": "`magnitude` is now stored inside the class. The global frame has no such name, and looking up a variable never searches classes.",
+  "values": [
+   "2"
+  ]
+ },
+ "classes/empty_linked_list": {
+  "type": "choice",
+  "explain": "`LinkedList()` is an error because `element` is required. The next two make one-node lists. `None` is not a LinkedList at all. With this design, every instance holds at least one element.",
+  "values": [
+   "4"
+  ]
+ },
+ "classes/example_linkedlist": {
+  "type": "expr",
+  "solution": "LinkedList(9, LinkedList(7, LinkedList(8)))",
+  "explain": "Three elements need three nodes. The last one leaves out `next_node`, which defaults to `None`."
+ },
+ "classes/get_iterative_bugs": {
+  "type": "choice",
+  "explain": "Assigning to `self` only rebinds a local name in this call's frame. The list, and the global `x`, are unchanged. (An index that is too large would be a different story.)",
+  "values": [
+   "0"
+  ]
+ },
+ "classes/how_call_magnitude": {
+  "type": "choice",
+  "explain": "`magnitude` is a name in the global frame that takes one argument. It is not stored in the class or the instance, so the dotted forms fail.",
+  "values": [
+   "1"
+  ]
+ },
+ "classes/ll_count_nodes": {
+  "type": "text",
+  "answers": [
+   "4"
+  ],
+  "explain": "There is one node per element."
+ },
+ "classes/q000000": {
+  "type": "choice",
+  "explain": "Without the dot this is an ordinary assignment, so it binds the name `y` in the global frame and leaves the instance alone.",
+  "values": [
+   "2"
+  ]
+ },
+ "classes/set_recursive_bugs": {
+  "type": "choice",
+  "explain": "The element is set, but nothing stops the method there. It carries on to index -1, -2 and so on until it runs off the end and raises the IndexError. Adding `return` after the assignment fixes it.",
+  "values": [
+   "0",
+   "2"
+  ]
+ },
+ "classes/vector_3_example": {
+  "type": "choice",
+  "explain": "Look up `v` in the frame, then `x` inside that instance. There is no name `x` in the global frame, and the instance has no attribute called `v`.",
+  "values": [
+   "2"
+  ]
+ },
+ "environment_model/append_a": {
+  "type": "text",
+  "answers": [
+   "[1, 2, 4]",
+   "[1,2,4]"
+  ],
+  "explain": "`a` and `b` name the same list, and `b += [4]` changes that list in place."
+ },
+ "environment_model/append_aliases": {
+  "type": "choice",
+  "explain": "`b = a` makes two names for one list, and `b += [4]` changes that list in place. `c` names a new list built by `+`.",
+  "values": [
+   "0",
+   "1"
+  ]
+ },
+ "environment_model/append_b": {
+  "type": "text",
+  "answers": [
+   "[1, 2, 4]",
+   "[1,2,4]"
+  ],
+  "explain": "`+=` on a list extends the existing list."
+ },
+ "environment_model/append_c": {
+  "type": "text",
+  "answers": [
+   "[1, 2, 3]",
+   "[1,2,3]"
+  ],
+  "explain": "`b + [3]` built a new list before the 4 was added, so `c` is unaffected."
+ },
+ "environment_model/diagram1": {
+  "type": "choice",
+  "explain": "Python evaluates `x`, follows its arrow to the 308 object, and points `y` at that same object. Names refer to objects, never to other names, and no copy is made.",
+  "values": [
+   "0"
+  ]
+ },
+ "environment_model/diagram_multiple_308": {
+  "type": "text",
+  "answers": [
+   "2"
+  ],
+  "explain": "Under our rules, evaluating the literal `308` creates a new object each time, so `x` and `y` would point to two different objects with equal values. (Python sometimes reuses small or repeated constants behind the scenes. Because ints are immutable, that never changes what a program prints.)"
+ },
+ "environment_model/q000000": {
+  "type": "text",
+  "answers": [
+   "[342, 302, 303, 304]\n[342, 302, 303, 304]"
+  ],
+  "explain": "`x` and `y` name the same list, so changing it through `x` is visible through `y`."
+ },
+ "environment_model/q000001": {
+  "type": "text",
+  "answers": [
+   "1"
+  ],
+  "explain": "Only the list display on line 1 makes a list. `y = x` adds a second name for it."
+ },
+ "environment_model/q000002": {
+  "type": "text",
+  "answers": [
+   "[304, 302, 303]\n[[304, 302, 303], [304, 302, 303], [304, 302, 303]]"
+  ],
+  "explain": "All three slots of `b` refer to the list `a`. Changing that one list shows up in every slot."
+ },
+ "environment_model/q000003": {
+  "type": "text",
+  "answers": [
+   "2"
+  ],
+  "explain": "One list for `a` and one for `b`. The three entries of `b` are references to the first list, not copies."
+ },
+ "environment_model/q000004": {
+  "type": "text",
+  "answers": [
+   "[8, 7, 6, 5]",
+   "[8,7,6,5]"
+  ],
+  "explain": "Slices include the start index and stop just before the end index: positions 1, 2, 3 and 4."
+ },
+ "environment_model/q000005": {
+  "type": "text",
+  "answers": [
+   "[9, 8, 7, 6, 5]",
+   "[9,8,7,6,5]"
+  ],
+  "explain": "Leaving out the start means \"from the beginning\", so this is positions 0 to 4."
+ },
+ "environment_model/q000006": {
+  "type": "text",
+  "answers": [
+   "[9, 8, 7, 6, 5]",
+   "[9,8,7,6,5]"
+  ],
+  "explain": "`-3` counts from the end. The slice keeps everything except the last three elements."
+ },
+ "environment_model/q000007": {
+  "type": "text",
+  "answers": [
+   "[4, 3, 2]",
+   "[4,3,2]"
+  ],
+  "explain": "Leaving out the end means \"to the end\", so this is position 5 onward."
+ },
+ "environment_model/q000008": {
+  "type": "text",
+  "answers": [
+   "[4, 3, 2]",
+   "[4,3,2]"
+  ],
+  "explain": "This starts three elements from the end and runs to the end."
+ },
+ "environment_model/q000009": {
+  "type": "text",
+  "answers": [
+   "2"
+  ],
+  "explain": "The 8 sits at index 2 afterward, and `insert(N, val)` puts `val` at index N."
+ },
+ "environment_model/q000010": {
+  "type": "choice",
+  "explain": "`extend` adds each element of its argument separately. `append` would have added the list itself as one element.",
+  "values": [
+   "1"
+  ]
+ },
+ "environment_model/q000011": {
+  "type": "text",
+  "answers": [
+   "[1, 2, 3, [4, 5]]",
+   "[1,2,3,[4,5]]"
+  ],
+  "explain": "`append` adds its argument as a single element, so the list `[4, 5]` becomes the last item."
+ },
+ "environment_model/q000012": {
+  "type": "text",
+  "answers": [
+   "3"
+  ],
+  "explain": "The 9 disappeared, and it was at index 3. `pop` takes an index."
+ },
+ "environment_model/q000013": {
+  "type": "text",
+  "answers": [
+   "7"
+  ],
+  "explain": "The 7 disappeared. Unlike `pop`, `remove` takes the value to remove."
+ },
+ "environment_model/q000014": {
+  "type": "text",
+  "answers": [
+   "[1, 2, 4, 5, 4, 3, 2, 1]",
+   "[1,2,4,5,4,3,2,1]"
+  ],
+  "explain": "`remove` deletes only the first matching value; the later 3 stays."
+ },
+ "environment_model/q000015": {
+  "type": "code",
+  "solution": "b = [311]\na = [307, [308], [309, 310], b, [b]]",
+  "explain": "The list holding 311 must be created once and referred to three times: by `b`, by the fourth slot of `a`, and by the one-element list in the last slot."
+ },
+ "environment_model/q000016": {
+  "type": "code",
+  "solution": "shared = [4, 5]\nc = [0, 1, shared]\nd = [2, 3, c, shared]\nc.append(d)",
+  "explain": "The two lists refer to each other, so neither can be written out in full in one step. Build one, then add the missing reference by mutation."
+ },
+ "environment_model/q000017": {
+  "type": "text",
+  "answers": [
+   "acdeghi"
+  ],
+  "explain": "The comma makes the tuple, not the parentheses. `b` and `f` are plain floats; the empty tuple `()` is the one case with no comma."
+ },
+ "environment_model/q000018": {
+  "type": "choice",
+  "explain": "Tuples cannot be changed, so assigning to `x[1]` or `x[2]` fails, and tuples have no `append` or `extend`. But `x[1]` refers to a list, and that list can still change. `y = x` only rebinds a name.",
+  "values": [
+   "1",
+   "6"
+  ]
+ },
+ "environment_model/scoping1": {
+  "type": "choice",
+  "explain": "It prints 16 five times. Each function looks up `i` when it is called, not when it is defined. By the time the second loop calls them, `i` is 4, so every call computes 12 + 4. This reading and the next build up the rules that explain why.",
+  "values": [
+   "5"
+  ]
+ },
+ "flood_fill/code_bug_line": {
+  "type": "text",
+  "answers": [
+   "14"
+  ],
+  "explain": "Line 14 starts the agenda off empty. The plan was to begin with the pixel that was clicked, so it should be `to_color = [location]`."
+ },
+ "flood_fill/ff_code_assessment": {
+  "type": "choice",
+  "explain": "`to_color` starts out empty, so the loop body never runs and nothing is colored. That also hides the misspelled name `neighor` further down: Python only discovers it when that line runs.",
+  "values": [
+   "3"
+  ]
+ },
+ "flood_fill/ff_helpers": {
+  "type": "code",
+  "solution": "def get_width(image):\n    return image[\"width\"]\n\ndef get_height(image):\n    return image[\"height\"]\n\ndef get_pixel(image, row, col):\n    return image[\"pixels\"][row * image[\"width\"] + col]\n\ndef set_pixel(image, row, col, color):\n    image[\"pixels\"][row * image[\"width\"] + col] = color",
+  "explain": "Pixels are stored row by row, so skipping `row` full rows and then `col` more pixels lands on the right spot. The index can be computed directly, so the work should not depend on the size of the image."
+ },
+ "flood_fill/hashability": {
+  "type": "choice",
+  "explain": "Everything in a set must be hashable. Lists are not, and a tuple is hashable only if everything inside it is, so `([1], [2])` fails.",
+  "values": [
+   "0",
+   "1",
+   "3"
+  ]
+ },
+ "flood_fill/input_height_and_width": {
+  "type": "text",
+  "answers": [
+   "(100,100)",
+   "(100, 100)"
+  ],
+  "explain": "The picture has 100 rows and 100 columns, so 10,000 pixels in all."
+ },
+ "flood_fill/listcomp1": {
+  "type": "expr",
+  "solution": "[-val for val in x if val < 0]",
+  "explain": "The appended expression goes first, then the loop, then the condition that filters."
+ },
+ "flood_fill/listcomp2": {
+  "type": "expr",
+  "solution": "[num ** 2 for num in y]",
+  "explain": "One output per element of `y`, with no condition."
+ },
+ "flood_fill/multiplechoice_speed_check": {
+  "type": "choice",
+  "explain": "The new code checks `visited` but never adds to it, so it still puts the same pixels on the agenda many times. Add `visited.append(neighbor)` right after `to_color.append(neighbor)`. Then each pixel is handled once.",
+  "values": [
+   "4"
+  ]
+ },
+ "flood_fill/zip1": {
+  "type": "choice",
+  "explain": "`zip` stops as soon as any input runs out. If a mismatch would be a bug, `zip(a, b, strict=True)` raises an exception instead.",
+  "values": [
+   "1"
+  ]
+ },
+ "flood_fill/zip2": {
+  "type": "choice",
+  "explain": "`zip` takes any number of inputs, and each tuple gets one element from every input.",
+  "values": [
+   "2"
+  ]
+ },
+ "functional_programming/all_caps_list": {
+  "type": "choice",
+  "explain": "The base case returns a string where a list is needed, so the step above it tries to add a list and a string. It should return `[words[0].upper()]`. An empty list also fails, as the recursion never reaches a length of 1.",
+  "values": [
+   "2"
+  ]
+ },
+ "functional_programming/counter": {
+  "type": "choice",
+  "explain": "Assigning to `tally` anywhere in `increment` makes it local to that function, so `tally += 1` tries to read a local name with no value yet. That is an UnboundLocalError.",
+  "values": [
+   "2"
+  ]
+ },
+ "functional_programming/fib_local_cache": {
+  "type": "choice",
+  "explain": "A new, empty cache is made on every outside call, so nothing learned in one call helps the next. Each single call is still fast.",
+  "values": [
+   "1"
+  ]
+ },
+ "functional_programming/fib_num_94": {
+  "type": "text",
+  "answers": [
+   "13"
+  ],
+  "explain": "fib(99) and fib(98) are each called once and twice, and each level adds the two counts above it: 1, 1, 2, 3, 5, 8, 13. The counts are Fibonacci numbers themselves."
+ },
+ "functional_programming/repeat_n_times": {
+  "type": "choice",
+  "explain": "It calls `func` with 20, 19, down to 1, while the loop counts 0, 1, up to 19.",
+  "values": [
+   "3"
+  ]
+ },
+ "functions/q000000": {
+  "type": "choice",
+  "explain": "A frame's parent is the frame where the function was defined. Where it was called from, and what name was used, do not matter.",
+  "values": [
+   "1"
+  ]
+ },
+ "functions/q000001": {
+  "type": "text",
+  "answers": [
+   "500"
+  ],
+  "explain": "`x` is bound to 500 in the global frame, and calling `foo` does not change it."
+ },
+ "functions/q000002": {
+  "type": "text",
+  "answers": [
+   "807"
+  ],
+  "explain": "Inside `foo`, `y` is 307, and `x` is found in the enclosing global frame: 500 + 307."
+ },
+ "functions/q000003": {
+  "type": "text",
+  "answers": [
+   "500"
+  ],
+  "explain": "`x = 1000` inside `bar` binds a local name in the frame for that call. The global `x` is untouched."
+ },
+ "functions/q000004": {
+  "type": "text",
+  "answers": [
+   "808"
+  ],
+  "explain": "`foo` was defined in the global frame, so its `x` is the global 500, not the 1000 local to `bar`: 500 + 308."
+ },
+ "functions/q000005": {
+  "type": "choice",
+  "explain": "Line 5 runs before `foo` is first called. `foo` looks up `x` each time it is called, so it now finds 2000: `z` becomes 2307 and `w` becomes 2308. The printed `x` is 2000. `foo` is still the same function.",
+  "values": [
+   "0",
+   "1",
+   "3"
+  ]
+ },
+ "functions/q000006": {
+  "type": "choice",
+  "explain": "`double` evaluates to a function object, and `myfunc` is made to refer to that same object. Nothing is called or copied.",
+  "values": [
+   "0"
+  ]
+ },
+ "functions/q000007": {
+  "type": "text",
+  "answers": [
+   "42"
+  ],
+  "explain": "`myfunc` and `double` name the same function, so this is 2 * 21."
+ },
+ "functions/q000008": {
+  "type": "code",
+  "solution": "def double(x):\n    return 2 * x\n\ndef myfunc(x):\n    return 2 * x",
+  "explain": "Each `def` creates a new function object, so a second `def` is needed to get two separate functions with the same body."
+ },
+ "functions/q000009": {
+  "type": "choice",
+  "explain": "Calling the function with 2 returns 4, an int.",
+  "values": [
+   "0"
+  ]
+ },
+ "functions/q000010": {
+  "type": "choice",
+  "explain": "`foo` is another name for `square`, and 0.7 * 0.7 is a float.",
+  "values": [
+   "1"
+  ]
+ },
+ "functions/q000011": {
+  "type": "choice",
+  "explain": "Without parentheses nothing is called; `foo` refers to the function itself.",
+  "values": [
+   "4"
+  ]
+ },
+ "functions/q000012": {
+  "type": "choice",
+  "explain": "`x` is a list whose two elements are functions.",
+  "values": [
+   "2"
+  ]
+ },
+ "functions/q000013": {
+  "type": "choice",
+  "explain": "`foo` is a function, and functions cannot be indexed. This is a TypeError.",
+  "values": [
+   "5"
+  ]
+ },
+ "functions/q000014": {
+  "type": "choice",
+  "explain": "The first element of the list is the function itself.",
+  "values": [
+   "4"
+  ]
+ },
+ "functions/q000015": {
+  "type": "choice",
+  "explain": "`square` needs one argument, so calling it with none is a TypeError.",
+  "values": [
+   "5"
+  ]
+ },
+ "functions/q000016": {
+  "type": "choice",
+  "explain": "`x[1]` is the function, which is then called with 3.1.",
+  "values": [
+   "1"
+  ]
+ },
+ "functions/q000017": {
+  "type": "choice",
+  "explain": "Functions cannot be added together, so the TypeError happens before any call.",
+  "values": [
+   "5"
+  ]
+ },
+ "functions/q000018": {
+  "type": "choice",
+  "explain": "We need to pass the function itself. Adding parentheses would call it and pass the result, which is not a function. Doubling 3 four times gives 48.",
+  "values": [
+   "4"
+  ]
+ },
+ "functions/q000019": {
+  "type": "text",
+  "answers": [
+   "12\n13\n14\n15\n16"
+  ],
+  "explain": "Each function now has its own enclosing frame holding its own value of `i`, so the five calls give five different results."
+ },
+ "graph_search/bfs_solution": {
+  "type": "text",
+  "answers": [
+   "ABCFI"
+  ],
+  "explain": "New paths wait at the end, so paths are considered in order of length. This is the first path of length five to reach I."
+ },
+ "graph_search/code_integer_graph": {
+  "type": "code",
+  "solution": "test_graph = {\n    13: [77, 43, 0],\n    77: [-32, 28],\n    0: [108],\n    -32: [215],\n    28: [42],\n    42: [215],\n    215: [-32, 42],\n}",
+  "explain": "Each key maps to the states its outgoing arrows reach. States with no outgoing arrows can be left out or given an empty list, because `find_path` uses `get` with a default."
+ },
+ "graph_search/code_what_kind_of_search": {
+  "type": "choice",
+  "explain": "Paths are added at the end and removed from the front with `pop(0)`, so the oldest path is always considered first.",
+  "values": [
+   "0"
+  ]
+ },
+ "graph_search/dfs_1_solution": {
+  "type": "text",
+  "answers": [
+   "ABCFI"
+  ],
+  "explain": "New paths go on the front and come off the front, so the most recent path is always extended first, alphabetically."
+ },
+ "graph_search/dfs_2_solution": {
+  "type": "text",
+  "answers": [
+   "ADGHI"
+  ],
+  "explain": "Taking from the end picks the last neighbor added, so this search heads through D and G first."
+ },
+ "graph_search/dfs_bfs_properties": {
+  "type": "choice",
+  "explain": "BFS adds to one side and removes from the other. DFS cannot loop forever on a finite graph, because the visited set stops it from revisiting states. The last statement assumes each state has finitely many neighbors, as in all our examples.",
+  "values": [
+   "1",
+   "3",
+   "4",
+   "5"
+  ]
+ },
+ "graph_search/ff_bfs": {
+  "type": "choice",
+  "explain": "Oldest-first colors pixels in order of distance from the start, which makes a growing diamond.",
+  "values": [
+   "1"
+  ]
+ },
+ "graph_search/ff_dfs": {
+  "type": "choice",
+  "explain": "Newest-first keeps extending the latest pixel, which makes a long snake.",
+  "values": [
+   "2"
+  ]
+ },
+ "graph_search/ff_random": {
+  "type": "choice",
+  "explain": "A random choice spreads in every direction, but with a ragged edge.",
+  "values": [
+   "0"
+  ]
+ },
+ "graph_search/fifteen_scale": {
+  "type": "choice",
+  "explain": "There are 16 different things to place (15 tiles and the gap) in 16 spots: 16 choices for the first, 15 for the next, and so on. Only half of these can be reached from a given board by legal moves, which gives the roughly 10 trillion mentioned below.",
+  "values": [
+   "7"
+  ]
+ },
+ "graph_search/integer_search_13_32": {
+  "type": "text",
+  "answers": [
+   "3"
+  ],
+  "explain": "The path is 13, 77, -32."
+ },
+ "graph_search/integer_search_sneaky_1": {
+  "type": "text",
+  "answers": [
+   "(13,)",
+   "(13, )"
+  ],
+  "explain": "The goal test always returns -32, which counts as true. The start state \"passes\", so the path is just the start."
+ },
+ "graph_search/integer_search_sneaky_2": {
+  "type": "text",
+  "answers": [
+   "error",
+   "Error"
+  ],
+  "explain": "`goal_test` is now the integer -32, and calling an integer raises a TypeError."
+ },
+ "graph_search/integer_search_sneaky_3": {
+  "type": "text",
+  "answers": [
+   "None"
+  ],
+  "explain": "From 0 we can only reach 108. The agenda runs out without finding 215."
+ },
+ "graph_search/integer_search_sneaky_4": {
+  "type": "text",
+  "answers": [
+   "{0, 108}",
+   "{108, 0}",
+   "{0,108}",
+   "{108,0}"
+  ],
+  "explain": "Only the start and the one state reachable from it were ever added."
+ },
+ "graph_search/small_graph_edge_count": {
+  "type": "text",
+  "answers": [
+   "12"
+  ],
+  "explain": "A three-by-three grid has 6 horizontal and 6 vertical edges."
+ },
+ "graph_search/small_graph_vertex_count": {
+  "type": "text",
+  "answers": [
+   "9"
+  ],
+  "explain": "The vertices are A to I."
+ },
+ "graph_search/state_reps": {
+  "type": "choice",
+  "explain": "Sets and dictionaries are not hashable. The position of the gap is hashable, but it does not say where the other tiles are, so we could not compute neighbors or test the goal.",
+  "values": [
+   "1",
+   "3",
+   "4"
+  ]
+ },
+ "graph_search/usa_bfs_dfs": {
+  "type": "choice",
+  "explain": "The search follows one route as far as it can and only backs up at a dead end.",
+  "values": [
+   "1"
+  ]
+ },
+ "graph_search/word_ladder": {
+  "type": "code",
+  "solution": "with open(\"words.txt\") as f:\n    ALL_WORDS = {i.strip() for i in f}\n\nLETTERS = \"abcdefghijklmnopqrstuvwxyz\"\n\nstart_state = \"patties\"\n\ndef word_ladder_neighbors(state):\n    neighbors = []\n    for i in range(len(state)):\n        for letter in LETTERS:\n            word = state[:i] + letter + state[i + 1:]\n            if word != state and word in ALL_WORDS:\n                neighbors.append(word)\n    return neighbors\n\ndef goal_test_function(state):\n    return state == \"foaming\"",
+  "explain": "A seven-letter word has only 7 * 25 possible one-letter changes. Trying each one and checking it against the set does a few hundred steps, instead of scanning tens of thousands of words every time."
+ },
+ "inheritance/example_a_1": {
+  "type": "choice",
+  "explain": "Attribute lookup checks the instance and then its class. It never falls back to the frames, so the global `x` is not considered.",
+  "values": [
+   "8"
+  ]
+ },
+ "inheritance/example_a_2": {
+  "type": "choice",
+  "explain": "The instance has no `x`, but its class does.",
+  "values": [
+   "1"
+  ]
+ },
+ "inheritance/example_a_3": {
+  "type": "choice",
+  "explain": "`Z` is a second name for the same class, so `Z()` makes an ordinary instance of it.",
+  "values": [
+   "1"
+  ]
+ },
+ "inheritance/example_b_2": {
+  "type": "choice",
+  "explain": "The search goes instance, then `B`, then `A`, and stops at the first match, which is in `B`.",
+  "values": [
+   "2"
+  ]
+ },
+ "inheritance/example_b_3": {
+  "type": "choice",
+  "explain": "`__init__` stores `x` in the instance itself, which is searched first.",
+  "values": [
+   "3"
+  ]
+ },
+ "inheritance/example_b_4": {
+  "type": "choice",
+  "explain": "Without `self.`, `x` is a local variable in the call to `__init__`, and it is gone when the call ends.",
+  "values": [
+   "2"
+  ]
+ },
+ "inheritance/example_b_5": {
+  "type": "choice",
+  "explain": "The right-hand `x` is a variable. It is not in the local frame, so Python looks in the global frame, skipping the class body, and finds \"dog\". That is stored in the instance.",
+  "values": [
+   "0"
+  ]
+ },
+ "inheritance/example_c_1": {
+  "type": "choice",
+  "explain": "`C` has no `__init__`, so the one from `B` runs and stores \"dog\" in the instance, which hides the \"fish\" in `C`.",
+  "values": [
+   "0"
+  ]
+ },
+ "inheritance/example_c_2": {
+  "type": "choice",
+  "explain": "Now `C.__init__` is found first and does nothing, so `B.__init__` never runs. The instance has no `x`, and the class `C` supplies \"fish\".",
+  "values": [
+   "4"
+  ]
+ },
+ "inheritance/q000000": {
+  "type": "choice",
+  "explain": "It is a name bound in the global frame.",
+  "values": [
+   "2"
+  ]
+ },
+ "inheritance/q000001": {
+  "type": "choice",
+  "explain": "It is stored in the class object `A`.",
+  "values": [
+   "0"
+  ]
+ },
+ "inheritance/q000002": {
+  "type": "choice",
+  "explain": "All three searches end at `x` in class `A`. The plain name `x` is \"dog\", and strings have no attribute `x`.",
+  "values": [
+   "4",
+   "5",
+   "6"
+  ]
+ },
+ "recursion/env1": {
+  "type": "choice",
+  "explain": "A frame's parent is where the function was defined. `factorial` was defined in the global frame, even though this call was made from inside F1.",
+  "values": [
+   "0"
+  ]
+ },
+ "recursion/number_to_string_base_case": {
+  "type": "choice",
+  "explain": "A number below the base is a single digit, so either way of writing that digit works. Testing `n == 0` fails: returning \"0\" puts a stray 0 in front of every number, and returning \"\" makes 0 come out as an empty string.",
+  "values": [
+   "2",
+   "3"
+  ]
+ },
+ "recursion/q000000": {
+  "type": "text",
+  "answers": [
+   "8"
+  ],
+  "explain": "One call for each of 7, 6, 5, 4, 3, 2, 1 and 0."
+ },
+ "recursion/q000001": {
+  "type": "text",
+  "answers": [
+   "7"
+  ],
+  "explain": "`sum_nested` is called on [[[7, 2]]], [[7, 2]], [7, 2] and [2], plus once on the empty rest left at each of the three nesting levels."
+ },
+ "recursion/q000002": {
+  "type": "text",
+  "answers": [
+   "9"
+  ],
+  "explain": "Every list, at every level of nesting, ends with one call on its empty rest. There are 9 lists here, counting the outermost one."
+ },
+ "recursion/q000003": {
+  "type": "text",
+  "answers": [
+   "4"
+  ],
+  "explain": "One call each for lengths 3, 2, 1 and 0."
+ },
+ "recursion/subsequences_first_recursive_call": {
+  "type": "text",
+  "answers": [
+   "[2,3]",
+   "[2, 3]"
+  ],
+  "explain": "The recursive call is made on everything after the first element."
+ },
+ "recursion/subsequences_redundant_recursion": {
+  "type": "choice",
+  "explain": "The answer is unchanged, but every call now makes two recursive calls instead of one. The number of calls doubles with each extra element.",
+  "values": [
+   "2"
+  ]
+ },
+ "recursion/subsequences_returned_by_first_recursive_call": {
+  "type": "expr",
+  "solution": "{(), (2,), (3,), (2, 3)}",
+  "explain": "These are all the ways to keep or skip each of 2 and 3. The original call then adds the versions that begin with 4."
+ },
+ "recursion/subsequences_x": {
+  "type": "text",
+  "answers": [
+   "{(), ('x',)}",
+   "{('x',), ()}",
+   "{(), (\"x\",)}",
+   "{(\"x\",), ()}"
+  ],
+  "explain": "A one-element sequence has two subsequences: take the element, or skip it. Sets have no order, so either way of writing this is right."
+ },
+ "recursion/subsequences_x_canonicalized": {
+  "type": "text",
+  "answers": [
+   "[(), ('x',)]",
+   "[(), (\"x\",)]"
+  ],
+  "explain": "`sorted` returns a list, and the empty tuple comes before any longer tuple."
+ },
+ "recursion2/bfs_or_dfs": {
+  "type": "choice",
+  "explain": "Each call finishes everything below one child before it moves on to the next.",
+  "values": [
+   "1"
+  ]
+ },
+ "recursion2/factorial_iterative_1001": {
+  "type": "choice",
+  "explain": "A loop uses one frame however many times it repeats, and Python ints can be as large as needed.",
+  "values": [
+   "0"
+  ]
+ },
+ "recursion2/factorial_iterative_negative": {
+  "type": "choice",
+  "explain": "`range(1, 0)` is empty, so the loop never runs and the function quietly returns 1.",
+  "values": [
+   "1"
+  ]
+ },
+ "recursion2/factorial_recursive_1001": {
+  "type": "choice",
+  "explain": "It would need over 1000 frames at once, which is past the default limit, so we get a RecursionError.",
+  "values": [
+   "3"
+  ]
+ },
+ "recursion2/factorial_recursive_negative": {
+  "type": "choice",
+  "explain": "-1, -2, -3 and so on move away from the base case, until Python stops with a RecursionError.",
+  "values": [
+   "3"
+  ]
+ },
+ "recursion2/gen_code": {
+  "type": "code",
+  "solution": "def negate_elements(x):\n    for val in x:\n        yield -val",
+  "explain": "`yield` hands back one value and pauses, so only one element is in play at a time."
+ },
+ "recursion2/howmany": {
+  "type": "choice",
+  "explain": "The `while True` loop never ends. `n` wraps around, so the same five values repeat forever.",
+  "values": [
+   "8"
+  ]
+ },
+ "recursion2/q000000": {
+  "type": "code",
+  "solution": "def tree_values_gen(tree):\n    yield value(tree)\n    for child in children(tree):\n        yield from tree_values_gen(child)",
+  "explain": "Yield this node's value, then everything from each child's generator. Without `yield from`, the recursive call would create a generator that nobody uses."
+ },
+ "recursion2/sum_list_left_right_decomposition": {
+  "type": "choice",
+  "explain": "For a one-element list, `m` is 0, so the right half is the whole list again. The problem never shrinks and we get a RecursionError. A base case for length 1 fixes it.",
+  "values": [
+   "3"
+  ]
+ },
+ "recursion2/tree_depth": {
+  "type": "code",
+  "solution": "def tree_depth(tree):\n    return 1 + max((tree_depth(child) for child in children(tree)), default=0)",
+  "explain": "A node is one level deeper than its deepest child. Calling `tree_depth` twice on the same child, once to compare and once to use the result, would double the work at every level."
+ },
+ "recursion2/tree_sum": {
+  "type": "code",
+  "solution": "def tree_sum(tree):\n    return value(tree) + sum(tree_sum(child) for child in children(tree))",
+  "explain": "A leaf has no children, so the sum over them is 0 and no separate base case is needed. Each node is visited once."
+ },
+ "recursion2/tree_values": {
+  "type": "code",
+  "solution": "def tree_values(tree):\n    out = set()\n    agenda = [tree]\n    while agenda:\n        node = agenda.pop()\n        out.add(value(node))\n        agenda.extend(children(node))\n    return out",
+  "explain": "Each node adds one value to a single set. Building a new, larger set for every child gives the same answer, but copies the same values again and again."
+ }
+}
