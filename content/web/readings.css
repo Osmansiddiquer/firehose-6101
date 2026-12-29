@@ -45,3 +45,22 @@
 .fh-login { margin: 1em 0; padding: .8em 1em; border: 2px solid #a41621; border-radius: 4px; }
 .fh-login p { margin: .4em 0 0; }
 @media (max-width: 700px) { .cs_header_text { font-size: 1.4rem; white-space: nowrap; } .cs_header_text a { font-size: inherit; } }
+
+/* Progress */
+[data-progress-summary] progress { width: min(16rem, 60vw); height: 1rem; vertical-align: middle; }
+.fh-progress { width: 100%; }
+.fh-table.fh-progress th, .fh-table.fh-progress td { text-align: left; vertical-align: top; }
+@media (max-width: 700px) {
+  .fh-progress thead { display: none; }
+  .fh-progress, .fh-progress tbody, .fh-progress tr { display: block; }
+  .fh-progress tr { border: 1px solid #aaa; padding: .5em .7em; margin-bottom: .6em; }
+  .fh-table.fh-progress td { display: block; border: 0; padding: .1em 0; }
+  .fh-progress td[data-label]::before { content: attr(data-label) " "; }
+}
+.fh-progress details { margin: .3em 0 0; font-size: .9em; }
+.fh-progress summary { cursor: pointer; }
+.fh-progress ul { margin: .3em 0; padding-left: 1.2em; }
+.fh-state { display: inline-block; padding: 0 .5em; border: 1px solid #888; border-radius: 4px; font-size: .85em; white-space: nowrap; }
+.fh-complete { border-color: #1b6b2f; background: #e3f3e6; color: #14501f; }
+.fh-in-progress { border-color: #8a5a00; background: #fff3d6; color: #5c3c00; }
+.fh-read { margin: 2em 0; }

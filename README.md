@@ -29,6 +29,10 @@ Labs are being rebuilt one at a time in `content/labs/<lab>/`. A lab found there
 
 Reference solutions are not in this repository, because it is public. `LAB_SOLUTIONS=<folder> npm test` checks them, along with common wrong answers.
 
+## Progress
+
+`lib/progress.mjs` builds the Progress page and the list of everything that can be completed. `content/web/tracker.js` finds solved questions and test results in the browser, and joins them with one small private file per student in the Blob store. That file says only what is done; it never holds answers or code. The results are self-reported, so do not use them as grades.
+
 ## Deploy and run
 
 Runtime settings: FIREHOSE_INVITE_CODE (random at least 16 characters), independent FIREHOSE_SESSION_SIGNING_KEY (at least 32 characters), FIREHOSE_LOCAL_TEST_RATIO (1), and a connected PRIVATE Vercel Blob store (standard BLOB_READ_WRITE_TOKEN or supported OIDC). Never store these secrets in Git. Deploy on Node 22, no framework preset. Routes are gated by the server handler; do not put the payload in a public directory.

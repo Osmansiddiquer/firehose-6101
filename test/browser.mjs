@@ -129,7 +129,7 @@ try {
     await finish();
     const [passed, total] = (await summary()).match(/\d+/g);
     assert.equal(passed, total);
-    // The local server has no storage, so check the report against the real validator.
+    // Check the report against the real validator, too.
     const [request] = await Promise.all([page.waitForRequest("**/api/runs"), page.getByRole("button", {name: "Save to Progress"}).click()]);
     const {validatedReport} = await import("../lib/app.mjs");
     assert.ok(validatedReport(request.postDataJSON(), lab), "the saved report is valid");
@@ -172,6 +172,33 @@ try {
   await page.getByText("Stay on Firehose").click();
   await page.waitForURL("**/fall26/labs/image_processing");
   console.log("ok lab workspace");
+  // Everything solved above is on the Progress page, also in a browser that knows only the login.
+  const checkProgress = async page => {
+    await page.goto(site + "/fall26/progress");
+    await page.getByText("of 11 weekly readings complete").waitFor();
+    const row = slug => page.locator(`[data-progress="${slug}"]`);
+    await row("functions").getByText("✓ Complete").waitFor();
+    await row("sat").getByText("In progress").waitFor();
+    await row("sat").getByText("What is left").click();
+    await row("sat").getByText("no tests passed yet").waitFor();
+    assert.match(await row("image_processing").locator("[data-tests]").innerText(), process.env.LAB_SOLUTIONS ? /^(\d+) of \1$/ : /^[12] of \d+$/);
+  };
+  await page.goto(site + "/fall26/readings/design");
+  await page.getByText("I have read this").click();
+  await page.getByText("You have read this.").waitFor();
+  await checkProgress(page);
+  await page.locator('[data-progress="design"]').getByText("✓ Complete").waitFor();
+  // Every reading whose questions all have answers here was solved above.
+  assert.deepEqual(await page.locator('[data-progress] summary').evaluateAll(all => all.map(x => x.closest("tr").dataset.progress).filter(x => document.querySelector(`[data-progress="${x}"] a`).href.includes("/readings/"))), []);
+  if (shots) await page.screenshot({path: shots + "/progress.png", fullPage: true});
+  const elsewhere = await browser.newContext({viewport: {width: 390, height: 800}, storageState: {cookies: await context.cookies(), origins: []}});
+  const phone = await elsewhere.newPage();
+  await checkProgress(phone);
+  assert.equal(await phone.evaluate(() => [...document.querySelectorAll(".cs_page_body *")].some(x => x.getBoundingClientRect().right > innerWidth)), false, "progress is cut off on a phone");
+  if (shots) await phone.screenshot({path: shots + "/progress-phone.png", fullPage: true});
+  await phone.goto(site + "/fall26/labs");
+  await phone.getByText("In progress").first().waitFor();
+  console.log("ok progress");
   assert.deepEqual(problems, []);
 } finally {
   await browser.close();

@@ -10,7 +10,7 @@ const env={VERCEL:"1",FIREHOSE_INVITE_CODE:"dev_invitation_0123456789",FIREHOSE_
 const origin="https://test.vercel.app";
 const rows=new Map(),mock={
  async list({prefix,limit}){return {blobs:[...rows.keys()].filter(p=>p.startsWith(prefix)).slice(0,limit).map(pathname=>({pathname})),hasMore:false};},
- async put(path,text,opts){assert.equal(opts.access,"private");assert.equal(opts.allowOverwrite,false);rows.set(path,text);},
+ async put(path,text,opts){assert.equal(opts.access,"private");assert.equal(opts.allowOverwrite,path.startsWith("firehose/progress/"));rows.set(path,text);},
  async get(path,opts){assert.equal(opts.access,"private");assert.equal(opts.useCache,false);if(!rows.has(path))return null;let body=rows.get(path);return {statusCode:200,blob:{size:body.length},stream:new Response(body).body};},
  async del(path){rows.delete(path);}
 };
@@ -59,6 +59,37 @@ test("private Blob report save, list, read, recovery, deletion, cross-origin and
  assert.deepEqual((await (await route(rewritten("/api/runs"),{headers:{cookie:other}})).json()).runs,[]);
  await route(rewritten("/api/runs","id="+record.id),{method:"DELETE",headers:{...headers,cookie:other}});assert.equal(rows.size,1);
  await route(rewritten("/api/runs","id="+record.id),{method:"DELETE",headers});assert.equal(rows.size,0);
+});
+
+test("progress: joined on the server, only known items, private, and logins are renewed",async()=>{
+ const cookie=cookieOf(await enter()),other=cookieOf(await enter()),json=async r=>{assert.equal(r.status,200,await r.clone().text());return r.json();};
+ const get=c=>route(rewritten("/api/progress"),{headers:{cookie:c}}).then(json);
+ const send=(body,from=origin)=>route(rewritten("/api/progress"),{method:"POST",headers:{cookie,origin:from,"content-type":"application/json"},body});
+ const course=await (await route(rewritten("/assets/course.json"),{headers:{cookie}})).json(),questions=x=>x.sections.flatMap(s=>s.questions);
+ assert.equal(course.filter(x=>x.kind==="labs").length,11);assert.equal(course.filter(x=>x.kind==="readings").length,15);
+ for(const x of course)for(const q of questions(x))assert.ok(!["read","tests","progress","lab"].includes(q));
+ assert.equal((await route(rewritten("/api/progress"))).status,401);
+ assert.deepEqual(await get(cookie),{solved:{},tests:{},read:[]});
+ assert.equal((await send({read:["design"]},"https://evil.example")).status,403);
+ const lab=course.find(x=>x.slug==="bacon"),[a,b]=questions(lab);
+ await json(await send({solved:{bacon:[a,"invented"],nothing:["x"]},tests:{bacon:5,mice:99999},read:["design","bacon"],code:"secret"}));
+ assert.deepEqual(await json(await send({solved:{bacon:[b]},tests:{bacon:3},read:[]})),{solved:{bacon:[a,b]},tests:{bacon:5},read:["design"]});
+ assert.deepEqual(await get(cookie),{solved:{bacon:[a,b]},tests:{bacon:5},read:["design"]});
+ for(const bad of [null,[],"x",{solved:{bacon:{includes:1}},tests:"x",read:{}}])assert.equal((await send(JSON.stringify(bad))).status,200);
+ assert.deepEqual((await get(cookie)).tests,{bacon:5});
+ assert.deepEqual(await get(other),{solved:{},tests:{},read:[]});
+ const saved=[...rows].filter(([p])=>p.startsWith("firehose/progress/"));assert.equal(saved.length,1);assert.doesNotMatch(saved[0][1],/secret|invented/);rows.clear();
+ // A visit renews the login once it is more than a day old, for the same student.
+ const page=(c)=>route(rewritten("/fall26/labs"),{headers:{cookie:c}}),now=Date.now;
+ assert.equal((await page(cookie)).headers.get("set-cookie"),null);
+ try{
+  Date.now=()=>now()+20*86400000;
+  const fresh=await page(cookie);assert.match(fresh.headers.get("set-cookie"),/HttpOnly/);
+  assert.equal(cookieOf(fresh).split(".")[0],cookie.split(".")[0]);
+  Date.now=()=>now()+40*86400000;
+  assert.match(await (await page(cookieOf(fresh))).text(),/Lab Assignments/);
+  assert.match(await (await page(cookie)).text(),/You are not logged in/);
+ }finally{Date.now=now;}
 });
 
 test('readings: every exercise has an answer, every figure is served from here',async()=>{

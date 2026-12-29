@@ -207,6 +207,9 @@
       }
     }
     results.firstChild.replaceWith(summary(done, total, Math.round(performance.now() - began)));
+    // The Progress page shows the best run.
+    const passed = done.filter(t => t.outcome === "passed").length, place = (await key).replace("lab.py", "tests");
+    try { if (passed > Number(localStorage.getItem(place))) localStorage.setItem(place, passed); } catch { /* storage is blocked */ }
   }
   async function runFile() {
     results.replaceChildren();

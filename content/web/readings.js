@@ -132,13 +132,12 @@
     const starter = read();
     let touched = false, solved = false, saving = 0;
 
-    const save = () => {
+    const saveNow = async () => {
       clearTimeout(saving);
-      saving = setTimeout(async () => {
-        try { localStorage.setItem(await keyFor(qid), JSON.stringify({value: read(), solved})); }
-        catch { status.textContent = "Not saved: this browser is blocking storage."; }
-      }, 200);
+      try { localStorage.setItem(await keyFor(qid), JSON.stringify({value: read(), solved})); }
+      catch { status.textContent = "Not saved: this browser is blocking storage."; }
     };
+    const save = () => { clearTimeout(saving); saving = setTimeout(saveNow, 200); };
     const mark = ok => { box.classList.toggle("fh-right", ok === true); box.classList.toggle("fh-wrong", ok === false); };
     const say = (message, output, ok) => {
       mark(ok);
@@ -184,7 +183,7 @@
         else { solved ||= result.ok; say(result.message, result.output, result.ok); }
       }
       if (!onlyRun) viewButton.hidden = false;
-      save();
+      await saveNow();
     }
     const guard = onlyRun => async () => {
       const buttons = [...controls.querySelectorAll("button")].filter(b => b !== viewButton);
