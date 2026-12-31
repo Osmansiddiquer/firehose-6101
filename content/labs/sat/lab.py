@@ -15,11 +15,11 @@ def satisfying_assignment(formula):
 
     >>> satisfying_assignment([])
     {}
-    >>> T, F = True, False
-    >>> x = satisfying_assignment([[('a', T), ('b', F), ('c', T)]])
-    >>> x.get('a', None) is T or x.get('b', None) is F or x.get('c', None) is T
+    >>> found = satisfying_assignment([[('x', False)], [('x', True), ('y', True)]])
+    >>> found == {'x': False, 'y': True}
     True
-    >>> satisfying_assignment([[('a', T)], [('a', F)]])
+    >>> print(satisfying_assignment([[('x', True)], [('x', False)]]))
+    None
     """
     raise NotImplementedError
 
@@ -31,8 +31,8 @@ def boolify_scheduling_problem(student_preferences, room_capacities):
 
     student_preferences: a dictionary that maps the name of each student to the
                          set of rooms (strings) that the student would accept
-    room_capacities: a dictionary that maps the name of each room to a positive
-                     integer, the number of students who fit in it
+    room_capacities: a dictionary that maps the name of each room to a number,
+                     0 or more: how many students fit in it
 
     No name contains an underscore. The dictionaries are not changed.
     """

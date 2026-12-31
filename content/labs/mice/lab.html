@@ -230,7 +230,7 @@ visible:
 <p>The difficult part is this: with two dimensions, you can use two nested loops. With three, you need three. But how do you write a loop inside a loop inside a loop, when you do not know how many there should be?</p>
 <p>Try to find your own answer first. If you would like some help, open this box:</p>
 <details class="lab-hint-box"><summary>Hints for working with any number of dimensions</summary>
-<p>You cannot write down an unknown number of loops, but you can write a function that does <em>one</em> loop, and calls itself for the rest.</p>
+<p>You cannot write down an unknown number of loops. But could a recursive function do the work? What would one call do, and what would be left for the next one?</p>
 <p>These helper functions turned out to be useful in our own solution:</p>
 <ul>
 <li>one that returns the value at a given place in a nested list</li>
@@ -252,7 +252,7 @@ visible:
 <ask>Nobody can picture four dimensions, so do not worry if you cannot. Get it right for three, and four comes for free. If you are stuck at the neighbors, take your answers from the box above to the <strong>6-3 group</strong>, and look for the pattern together.</ask>
 
 <h3>4.4) Clean up</h3>
-<p>Put your functions for two dimensions next to the ones for <em>n</em> dimensions. You will probably see almost the same code twice. A flat board is just a board with <em>n</em> = 2, so there should be a much shorter way. Rewrite your code so that nothing is in there twice, and run all the tests again.</p>
+<p>Put your functions for two dimensions next to the ones for <em>n</em> dimensions. You will probably see almost the same code twice. Rewrite your code so that nothing is in there twice, and run all the tests again.</p>
 
 <h2>5) A new feature: beds</h2>
 <p>When you are sure that there is a mouse in a covered cell, it would be nice to mark that cell. In our game, you put a small bed there. It keeps the mouse comfortable, and it keeps you from revealing the cell by accident.</p>

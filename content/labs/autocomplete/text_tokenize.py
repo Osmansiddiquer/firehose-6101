@@ -1,7 +1,7 @@
 """Splits a text into sentences. You do not need to change this file."""
 import re
 
-PUNCTUATION = "‘’“”\"'.!?{}()[]-_+=~`@#$%^&*,;:…"
+PUNCTUATION = set(".,:;…!?" + "'\"`‘’“”" + "()[]{}" + "+-*=^~" + "@#$%&_")
 
 
 def tokenize_sentences(text):

@@ -2,6 +2,7 @@
 Lab: Autocomplete
 """
 import doctest
+import time  # for the experiment in section 6
 
 from text_tokenize import tokenize_sentences
 
@@ -50,20 +51,11 @@ def trie_from_dict(inp_dict):
     Return a new trie with the same keys and values as the given dictionary,
     whose keys are strings.
 
-    For example, trie_from_dict({'a': 7, 'ab': 8}) returns:
-        {
-            'children': {
-                'a': {
-                    'value': 7,
-                    'children': {
-                        'b': {
-                            'value': 8,
-                            'children': {}
-                        }
-                    }
-                }
-            }
-        }
+    For example, trie_from_dict({'go': 2, 'got': 5}) returns this trie:
+        {'children': {
+            'g': {'children': {
+                'o': {'value': 2, 'children': {
+                    't': {'value': 5, 'children': {}}}}}}}}
     """
     raise NotImplementedError
 
@@ -99,9 +91,8 @@ def autocomplete(trie, prefix, max_count=None):
 def word_filter(trie, pattern):
     """
     Return the set of words in the trie that match the pattern. In a pattern,
-         * matches any sequence of zero or more characters,
-         ? matches any single character,
-         and every other character matches only itself.
+    ? stands for exactly one character, whatever it is, and * stands for any
+    number of characters, or none at all. Everything else stands for itself.
     """
     raise NotImplementedError
 

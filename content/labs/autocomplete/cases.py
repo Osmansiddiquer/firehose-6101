@@ -160,7 +160,7 @@ def _(lab):
               node(None, i=node(3, n=node(2, n=node(0, e=node(None, r=node(1)))))), call)
     same_trie(set_all(lab, [("", "hello")]), node("hello"), call)
     same_trie(set_all(lab, CITIES.items()), cities(), call)
-    same_trie(set_all(lab, [("😁", "😬"), ("😁🙃", "🗿")]), {"children": {"😁": {"value": "😬", "children": {"🙃": {"value": "🗿", "children": {}}}}}}, call)
+    same_trie(set_all(lab, [("🌊", "🐟"), ("🌊🌊", "🦀")]), {"children": {"🌊": {"value": "🐟", "children": {"🌊": {"value": "🦀", "children": {}}}}}}, call)
     for key in NOT_STRINGS:
         raises(TypeError, lambda: lab.trie_set(lab.trie_new(), key, 20), f"trie_set(t, {key!r}, 20)")
 
@@ -190,7 +190,7 @@ def _(lab):
 def _(lab):
     pairs = [("ten", ""), ("tea", "drink"), ("teaspoon", ()), ("tap", "pat"), ("to", "from"), ("tow", "row"), ("o", "?"), ("tap", -1000), ("tabby", None)]
     same_items(lab.trie_items(set_all(lab, pairs)), list(dict(pairs).items()), "trie_items, after several calls to trie_set,")
-    pairs = [("", ()), ("a", 0), ("ab", set()), ("abc", []), ("abcd", ""), ("abcde", False), ("ad", True)]
+    pairs = [("no", 0), ("nova", ()), ("", []), ("nove", False), ("novel", set()), ("n", True), ("nu", "")]
     same_items(lab.trie_items(set_all(lab, pairs)), pairs, "trie_items, after several calls to trie_set,")
 
 
@@ -293,7 +293,7 @@ def _(lab):
 def big_text():
     letters = "abcdefghijklmnopqrstuvwxyz"
     words = ["aa" + a + b + c for a in letters for b in letters for c in letters]
-    return " ".join(words + ["apple", "application", "apple", "apricot", "apricot", "apple", "slowisbad"])
+    return " ".join(words + ["melon", "merry", "melon", "melody", "merry", "melon", "melon", "alone"])
 
 
 def quick(func, call, limit):
@@ -308,7 +308,7 @@ def quick(func, call, limit):
 @test("Autocomplete", "looks only where it has to", speed=True)
 def _(lab):
     trie = lab.word_frequencies(big_text())
-    for prefix, count, want in [("ap", 1, {"apple"}), ("ap", 2, {"apple", "apricot"}), ("ap", 3, {"apple", "apricot", "application"}), ("ap", None, {"apple", "apricot", "application"}), ("s", None, {"slowisbad"})]:
+    for prefix, count, want in [("me", 1, {"melon"}), ("me", 2, {"melon", "merry"}), ("me", 5, {"melon", "merry", "melody"}), ("mel", None, {"melon", "melody"}), ("al", None, {"alone"})]:
         call = f"autocomplete(trie, {prefix!r}, {count}), on a trie with 17,000 words,"
         expect(quick(lambda: lab.autocomplete(trie, prefix, count), call, 5_000), want, call)
 
@@ -316,7 +316,7 @@ def _(lab):
 def check_filter(lab, text, patterns):
     trie = lab.word_frequencies(text)
     for pattern, want in patterns.items():
-        expect(lab.word_filter(trie, pattern), want, f"word_filter(word_frequencies({text!r}), {pattern!r})")
+        expect(lab.word_filter(trie, pattern), want, f"word_filter(word_frequencies({text!r}), {short(pattern)})")
 
 
 SHORT = "1 ten tea teaspoon tap to tow i ten i i i tap ten tow"
@@ -324,7 +324,7 @@ SHORT = "1 ten tea teaspoon tap to tow i ten i i i tap ten tow"
 
 @test("Filter", "patterns with only letters")
 def _(lab):
-    check_filter(lab, SHORT, {"i": {"i"}, "1": {"1"}, "to": {"to"}, "teaspoon": {"teaspoon"}, "teaspoons": set(), "te": set(), "!": set(), "": set(), "wh" + "ee" * 200: set()})
+    check_filter(lab, SHORT, {"i": {"i"}, "1": {"1"}, "to": {"to"}, "teaspoon": {"teaspoon"}, "teaspoons": set(), "te": set(), "!": set(), "": set(), "teas" + "po" * 6_000: set()})
     trie = lab.word_frequencies(SHORT)
     lab.trie_set(trie, "", 5)
     expect(lab.word_filter(trie, ""), {""}, 'word_filter(t, ""), after trie_set(t, "", 5),')
@@ -336,7 +336,7 @@ def _(lab):
     check_filter(lab, text, {
         "?": {"i", "a", "2", "4", "😲"}, "f?x": {"fox"}, "fi?": {"fig"}, "???s": {"figs", "bags"}, "?o?": {"fox", "box"},
         "???": {"saw", "fox", "fig", "box", "the", "put", "and", "sat"}, "fox?": set(), "ca?": set(), "t??????????": set(), "😲?": set(),
-        "f" + "?" * 400: set(),
+        "f" + "?" * 11_000: set(),
     })
 
 
@@ -374,5 +374,5 @@ def _(lab):
 @test("Filter", "looks only where it has to", speed=True)
 def _(lab):
     trie = lab.word_frequencies(big_text())
-    call = "word_filter(trie, 'ap*'), on a trie with 17,000 words,"
-    expect(quick(lambda: lab.word_filter(trie, "ap*"), call, 5_000), {"apple", "apricot", "application"}, call)
+    call = "word_filter(trie, 'me*'), on a trie with 17,000 words,"
+    expect(quick(lambda: lab.word_filter(trie, "me*"), call, 5_000), {"melon", "merry", "melody"}, call)

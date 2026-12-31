@@ -7,12 +7,15 @@ window.firehoseGui = async (root, ask) => {
     .mice-row input[type=text], .mice-row input[type=number] { width: 7em; }</style>
     <div class="mice-row"><label>Dimensions <input type="text" value="8, 10" data-dims></label> <label>Mice <input type="number" min="0" value="10" data-mice></label> <label>Seed <input type="number" min="1" placeholder="none" data-seed></label> <button data-new>New game</button></div>
     <div class="mice-row"><label><input type="checkbox" data-bed> Put beds instead of revealing</label> <label><input type="checkbox" data-all> Show all cells</label></div>
-    <div role="status" data-say></div><div class="mice-all" data-boards></div>`;
+    <div role="status" data-say></div><div class="mice-all" data-boards></div>
+    <details><summary>This game as Python code</summary><pre><code data-log></code></pre></details>`;
   const find = selector => root.querySelector(selector), say = find("[data-say]");
   const colors = {1: "#1d4ed8", 2: "#15803d", 3: "#b91c1c", 4: "#6b21a8"};
   const send = async request => {
     let view;
     try { view = await ask({...request, all: find("[data-all]").checked}); } catch { return; }
+    if (request.new) find("[data-log]").textContent = "";
+    find("[data-log]").textContent += view.code.map(line => line + "\n").join("");
     const boards = [];
     const walk = (part, place) => {
       if (Array.isArray(part[0]) && Array.isArray(part[0][0])) return part.forEach((inner, i) => walk(inner, [...place, i]));

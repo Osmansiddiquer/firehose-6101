@@ -1519,12 +1519,12 @@
   ],
   "explain": "Every place from the answer above goes together with 1 and with 2. There is no 3, because the last dimension only goes up to 2."
  },
- "sat/kim_red": {
+ "sat/lake_trip": {
   "type": "text",
   "answers": [
-   "False"
+   "True"
   ],
-  "explain": "There is only one color, so `rule3` is false. It could still have been Kim, but with two colors."
+  "explain": "Priya and Omar take the boat, Omar steers it, and there is a picnic. All seven rules are true."
  },
  "sat/to_cnf_1": {
   "type": "text",
@@ -1533,19 +1533,19 @@
   ],
   "explain": "The expression is in CNF already. A variable on its own is a clause with one literal."
  },
- "sat/to_cnf_2": {
+ "sat/to_cnf_3": {
   "type": "text",
   "answers": [
-   "[[('s', True)], [('p', False), ('q', True)], [('p', False), ('r', True)]]"
+   "[[('p', False), ('r', True)], [('s', True), ('q', True)], [('s', True), ('r', False)]]"
   ],
-  "explain": "The second part says: if p is true, then q has to be true, and r has to be true. That makes two clauses: not p or q, and not p or r."
+  "explain": "The first part is a clause already. The second part says: if s is false, then q has to be true, and r has to be false. That makes two clauses: s or q, and s or not r."
  },
  "sat/simpler_count": {
   "type": "text",
   "answers": [
    "0"
   ],
-  "explain": "The only clause is satisfied, so it goes away. The formula is the empty list."
+  "explain": "Setting s satisfies the first clause, and setting q satisfies the other one. The formula is the empty list."
  },
  "sat/simpler_means": {
   "type": "choice",
@@ -1561,73 +1561,73 @@
   ],
   "explain": "All the literals in that clause turned out to be false."
  },
- "sat/step_1": {
+ "sat/steps_1": {
   "type": "text",
   "answers": [
-   "[[('p', False)], [('s', True), ('t', True), ('p', True), ('v', True)], [('w', False), ('r', True), ('p', False)]]"
+   "[[('s', True), ('t', True)], [('t', False), ('s', True)], [('p', True), ('s', True), ('w', False)]]"
   ],
-  "explain": "The first two clauses are satisfied. In the third one, the literal with u is removed."
+  "explain": "The second clause and the last one are satisfied. In two others, the literal with q is removed."
  },
- "sat/step_1_state": {
+ "sat/steps_1_state": {
   "type": "choice",
   "values": [
    "2"
   ],
   "explain": "There are still clauses, and none of them is empty."
  },
- "sat/step_2": {
+ "sat/steps_2": {
   "type": "text",
   "answers": [
-   "[[], [('w', False), ('r', True)]]"
+   "[[('t', True)], [('t', False)], [('p', True), ('w', False)]]"
   ],
-  "explain": "The clause with only `('p', False)` becomes empty."
+  "explain": "No clause is satisfied by this, but the literal with s is removed from all three."
  },
- "sat/step_2_state": {
+ "sat/steps_2_state": {
+  "type": "choice",
+  "values": [
+   "2"
+  ],
+  "explain": "No clause is empty yet, and there are clauses left. (But look at the first two. You can see already that this will not end well.)"
+ },
+ "sat/steps_3": {
+  "type": "text",
+  "answers": [
+   "[[], [('p', True), ('w', False)]]"
+  ],
+  "explain": "The first clause is satisfied. The clause with only `('t', False)` becomes empty."
+ },
+ "sat/steps_3_state": {
   "type": "choice",
   "values": [
    "1"
   ],
   "explain": "There is an empty clause, so this was a wrong turn."
  },
- "sat/step_3": {
-  "type": "text",
-  "answers": [
-   "[[('s', True), ('t', True), ('v', True)]]"
-  ],
-  "explain": "The first and the last clause are satisfied, and p is removed from the other one."
- },
- "sat/step_3_state": {
-  "type": "choice",
-  "values": [
-   "2"
-  ],
-  "explain": "One clause is left, and it is not empty."
- },
- "sat/step_4": {
+ "sat/steps_4": {
   "type": "text",
   "answers": [
    "[]"
   ],
-  "explain": "The last clause is satisfied, too."
+  "explain": "Every clause has the literal `('s', True)`, so all of them are satisfied."
  },
- "sat/step_4_state": {
+ "sat/steps_4_state": {
   "type": "choice",
   "values": [
    "0"
   ],
-  "explain": "No clauses are left. The solution is u = True, p = False and s = True."
+  "explain": "No clauses are left. The solution is q = False and s = True."
  },
- "sat/units": {
+ "sat/units_2": {
   "type": "text",
   "answers": [
-   "[[('t', True), ('u', False), ('v', True)], [('r', True), ('u', True)]]"
+   "[[('q', True), ('r', False)], [('u', True), ('w', False)]]"
   ],
-  "explain": "First p must be True, because of the third clause. Then the first clause becomes `[('q', False)]`, so q must be False. After that, there are no unit clauses any more."
+  "explain": "First s must be False, because of the third clause. Then the first clause becomes `[('t', True)]`, so t must be True. Then the fifth clause becomes `[('v', False)]`, so v must be False. After that, there are no unit clauses any more."
  },
- "sat/rule_wanted": {
+ "sat/rule_accept": {
   "type": "text",
   "answers": [
-   "[[('Amir_attic', True), ('Amir_gym', True)], [('Bea_library', True)], [('Cole_attic', True), ('Cole_library', True)], [('Dara_attic', True), ('Dara_library', True), ('Dara_gym', True)]]"
+   "[[('Amir_gym', True), ('Amir_library', True)], [('Bea_attic', True), ('Bea_library', True)], [('Cole_library', True)], [('Dara_attic', True), ('Dara_gym', True)]]"
   ],
   "explain": "One clause for each student, with one literal for each room that they accept."
  },
@@ -1638,12 +1638,12 @@
   ],
   "explain": "There are three pairs of rooms and four students, so there are twelve clauses."
  },
- "sat/rule_capacity": {
+ "sat/rule_full": {
   "type": "text",
   "answers": [
-   "[[('Amir_attic', False), ('Bea_attic', False)], [('Amir_attic', False), ('Cole_attic', False)], [('Amir_attic', False), ('Dara_attic', False)], [('Bea_attic', False), ('Cole_attic', False)], [('Bea_attic', False), ('Dara_attic', False)], [('Cole_attic', False), ('Dara_attic', False)], [('Amir_library', False), ('Bea_library', False), ('Cole_library', False)], [('Amir_library', False), ('Bea_library', False), ('Dara_library', False)], [('Amir_library', False), ('Cole_library', False), ('Dara_library', False)], [('Bea_library', False), ('Cole_library', False), ('Dara_library', False)]]"
+   "[[('Amir_attic', False), ('Bea_attic', False), ('Cole_attic', False), ('Dara_attic', False)], [('Amir_library', False), ('Bea_library', False)], [('Amir_library', False), ('Cole_library', False)], [('Amir_library', False), ('Dara_library', False)], [('Bea_library', False), ('Cole_library', False)], [('Bea_library', False), ('Dara_library', False)], [('Cole_library', False), ('Dara_library', False)]]"
   ],
-  "explain": "For the attic, there are six groups of two students. For the library, there are four groups of three. That makes ten clauses."
+  "explain": "For the library, there are six pairs of students. For the attic, there is one group of four. The gym has more places than there are students, so it needs no clauses."
  },
  "lisp_1/tokens_1": {
   "type": "text",

@@ -135,6 +135,12 @@ def reveal_2d(game, row, col):
     visible:
         [False, False, False, True, True]
         [True, False, False, True, True]
+    >>> reveal_2d(game, 0, 1)
+    1
+    >>> reveal_2d(game, 1, 2)
+    1
+    >>> game["state"]
+    'won'
     """
     raise NotImplementedError
 
@@ -212,6 +218,18 @@ def place_mice_nd(game, num_mice, disallowed):
     board:
         [['m', 2], ['m', 2], [1, 1]]
         [[2, 2], [2, 2], [1, 1]]
+    dimensions: (2, 3, 2)
+    state: ongoing
+    visible:
+        [[False, False], [False, False], [False, False]]
+        [[False, False], [False, False], [False, False]]
+
+    >>> game = new_game_nd((2, 3, 2), 2)
+    >>> place_mice_nd(game, 2, {(0, 0, 0), (1, 2, 1)})
+    >>> dump(game)
+    board:
+        [[2, 2], ['m', 2], [1, 1]]
+        [['m', 2], [2, 2], [1, 1]]
     dimensions: (2, 3, 2)
     state: ongoing
     visible:

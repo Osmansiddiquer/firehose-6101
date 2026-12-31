@@ -50,26 +50,36 @@ def solve_in_all_orders(lab, name):
 T, F = True, False
 
 
+def mirrored(formula):
+    """The same formula with every True and False exchanged, for solvers that try False first."""
+    return [[(variable, not value) for variable, value in clause] for clause in formula]
+
+
+# If p is True, everything goes wrong. If p is False, so is q.
+WRONG_GUESS = [[("p", T), ("q", F)], [("p", F), ("r", T)], [("p", F), ("q", T), ("r", F)], [("q", F), ("r", F)]]
+
+
 @test("Solver", "one wrong guess")
 def _(lab):
     solve(lab, [], True)
-    solve(lab, [[("p", T), ("q", T)], [("p", F), ("q", T), ("r", T)], [("q", F), ("r", T)], [("q", F), ("r", F)]], True)
-    solve(lab, [[("p", T), ("q", T)], [("p", F), ("q", F), ("r", T)], [("q", T), ("r", T)], [("q", T), ("r", F)]], True)
-    solve(lab, [[("s", T), ("s", F)], [("p", T), ("q", T)], [("p", F), ("q", F), ("r", T)], [("q", T), ("r", T)], [("q", T), ("r", F)], [("s", T), ("s", F), ("t", F)]], True)
+    solve(lab, WRONG_GUESS, True)
+    solve(lab, mirrored(WRONG_GUESS), True)
+    solve(lab, [[("s", F), ("s", T)]] + WRONG_GUESS + [[("t", T), ("s", T), ("s", F)]], True)
 
 
 @test("Solver", "two wrong guesses in a row")
 def _(lab):
-    base = [[("p", T), ("q", T)], [("p", F), ("q", F), ("r", T)], [("q", T), ("r", T)], [("q", T), ("r", F)], [("p", F), ("q", F), ("r", F)]]
-    solve(lab, base, True)
-    solve(lab, [[("s", T), ("q", T)]] + base, True)
-    solve(lab, [[("s", T), ("q", T)]] + [[(v, (not b) if v == "p" else b) for v, b in clause] for clause in base], True)
+    formula = [[("p", T), ("t", T)], [("p", T), ("q", T), ("t", F)]]
+    formula += [[("p", F), ("q", first), ("r", second)] for first in (T, F) for second in (T, F)]
+    solve(lab, formula, True)
+    solve(lab, mirrored(formula), True)
+    solve(lab, [[("s", T), ("t", F)]] + formula, True)
 
 
 @test("Solver", "the same literal more than once")
 def _(lab):
-    base = [[("p", T), ("q", T)], [("p", F), ("q", F), ("r", T)], [("q", T), ("r", T)], [("q", T), ("r", F)]]
-    solve(lab, [clause * 3 for clause in base], True)
+    solve(lab, [clause + clause[::-1] for clause in WRONG_GUESS], True)
+    solve(lab, [[("s", F), ("s", F)], [("s", T), ("s", T), ("t", T), ("t", T)]], True)
 
 
 @test("Solver", "two clauses")
@@ -166,7 +176,7 @@ def schedule(lab, students, rooms, possible):
     for clause in formula:
         for item in clause:
             if len(item) != 2 or not isinstance(item[1], bool) or item[0] not in {f"{student}_{room}" for student in students for room in rooms}:
-                raise Failed(f"The formula from boolify_scheduling_problem has the literal {item!r}. A literal should look like ('Blake_kitchen', True), with a student and a room from the problem.{problem}")
+                raise Failed(f"The formula from boolify_scheduling_problem has the literal {item!r}. A literal should look like ('Bea_library', True), with a student and a room from the problem.{problem}")
     got = lab.satisfying_assignment(formula)
     if not possible:
         if got is not None:
@@ -192,9 +202,9 @@ def schedule(lab, students, rooms, possible):
 
 @test("Scheduling", "tiny problems")
 def _(lab):
-    schedule(lab, {"Rosa": ["cellar"]}, {"cellar": 1}, True)
-    schedule(lab, {"Rosa": ["cellar"], "Sam": ["tower"]}, {"cellar": 0, "tower": 2}, False)
-    schedule(lab, {"Rosa": ["cellar", "tower"], "Sam": ["barn"], "Tess": ["barn"]}, {"cellar": 1, "tower": 1, "barn": 3}, True)
+    schedule(lab, {"Rosa": ["cellar", "tower"]}, {"cellar": 0, "tower": 1}, True)
+    schedule(lab, {"Rosa": ["tower"], "Sam": ["tower"]}, {"cellar": 2, "tower": 1}, False)
+    schedule(lab, {"Rosa": ["cellar"], "Sam": ["barn", "cellar"], "Tess": ["barn", "tower"]}, {"cellar": 1, "tower": 1, "barn": 1}, True)
 
 
 def schedule_from_file(lab, name):

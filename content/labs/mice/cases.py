@@ -1,10 +1,11 @@
 """Tests for the Mice-sleeper lab. Run them all with: pytest test.py"""
+import hashlib
 import json
 import sys
 
 from labs import Failed, expect, short, test
 
-sys.setrecursionlimit(2_500)
+sys.setrecursionlimit(20_000)  # recursive programs may go through a whole board in one move
 
 with open("expected.json", encoding="utf-8") as file:
     EXPECTED = json.load(file)
@@ -230,16 +231,35 @@ def _(lab):
     check_first(lab, EXPECTED["firstnd"], False)
 
 
+@test("ND", "place_mice_nd on a large board")
+def _(lab):
+    dims = (6, 5, 6, 5, 6, 5)
+    with Places(lab, 483920):
+        game = lab.new_game_nd(dims, 4000)
+        lab.place_mice_nd(game, 4000, set())
+    if hashlib.sha256(repr(game["board"]).encode()).hexdigest() != "a78789af64d57eaf0a7f016258bbff42648af1995a0ad516ee39d0a75725b330":
+        raise Failed(f"With random_coordinates.seed = 483920, the board after place_mice_nd is wrong for the dimensions {dims} and 4,000 mice. It is too large to show here. Look at the tests with smaller boards first.")
+
+
+@test("ND", "a first move on a large board")
+def _(lab):
+    with Places(lab, 271828):
+        game = lab.new_game_nd((10, 9, 10, 9), 1)
+        count = lab.reveal_nd(game, (4, 4, 4, 4))
+    expect(count, 8_096, "With random_coordinates.seed = 271828, dimensions (10, 9, 10, 9) and one mouse, reveal_nd(game, (4, 4, 4, 4))")
+    expect(item(game["board"], (1, 1, 4, 8)), "m", "In that game, the cell at (1, 1, 4, 8)")
+
+
 @test("ND", "a tiny game in one dimension")
 def _(lab):
-    for moves, state in [([(5,), (1,), (8,), (3,), (9,)], "won"), ([(4,), (2,), (9,)], "lost")]:
-        with Places(lab, places=[(0,), (7,), (2,)]):
-            game = lab.new_game_nd((10,), 3)
+    for moves, state in [([(3,), (10,), (0,), (5,), (8,), (2,)], "won"), ([(11,), (5,), (6,), (0,)], "lost")]:
+        with Places(lab, places=[(1,), (6,), (7,)]):
+            game = lab.new_game_nd((12,), 3)
             results = [lab.reveal_nd(game, move) for move in moves]
-        story = f"\nThis is a board with 10 cells and mice at 0, 2 and 7. The moves are {moves}."
-        expect(results, [4, 1, 1, 0, 1] if state == "won" else [4, 1, 0], f"{story}\nCalling reveal_nd for each of them")
-        same(game["board"], ["m", 2, "m", 1, 0, 0, 1, "m", 1, 0], 'game["board"]', story)
-        same(game["visible"], [i in ((1, 3, 4, 5, 6, 8, 9) if state == "won" else (2, 3, 4, 5, 6)) for i in range(10)], 'game["visible"]', story)
+        story = f"\nThis is a board with 12 cells and mice at 1, 6 and 7. The moves are {moves}."
+        expect(results, [4, 4, 1, 0, 0, 0] if state == "won" else [4, 1, 1, 0], f"{story}\nCalling reveal_nd for each of them")
+        same(game["board"], [1, "m", 1, 0, 0, 1, "m", "m", 1, 0, 0, 0], 'game["board"]', story)
+        same(game["visible"], [i in ((0, 2, 3, 4, 5, 8, 9, 10, 11) if state == "won" else (5, 6, 8, 9, 10, 11)) for i in range(12)], 'game["visible"]', story)
         expect(game["state"], state, f"{story}\ngame['state']")
 
 
@@ -265,12 +285,12 @@ def check_toggle(lab, flat):
             same(kit.call("render", game), [["B" if on else "_"]], f"The result of render_{kit.name}, after {number + 1} calls to toggle_bed_{kit.name} on a board with one cell,")
             for key, want in [("board", [[0]]), ("visible", [[False]]), ("state", "ongoing")]:
                 same(game[key], want, f"game[{key!r}] after toggle_bed_{kit.name}")
-    with Places(lab, places=[(0, 0)]):
-        game = kit.new((2, 3), 1)
-        story = " on a board with 2 rows and 3 columns, and a mouse at (0, 0)"
-        calls = [("toggle_bed", (0, 1), True), ("reveal", (0, 1), 0), ("reveal", (1, 2), 3), ("reveal", (0, 1), 0), ("toggle_bed", (1, 2), None),
-                 ("toggle_bed", (0, 0), True), ("reveal", (0, 0), 0), ("toggle_bed", (0, 0), False), ("toggle_bed", (0, 1), False), ("reveal", (0, 0), 1),
-                 ("toggle_bed", (0, 1), None), ("toggle_bed", (0, 0), None)]
+    with Places(lab, places=[(2, 1)]):
+        game = kit.new((3, 2), 1)
+        story = " on a board with 3 rows and 2 columns, and a mouse at (2, 1)"
+        calls = [("toggle_bed", (0, 1), True), ("toggle_bed", (2, 1), True), ("reveal", (0, 1), 0), ("reveal", (0, 0), 3), ("toggle_bed", (0, 0), None),
+                 ("reveal", (0, 1), 0), ("reveal", (2, 1), 0), ("toggle_bed", (2, 1), False), ("toggle_bed", (0, 1), False), ("reveal", (0, 1), 1),
+                 ("reveal", (2, 0), 1), ("toggle_bed", (2, 1), None), ("reveal", (2, 1), 0), ("toggle_bed", (2, 1), None)]
         so_far = []
         for name, place, want in calls:
             so_far.append(kit.code(name, place))

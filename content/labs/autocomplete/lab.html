@@ -161,7 +161,7 @@ trie_set(t, 'cup', 40)      # adds three nodes</code></pre>
 <question id="complete_2" kind="text"><p>There are two correct results for <code>autocomplete(tree, "pi", 2)</code>. Write one of them.</p></question>
 <question id="complete_3" kind="text"><p>What is <code>autocomplete(tree, "pa", 2)</code>?</p></question>
 <question id="complete_4" kind="text"><p>What is <code>autocomplete(tree, "p")</code>?</p></question>
-<p>The trie makes this fast, because all words with the same beginning are below the same node. Your function should make use of that. It should not look through words that begin differently.</p>
+<p>The structure of a trie makes this fast. Your function should make use of that: it should not look through words that begin differently.</p>
 <p class="lab-go"><a href="#workspace" data-run-part="Autocomplete">Go to the editor for autocomplete</a></p>
 
 <h2>5) Filtering words</h2>
@@ -217,7 +217,7 @@ trie_set(t, 'cup', 40)      # adds three nodes</code></pre>
     text = f.read()</code></pre>
 <p>Make frequency tries from these books, and use your functions to answer the questions. Write the code in the <code>if __name__ == "__main__"</code> block of <code>lab.py</code>, and press <strong>Run lab.py</strong>. Write all sets like Python does.</p>
 <question id="oz_gre" kind="text"><p>In <em>The Wizard of Oz</em>, what are the five most common words that start with <code>gre</code>?</p></question>
-<p class="lab-note">Here is a small experiment. Measure how long <code>autocomplete</code> takes for this, using <code>time.time()</code> before and after. (You may import <code>time</code> inside the main block.) Then do the same with an ordinary dictionary of counts instead of a trie. Do not count the time for building them. Run it a few times. Which is faster, and why?</p>
+<p class="lab-note">Here is a small experiment. Measure how long <code>autocomplete</code> takes for this, using <code>time.time()</code> before and after. (<code>lab.py</code> imports <code>time</code> already.) Then do the same with an ordinary dictionary of counts instead of a trie. Do not count the time for building them. Run it a few times. Which is faster, and why?</p>
 <question id="oz_str" kind="text"><p>In <em>The Wizard of Oz</em>, what are the four most common words that start with <code>str</code>, <strong>apart from</strong> <code>straw</code>? You may need more than one line for this.</p></question>
 <question id="carol_ch" kind="text"><p>In <em>A Christmas Carol</em>, which words match the pattern <code>c*h</code>?</p></question>
 <question id="carol_bak" kind="text"><p>In <em>A Christmas Carol</em>, which words match the pattern <code>b?a*k*</code>?</p></question>
