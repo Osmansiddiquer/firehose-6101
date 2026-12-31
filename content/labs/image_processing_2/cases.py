@@ -8,7 +8,7 @@ from labs import Failed, expect, steps, test
 with open("expected.json", encoding="utf-8") as file:
     EXPECTED = json.load(file)
 
-SHIFT = {(-4, -6): 0.5, (3, 2): 0.5}
+SHIFT = {(-5, 3): 0.5, (2, -7): 0.5}
 KERNEL = {(-2, 1): 0.5, (0, 0): -1.25, (1, -2): 2, (3, 4): 0.25}
 
 
@@ -24,7 +24,7 @@ def noise(height, width, seed=0, mode="greyscale"):
     return picture(height, width, [rand.randint(0, 255) for _ in range(count)])
 
 
-SMALL = picture(3, 2, [20, 40, 60, 80, 100, 120])
+SMALL = picture(2, 3, [30, 90, 60, 120, 210, 150])
 
 
 def same_image(got, want, call, exact=True):
@@ -89,17 +89,17 @@ def _(lab):
 
 @test("Part 1", "correlate with one weight")
 def _(lab):
-    same_image(lab.correlate(SMALL, {(0, 0): 1}), SMALL, "correlate(a 3-by-2 image, {(0, 0): 1})")
-    same_image(lab.correlate(SMALL, {(0, 0): 3}), picture(3, 2, [60, 120, 180, 240, 300, 360]), "correlate(a 3-by-2 image, {(0, 0): 3})")
-    same_image(lab.correlate(SMALL, {(0, 1): 1}), picture(3, 2, [40, 0, 80, 0, 120, 0]), "correlate(a 3-by-2 image, {(0, 1): 1})")
-    same_image(lab.correlate(SMALL, {(-1, 0): 1}), picture(3, 2, [0, 0, 20, 40, 60, 80]), "correlate(a 3-by-2 image, {(-1, 0): 1})")
+    same_image(lab.correlate(SMALL, {(0, 0): 1}), SMALL, "correlate(a 2-by-3 image, {(0, 0): 1})")
+    same_image(lab.correlate(SMALL, {(0, 0): 3}), picture(2, 3, [90, 270, 180, 360, 630, 450]), "correlate(a 2-by-3 image, {(0, 0): 3})")
+    same_image(lab.correlate(SMALL, {(0, -2): 1}), picture(2, 3, [0, 0, 30, 0, 0, 120]), "correlate(a 2-by-3 image, {(0, -2): 1})")
+    same_image(lab.correlate(SMALL, {(-1, 0): 1}), picture(2, 3, [0, 0, 0, 30, 90, 60]), "correlate(a 2-by-3 image, {(-1, 0): 1})")
 
 
 @test("Part 1", "correlate does not round, clip, or change the image")
 def _(lab):
-    call = "correlate(a 3-by-2 image, {(0, 0): 0.25, (1, 0): -1})"
+    call = "correlate(a 2-by-3 image, {(0, 0): 0.25, (1, 0): -1})"
     got = unchanged(lambda image: lab.correlate(image, {(0, 0): 0.25, (1, 0): -1}), SMALL, call)
-    same_image(got, picture(3, 2, [-55, -70, -85, -100, 25, 30]), call, exact=False)
+    same_image(got, picture(2, 3, [-112.5, -187.5, -135, 30, 52.5, 37.5]), call, exact=False)
 
 
 @test("Part 1", "correlate on random images")
@@ -121,15 +121,17 @@ def _(lab):
 @test("Part 2", "get_pixel_extend")
 def _(lab):
     get = find(lab, "get_pixel_extend")
-    for row, col, want in [(1, 1, 80), (1, 2, 80), (-1, -1, 20), (-5, 1, 40), (7, 0, 100), (9, 9, 120), (0, -3, 20), (1, 300, 80)]:
-        expect(get(SMALL, row, col), want, f"get_pixel_extend(a 3-by-2 image, {row}, {col})")
+    for row, col, want in [(1, 1, 210), (1, 3, 150), (-2, -1, 30), (-5, 1, 90), (7, 0, 120), (9, 9, 150), (0, -3, 30), (1, 300, 150)]:
+        expect(get(SMALL, row, col), want, f"get_pixel_extend(a 2-by-3 image, {row}, {col})")
+    expect(get(picture(1, 2, [(9, 8, 7), (40, 50, 60)], "color"), 3, 5), (40, 50, 60), "get_pixel_extend(a 1-by-2 color image, 3, 5)")
 
 
 @test("Part 2", "get_pixel_wrap")
 def _(lab):
     get = find(lab, "get_pixel_wrap")
-    for row, col, want in [(1, 1, 80), (0, -1, 40), (-1, 0, 100), (3, 2, 20), (1, 5, 80), (-4, -3, 120), (302, 201, 120)]:
-        expect(get(SMALL, row, col), want, f"get_pixel_wrap(a 3-by-2 image, {row}, {col})")
+    for row, col, want in [(1, 1, 210), (1, -1, 150), (-1, 2, 150), (2, 4, 90), (0, 5, 60), (-3, -4, 150), (302, 201, 30)]:
+        expect(get(SMALL, row, col), want, f"get_pixel_wrap(a 2-by-3 image, {row}, {col})")
+    expect(get(picture(1, 2, [(9, 8, 7), (40, 50, 60)], "color"), 3, 6), (9, 8, 7), "get_pixel_wrap(a 1-by-2 color image, 3, 6)")
 
 
 @test("Part 2", "correlate uses the function it is given")
@@ -142,7 +144,7 @@ def _(lab):
             shown = ", get_pixel_" + name if extra else ""
             same_image(got, picture(height, width, want), f"correlate(a random {height}-by-{width} image, {KERNEL}{shown})", exact=False)
     got = lab.correlate(SMALL, {(5, 5): 2}, lambda image, row, col: 10 * row + col)
-    same_image(got, picture(3, 2, [110, 112, 130, 132, 150, 152]), "correlate(a 3-by-2 image, {(5, 5): 2}, a function that returns 10 * row + col)")
+    same_image(got, picture(2, 3, [110, 112, 114, 130, 132, 134]), "correlate(a 2-by-3 image, {(5, 5): 2}, a function that returns 10 * row + col)")
 
 
 @test("Part 2", "extend and wrap on the tiles picture")
@@ -159,7 +161,7 @@ def _(lab):
 def _(lab):
     blurred = find(lab, "blurred")
     same_image(blurred(picture(2, 2, [90] * 4), 3), picture(2, 2, [90] * 4), "blurred(a 2-by-2 image of 90s, 3)")
-    same_image(blurred(SMALL, 3), picture(3, 2, [40, 47, 67, 73, 93, 100]), "blurred(a 3-by-2 image, 3)")
+    same_image(blurred(SMALL, 3), picture(2, 3, [83, 93, 103, 117, 127, 137]), "blurred(a 2-by-3 image, 3)")
 
 
 @test("Part 3", "blurred on the lighthouse picture")
@@ -170,8 +172,8 @@ def _(lab):
 @test("Part 3", "sharpened on small images")
 def _(lab):
     sharpened = find(lab, "sharpened")
-    same_image(sharpened(SMALL, 1), SMALL, "sharpened(a 3-by-2 image, 1)")
-    same_image(sharpened(SMALL, 3), picture(3, 2, [0, 33, 53, 87, 107, 140]), "sharpened(a 3-by-2 image, 3)")
+    same_image(sharpened(SMALL, 1), SMALL, "sharpened(a 2-by-3 image, 1)")
+    same_image(sharpened(SMALL, 3), picture(2, 3, [0, 87, 17, 123, 255, 163]), "sharpened(a 2-by-3 image, 3)")
 
 
 @test("Part 3", "sharpened on pictures")
@@ -264,6 +266,13 @@ def _(lab):
     same_image(lab.filter_cascade([times(10), adds(1)])(image), picture(1, 3, [11, 21, 31]), "filter_cascade([times 10, add 1])(an image)")
     same_image(lab.filter_cascade([adds(5)])(image), picture(1, 3, [6, 7, 8]), "filter_cascade([add 5])(an image)")
     same_image(lab.filter_cascade([])(image), image, "filter_cascade([])(an image)")
+
+
+@test("Part 6", "a cascade of your own filters")
+def _(lab):
+    image, blur, edges = noise(6, 9, 11), find(lab, "make_blur_filter")(3), find(lab, "edges")
+    want = lab.inverted(edges(blur(image)))
+    same_image(lab.filter_cascade([blur, edges, lab.inverted])(image), want, "filter_cascade([a blur of size 3, edges, inverted])(a random image)")
 
 
 @test("Part 6", "a cascade can be used more than once, and inside another")

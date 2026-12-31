@@ -48,6 +48,23 @@ def check_starter(lab):
     assert failed >= count * 0.7, f"only {failed} of {count} tests fail on the starter file"
 
 
+def check_pytest(lab):
+    """pytest finds exactly the tests in cases.py, and -k part1 picks some of them."""
+    count = len(re.findall(r'^@test\("', (lab / "cases.py").read_text(), re.M))
+    first = len(re.findall(r'^@test\("' + re.escape(re.search(r'^@test\("([^"]+)"', (lab / "cases.py").read_text(), re.M)[1]) + '"', (lab / "cases.py").read_text(), re.M))
+    with tempfile.TemporaryDirectory() as folder:
+        work = Path(folder) / "lab"
+        shutil.copytree(lab, work)
+        for tool in ("labs.py", "labkit.py", "meter.py", "test.py"):
+            shutil.copy(ROOT / "grader" / tool, work)
+        for words, want in (([], count), (["-k", "part1"], first)):
+            done = subprocess.run([sys.executable, "-m", "pytest", "-q", *words, "test.py"], cwd=work, capture_output=True, text=True, timeout=60)
+            last = done.stdout.strip().splitlines()[-1]
+            assert "error" not in last, last
+            found = sum(int(n) for n in re.findall(r"(\d+) (?:passed|failed)", last))
+            assert found == want, f"pytest {' '.join(words)} ran {found} tests instead of {want}: {last}"
+
+
 def check_solution(lab, source):
     out = run(lab, source)
     assert re.search(r"^(\d+) of \1 tests passed", out, re.M), "\n".join(re.findall(r"^FAIL.*(?:\n .*)*", out, re.M))[:3000] or out[-1500:]
@@ -62,6 +79,7 @@ def check_wrong(lab, source, old, new, expected, words=""):
 def main():
     chosen = [lab for lab in LABS if not sys.argv[1:] or lab.name in sys.argv[1:]]
     jobs = [(f"{lab.name}: starter", check_starter, lab) for lab in chosen]
+    jobs += [(f"{lab.name}: pytest", check_pytest, lab) for lab in chosen]
     for lab in chosen if SOLUTIONS else []:
         source = Path(SOLUTIONS, lab.name + ".py").read_text()
         jobs.append((f"{lab.name}: solution", check_solution, lab, source))

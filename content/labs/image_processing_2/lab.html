@@ -42,14 +42,13 @@
 <tr><td><code>{(0, -3): 1}</code></td><td>Each pixel takes the value that is 3 places to its left. So the whole picture moves 3 places to the right.</td></tr></table>
 <p>The last one surprises almost everybody the first time. The offset says where to <em>look</em>, and the picture moves the other way.</p>
 <question id="kernel_shift" kind="radio"><p>What does the kernel <code>{(1, 0): 1}</code> do to a picture?</p><option>Moves it up by one row</option><option>Moves it down by one row</option><option>Moves it right by one column</option><option>Doubles its brightness</option></question>
-<question id="blur_weight" kind="radio"><p>Your blur can be written as a kernel too. For <code>blurred(image, 3)</code>, the kernel has 9 entries, one for each offset from <code>(-1, -1)</code> to <code>(1, 1)</code>. What is the weight in each entry?</p><option><code>1</code></option><option><code>1 / 3</code></option><option><code>1 / 9</code></option><option><code>9</code></option></question>
+<question id="blur_kernel" kind="text"><p>Your blur can be written as a kernel, too. What is the kernel for <code>blurred(image, 3)</code>? Write the whole dictionary. You can write fractions like <code>1/4</code>.</p></question>
 
 <h3>2.3) One image by hand</h3>
 <p>Before you write a function, it helps to do its job once yourself. Here is a small image:</p>
 <table class="fh-table"><tr><td>10</td><td>20</td><td>30</td></tr><tr><td>40</td><td>50</td><td>60</td></tr></table>
 <p>For now, everything outside the image counts as 0, just as in the first lab.</p>
 <question id="corr_hand" kind="text"><p>Correlate this image with <code>{(1, 0): 1, (0, -1): 2}</code>. Write the new <code>"pixels"</code> list, for example <code>[1, 2, 3, 4, 5, 6]</code>.</p></question>
-<details class="lab-hint-box"><summary>A hint</summary><p>The top left pixel looks at the pixel below it, which is 40, and at the pixel to its left, which is outside. So its new value is <code>40 * 1 + 0 * 2</code>, which is 40. The one next to it is <code>50 * 1 + 10 * 2</code>.</p></details>
 
 <h3>2.4) Two functions, not one</h3>
 <p>Look at the numbers you may get. They can be negative, or above 255, or not whole. Such a result is not a picture that can be saved. Before saving, two things have to happen to each value:</p>
@@ -68,7 +67,8 @@
 
 <h3>2.5) Check your results</h3>
 <question id="far_kernel" kind="text"><p>Imagine a kernel drawn as a grid with 9 rows and 9 columns. Every entry is 0, except for a single 1 in the <strong>top right</strong> corner. Write it as a dictionary.</p></question>
-<p>Try that kernel on <code>images/lighthouse.png</code>, and show the result. Which way did the picture move, and what fills the space that it left behind? If it is what you expected, go on.</p>
+<picture-check id="shifted_lighthouse" width="180" height="120" sha="e0d99e95813ae447934a2b381af2abad9da6335f71682bb3a0d7bc1cff46a09d"><p>Try that kernel on <code>images/lighthouse.png</code>. On this page, <code>show</code> the result, press <strong>Run lab.py</strong>, and download the picture. On your computer, use <code>save_image</code>. Then choose the file here.</p></picture-check>
+<p>Which way did the picture move, and what fills the space that it left behind? If something looks wrong, try your kernel on <code>images/dot.png</code>. It is black with a single white pixel, so you can see at once where every value goes.</p>
 <p class="lab-go"><a href="#workspace" data-run-part="Part 1">Go to the editor for Part 1</a></p>
 
 <h2>3) Part 2: What is outside the picture?</h2>
@@ -102,17 +102,19 @@ correlate(image, kernel, get_pixel_wrap)      # the picture repeats</code></pre>
 <ask>Passing functions around feels strange at first. It did for all of us. If you find yourself staring at the line, draw an environment diagram, or ask someone in the <strong>6-3 group</strong> to draw it with you.</ask>
 
 <h3>3.4) Check your results</h3>
-<p>Here is the same kernel, <code>{(-4, -6): 0.5, (3, 2): 0.5}</code>, applied to <code>images/tiles.png</code> with all three behaviors. Look closely at the borders:</p>
+<p>Here is the same kernel, <code>{(-5, 3): 0.5, (2, -7): 0.5}</code>, applied to <code>images/tiles.png</code> with all three behaviors. Look closely at the borders:</p>
 <figure class="lab-figure"><div class="lab-row"><img src="/media/image_processing_2/tiles_zero.png" width="240" height="160" alt="The tiles picture, doubled, with dark borders"><img src="/media/image_processing_2/tiles_extend.png" width="240" height="160" alt="The tiles picture, doubled, with streaks at the borders"><img src="/media/image_processing_2/tiles_wrap.png" width="240" height="160" alt="The tiles picture, doubled, with the opposite side showing at the borders"></div><figcaption>Zero, extend and wrap.</figcaption></figure>
-<picture-check id="extend_fern" width="180" height="120" sha="85304d578b3af20011c6ea8a84a8846aa4c95277da24e78b85a15d8499ce6d99"><p>Apply this kernel to <code>images/fern.png</code> with the <strong>extend</strong> behavior, and then use <code>round_and_clip_image</code>. On this page, <code>show</code> the result, press <strong>Run lab.py</strong>, and download the picture. On your computer, use <code>save_image</code>. Then choose the file here.</p></picture-check>
+<picture-check id="extend_fern_2" width="180" height="120" sha="5c3b76e371494c0e90bab78c701b83965ea844e14440364b27e48a78f85347e0"><p>Apply this kernel to <code>images/fern.png</code> with the <strong>extend</strong> behavior, and then use <code>round_and_clip_image</code>. Choose your saved picture here.</p></picture-check>
+<picture-check id="wrap_lighthouse" width="180" height="120" sha="f5fb6f9acf235bb9c106fa86acfc1069542033e2205b67d1fbbe6642f15b514d"><p>Now apply it to <code>images/lighthouse.png</code> with the <strong>wrap</strong> behavior.</p></picture-check>
 <p class="lab-go"><a href="#workspace" data-run-part="Part 2">Go to the editor for Part 2</a></p>
 
 <h2>4) Part 3: Three filters</h2>
 <p>With <code>correlate</code> and <code>round_and_clip_image</code> done, each filter is now only a few lines. This is the payoff for writing small, general functions first.</p>
 
 <h3>4.1) A better blur</h3>
-<p>Change <code>blurred(image, kernel_size)</code> so that it uses <code>correlate</code> with the extend behavior. You will need the kernel for any odd size, so write a helper function that builds it. (It will be useful again in a minute.)</p>
+<p>Change <code>blurred(image, kernel_size)</code> so that it uses <code>correlate</code> with the extend behavior. It should work for any odd size.</p>
 <p>The old tests from the first lab expected dark borders, so your new version is not supposed to pass those any more. It is a different function now.</p>
+<picture-check id="blurred_fern_7" width="180" height="120" sha="25e2f0fd243c9c094f884b457e426313b4e662446b75f50fdf1722ab4783e29d"><p>Blur <code>images/fern.png</code> with size 7, and choose your saved picture here.</p></picture-check>
 
 <h3>4.2) Sharpening</h3>
 <p>It may sound odd, but a blur can make a picture look <em>sharper</em>. Think about what a blur takes away: the fine details. So the difference between the original and its blurred copy <em>is</em> the fine details. Add that difference to the original, and the details stand out more:</p>
@@ -121,13 +123,14 @@ correlate(image, kernel, get_pixel_wrap)      # the picture repeats</code></pre>
 <question id="sharpen_value" kind="text"><p>A pixel is 200, and the average of the square around it is 120. What is it after sharpening, once it is a proper image again?</p></question>
 <p>Write <code>sharpened(image, kernel_size)</code>, where <code>kernel_size</code> is the size of the blur. Use the extend behavior. Be careful with one thing: <strong>do not round until the very end</strong>. That means you cannot use the result of <code>blurred</code>, because it has already been rounded.</p>
 <p>Something to think about: with the extend behavior, this can also be done with a <em>single</em> correlation. Which kernel would do that, for a blur of size 3? You may write it either way.</p>
+<picture-check id="sharpened_fern_5" width="180" height="120" sha="e6d01752acf4cc7f0607bdf041e136753d56130b41c9d64cf36795ac79e21679"><p>Sharpen <code>images/fern.png</code> with size 5, and choose your saved picture here.</p></picture-check>
 
 <h3>4.3) Edges</h3>
 <p>An edge is a place where the brightness changes quickly. These two kernels measure how quickly it changes, one from top to bottom and one from left to right:</p>
 <pre><code class="language-text">down      -1 -2 -1        across    -1  0  1
            0  0  0                  -2  0  2
            1  2  1                  -1  0  1</code></pre>
-<p>Take a moment with the first one. On a flat area, the row above and the row below are the same, so everything cancels and the result is 0. If it is brighter below, the result is a large positive number. If it is darker below, it is a large negative number.</p>
+<p>Take a moment with the first one. What result does it give on an area where all the pixels are the same? What if it is much brighter below than above? And what if it is much darker?</p>
 <p>Each kernel sees only one direction, so we need both. If they give <em>a</em> and <em>b</em> for some pixel, the strength of the edge there is √(<em>a</em>² + <em>b</em>²). This is known as the <em>Sobel operator</em>.</p>
 <figure class="lab-figure"><img src="/media/image_processing_2/lighthouse_edges.png" width="360" height="240" alt="White outlines of the lighthouse, the moon and the hills on black"><figcaption>The edges of the lighthouse picture.</figcaption></figure>
 <question id="edges_early" kind="radio"><p>Suppose you call <code>round_and_clip_image</code> on the two results <em>before</em> you combine them. What goes wrong?</p><option>Nothing. The picture is the same.</option><option>Edges where it gets darker, to the right or toward the bottom, are lost.</option><option>Flat areas turn white.</option><option>The picture is shifted by one pixel.</option></question>
@@ -201,7 +204,7 @@ effect(image)                  # the same as f3(f2(f1(image)))</code></pre>
 <question id="cascade_order" kind="text"><p>Filter <code>f</code> adds 10 to every pixel, and filter <code>g</code> doubles every pixel. An image has one pixel, with value 5. What is the pixel after <code>filter_cascade([g, f, g])</code>?</p></question>
 <p>Write <code>filter_cascade(filters)</code>. Think about the empty list, too: what should a cascade of no filters do?</p>
 <question id="cascade_mixed" kind="radio"><p>Can one cascade contain both greyscale filters and color filters?</p><option>Yes, in any order.</option><option>Not in general. Each filter receives what the one before it returned, so all of them must work on the same kind of image.</option><option>Yes, as long as the greyscale filters come first.</option><option>No, because <code>filter_cascade</code> only accepts color filters.</option></question>
-<picture-check id="cascade_balloons" width="150" height="90" color sha="ef07773b1ef9c952ecb53dd61f80aa0a8c573e53767d626f226e33dbf1607bfa"><p>Make a cascade of two color filters: a blur of size 5, and then <code>edges</code>. Apply it to <code>images/balloons.png</code>, and choose your saved picture here. Compare it with the edges of the original. Why might someone blur first?</p></picture-check>
+<picture-check id="cascade_four" width="150" height="90" color sha="25390e3dff99236fe225b9f0b73e190747a21dd894e6d423d173c9d29e51ba58"><p>Make a cascade of four color filters: a blur of size 3, then <code>edges</code>, then <code>inverted</code>, and then sharpening with size 5. Apply it to <code>images/balloons.png</code>, and choose your saved picture here. What does it look like? Try leaving one of the four out.</p></picture-check>
 <p class="lab-go"><a href="#workspace" data-run-part="Part 6">Go to the editor for Part 6</a></p>
 
 <h2>8) Part 7: Seam carving</h2>
@@ -266,7 +269,7 @@ cheapest way here              seam
 <li>The energy is computed again for every seam.</li>
 <li>The original image is not changed. That should also hold when <code>num_cols</code> is 0.</li>
 </ul>
-<picture-check id="carved_balloons" width="100" height="90" color sha="7964e9fdba636871afcf48c37e503a06395018c4cdfac1106310f724f6e1b847"><p>Remove 50 columns from <code>images/balloons.png</code>, and choose your saved picture here. This does a lot of work, so it may take a while: up to half a minute on this page, and less on your computer. Try it with 5 columns first. On your computer, you can print a line for each seam to see how far it is.</p></picture-check>
+<picture-check id="carved_30" width="120" height="90" color sha="9f72955a3b82d611efccdc0a9a672775e245a93366e28da9b03053d19fadf1da"><p>Remove <strong>30</strong> columns from <code>images/balloons.png</code>, and choose your saved picture here. This does a lot of work, so it may take a while: up to half a minute on this page, and less on your computer. Try it with 5 columns first. On your computer, you can print a line for each seam to see how far it is.</p></picture-check>
 <p class="lab-go"><a href="#workspace" data-run-part="Part 7">Go to the editor for Part 7</a></p>
 
 <h2>9) Your code</h2>
@@ -279,6 +282,7 @@ cheapest way here              seam
 <ul>
 <li>How <code>correlate</code> can have three different behaviors at the borders without a single <code>if</code>.</li>
 <li>What <code>color_filter_from_greyscale_filter</code> takes and returns, and which frame remembers <code>filt</code>.</li>
+<li>How <code>filter_cascade</code> applies the filters in the right order.</li>
 <li>Why <code>make_blur_filter</code> is needed at all.</li>
 <li>How your program finds the best seam without looking at every seam.</li>
 </ul>

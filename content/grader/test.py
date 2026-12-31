@@ -22,14 +22,14 @@ else:
     CASES = labs.collect()
     PARTS = list(dict.fromkeys(case["part"] for case in CASES))
 
-    def test_id(case):
+    def numbered_name(case):
         """Number the parts, as in "part2 Autocomplete: ...", so that -k part2 always works."""
         number = PARTS.index(case["part"]) + 1
         if case["part"] == f"Part {number}":
             return case["name"].replace("Part ", "part", 1)
         return f"part{number} {case['name']}"
 
-    @pytest.mark.parametrize("case", CASES, ids=[test_id(case) for case in CASES])
+    @pytest.mark.parametrize("case", CASES, ids=[numbered_name(case) for case in CASES])
     def test_lab(case):
         outcome, message, output = labs.run_case(case)
         if output:

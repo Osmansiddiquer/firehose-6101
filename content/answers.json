@@ -1041,13 +1041,6 @@
   ],
   "explain": "Each new pixel takes the value of the pixel below it. So what was in row 5 is now in row 4: the picture moves up."
  },
- "image_processing_2/blur_weight": {
-  "type": "choice",
-  "values": [
-   "2"
-  ],
-  "explain": "An average of nine numbers is their sum divided by 9, so each one counts for one ninth."
- },
  "image_processing_2/corr_hand": {
   "type": "text",
   "answers": [
@@ -2007,5 +2000,13 @@
   ],
   "solution": "(define (flat L)\n  (if (equal? L ())\n    ()\n    (if (list? (car L))\n      (append (flat (car L)) (flat (cdr L)))\n      (cons (car L) (flat (cdr L)))\n    )\n  )\n)",
   "explain": "If the first element is a list, it has to be flattened, too, and the two results are joined with <code>append</code>."
+ },
+ "image_processing_2/blur_kernel": {
+  "type": "text",
+  "answers": [
+   "{(-1, -1): 1/9, (-1, 0): 1/9, (-1, 1): 1/9, (0, -1): 1/9, (0, 0): 1/9, (0, 1): 1/9, (1, -1): 1/9, (1, 0): 1/9, (1, 1): 1/9}",
+   "{(-1, -1): 1 / 9, (-1, 0): 1 / 9, (-1, 1): 1 / 9, (0, -1): 1 / 9, (0, 0): 1 / 9, (0, 1): 1 / 9, (1, -1): 1 / 9, (1, 0): 1 / 9, (1, 1): 1 / 9}"
+  ],
+  "explain": "An average of nine numbers is their sum divided by 9, so each one counts for one ninth."
  }
 }

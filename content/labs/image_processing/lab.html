@@ -2,7 +2,7 @@
 
 <h2>Welcome</h2>
 <p>Welcome to Firehose 6.101, and to your first lab! Labs are where you put the ideas from the readings to work, by building something larger than a practice exercise. Each one has the same shape: a page like this to read, some questions to answer along the way, and a file named <code>lab.py</code> for your code, with tests that tell you how you are doing.</p>
-<p>This lab is shorter than the ones that follow, because part of the work is getting to know the tools. Go slowly, try things out, and do not worry if the setup takes a while. You only do it once.</p>
+<p>Part of the work in this first lab is getting to know the tools. Go slowly, try things out, and do not worry if the setup takes a while. You only do it once.</p>
 <ask><strong>You are not doing this alone.</strong> Whenever you are stuck, or just not sure, ask in the <strong>6-3 group</strong>. No question is too small, and somebody else is almost always wondering the same thing. You will see reminders like this one throughout the labs and readings. Good questions say what you tried, what you expected, and what happened. Share the few lines you are asking about, but not your whole solution, so that others still get to solve it themselves.</ask>
 <p>The topic is pictures. A black-and-white photograph is a grid of numbers, and once you see it that way, changing the picture becomes ordinary work with lists and loops. You will repair a broken filter that swaps light and dark, and then write a filter that blurs.</p>
 
@@ -163,7 +163,7 @@ but it should be 150</code></pre>
 <option>No</option></question>
 
 <h3>3.2) Meet the code</h3>
-<p>You do not have to write this filter. It is already in <code>lab.py</code>. But it was written in a hurry, and it has <strong>five bugs</strong>. Your job is to find them and fix them.</p>
+<p>You do not have to write this filter. It is already in <code>lab.py</code>. But it was written in a hurry, and it has <strong>several bugs</strong>. Your job is to find them and fix them.</p>
 <p>That may sound like a strange way to begin. We do it because everyone writes bugs, all the time, including people who have programmed for decades. Finding them calmly is one of the most useful skills in this course, and small functions are the best place to practice.</p>
 <p>Open <code>lab.py</code> and read these three functions from top to bottom. Do not fix anything yet.</p>
 <ul>
@@ -185,14 +185,14 @@ but it should be 150</code></pre>
     print(get_pixel(small, 0, 2), "should be 100")
     print(get_pixel(small, 1, 0), "should be 150")</code></pre>
 <p>Notice that we wrote down the right answer <em>before</em> running the code. Otherwise it is easy to look at a wrong number and believe it.</p>
-<p>Run it. One line is right and one is wrong. That is good news: you have caught the first bug in the act. Now read the line of <code>get_pixel</code> that finds the position, and follow the walk from section 2.3 with row 1, column 0. Where does the code go instead?</p>
-<question id="square_hides" kind="radio"><p>The starter code for <code>get_pixel</code> looks up position <code>row * image["height"] + col</code>. For which images does it give the right answer at every place?</p>
+<p>Run it. One line is right and one is wrong. That is good news: you have caught the first bug in the act. Now find out why. Go through <code>get_pixel</code> by hand with row 1, column 0, and compare with the walk from section 2.3.</p>
+<p>Once you can say in a sentence what is wrong, fix it, and run <code>lab.py</code> again. Then choose <strong>Part 1</strong> next to <strong>Run tests</strong>, or type <code>pytest -k part1 test.py</code> on your computer. The first test should pass. The others may still fail, and that is fine.</p>
+<question id="square_hides" kind="radio"><p>Before the repair, <code>get_pixel</code> looked up position <code>row * image["height"] + col</code>. For which images did that give the right answer at every place?</p>
 <option>None of them</option>
 <option>Images that are wider than they are tall</option>
 <option>Square images, and images with only one row</option>
 <option>All of them</option></question>
 <p>This is why our small picture has 2 rows and 3 columns, and not 3 and 3. With a square picture, the mistake would have stayed hidden.</p>
-<p>Once you can say in a sentence what is wrong, fix it, and run <code>lab.py</code> again. Then choose <strong>Part 1</strong> next to <strong>Run tests</strong>, or type <code>pytest -k part1 test.py</code> on your computer. The first test should pass. The others may still fail, and that is fine.</p>
 <p>Now do the same for <code>set_pixel</code>: change one pixel of <code>small</code>, print the picture with <code>print_values(small)</code>, and see whether the right pixel changed.</p>
 <details class="lab-hint-box"><summary>What if I get an error message?</summary><p>An error message is Python telling you where it got stuck. It looks alarming, but it is the most helpful kind of failure.</p>
 <ul><li>Read the <strong>last line</strong> first. It names the problem. For example, <code>IndexError: list index out of range</code> means that the code asked for a position beyond the end of a list.</li>
@@ -202,7 +202,7 @@ but it should be 150</code></pre>
 <ask>Staring at the same line for twenty minutes? That is the moment to write to the 6-3 group. Tell them which small example you tried, and what you got. Quite often you will spot the bug while you are typing the question.</ask>
 
 <h3>3.4) Whose list is it?</h3>
-<p>The other three bugs are in <code>inverted</code>. One of them is sneaky: it damages the picture that was passed in. To understand it, look at this short program first. It is a good moment to draw an environment diagram, as in <a href="/fall26/readings/environment_model">the reading</a>.</p>
+<p>The bugs that are left are in <code>inverted</code>. Before you look for them, here is a short program. It is a good moment to draw an environment diagram, as in <a href="/fall26/readings/environment_model">the reading</a>.</p>
 <pre><code class="language-py">first = {"mode": "greyscale", "height": 1, "width": 2, "pixels": [10, 20]}
 second = {"mode": "greyscale", "height": 1, "width": 2, "pixels": first["pixels"]}
 second["pixels"][0] = 99
@@ -222,7 +222,6 @@ print(first["pixels"])</code></pre>
 <li>Run the tests for Part 1 again, before you look for the next bug.</li>
 </ol>
 <p>Next to each fix, leave a short comment about what was wrong. It will help you when you explain your work to someone else.</p>
-<details class="lab-hint-box"><summary>I found some, but not all five</summary><p>There is one in <code>get_pixel</code>, one in <code>set_pixel</code>, and three in <code>inverted</code>. Of those three, one is about which list is used, one is about which places are visited, and one is about the arithmetic.</p></details>
 <p>When all the tests for Part 1 pass, enjoy the result. At the bottom of <code>lab.py</code>, remove the <code>#</code> in front of the line that shows the inverted lighthouse, and run it.</p>
 <picture-check id="inverted_fern" width="180" height="120" sha="f3af7f90a64f5189c002680e2d9f534434f85e572864cb6ddb4c6e47b288077d"><p>Now invert <code>images/fern.png</code>, which is not in the tests. On this page, <code>show</code> your result, press <strong>Run lab.py</strong>, and use the <strong>Download</strong> link under the picture. On your computer, use <code>save_image</code>. Then choose the file here.</p></picture-check>
 <p>Well done. You have read someone else's code, found out how it was broken, and repaired it. This is a good place to take a break.</p>
@@ -276,16 +275,8 @@ print(first["pixels"])</code></pre>
 <ask>Borders are fiddly. If one of your nine numbers is off, compare with someone in the 6-3 group, and work out together which square you see differently.</ask>
 
 <h3>4.5) Write it</h3>
-<p>You have all the pieces. Here is one way to put them together. Do not worry about speed yet, just make it work:</p>
-<ol>
-<li>Start with an empty list for the new pixels.</li>
-<li>Visit every row, and every column in that row, just as <code>inverted</code> does.</li>
-<li>For each place, add up the numbers in the square around it. You need two more loops for this, one for the rows of the square and one for its columns. Use <code>get_pixel</code> to read each number.</li>
-<li>Divide by how many places the square has, round, and add the result to your list.</li>
-<li>At the end, return a new image dictionary.</li>
-</ol>
-<p>Use <code>blur_size</code> to work out where the inner loops start and stop. Do not write out the nine places by hand, because then your function would only work for size 3.</p>
-<ask>Four loops inside each other are a lot to keep track of. If yours are tangled up, ask in the 6-3 group. It helps to say which loop does what.</ask>
+<p>You have all the pieces. Do not worry about speed yet, just make it work. Before you type anything, write down in a few words what your function has to do for one pixel, and then what it has to do for all of them. Remember that it should work for every positive odd size, and not only for 3.</p>
+<ask>Loops inside loops are a lot to keep track of. If yours are tangled up, ask in the 6-3 group. It helps to say which loop does what.</ask>
 <p>Test it on something small first:</p>
 <ul>
 <li>Size 1 should change nothing at all.</li>

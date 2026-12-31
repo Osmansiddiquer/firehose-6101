@@ -13,7 +13,7 @@ Brightness runs from 0 (black) to 255 (white).
 from labkit import load_image, print_values, save_image, show
 
 
-# Part 1: Repair the inversion filter. This part has five bugs.
+# Part 1: Repair the inversion filter. This part has several bugs.
 
 
 def get_pixel(image, row, col):
@@ -49,10 +49,10 @@ def inverted(image):
         "width": image["width"],
         "pixels": image["pixels"],
     }
-    for row in range(image["height"]):
+    for row in range(image["height"] + 1):
         for col in range(image["width"] - 1):
             color = get_pixel(image, row, col)
-            set_pixel(result, row, col, 256 - color)
+            set_pixel(result, row, col, 254 - color)
     return result
 
 

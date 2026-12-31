@@ -107,13 +107,13 @@
   /* Ignore spacing and quote style, but not inside words. */
   const tidy = text => text.replace(/\r/g, "").replace(/"/g, "'").split("\n").map(line =>
     line.trim().replace(/\s+/g, " ").replace(/ ?([\[\](){},:]) ?/g, "$1").replace(/,([)\]}])/g, (m, c) => c === ")" ? m : c)).join("\n").trim();
-  /* The order inside a set does not matter, and neither does it in a logic formula
+  /* The order inside a set or a dictionary does not matter, and neither does it in a logic formula
    * (a list of clauses, which are lists of literals like ('a',True)). */
   const FORMULA = /^\[(\[(\('\w+',(True|False)\),?)*\],?)*\]$/;
   const sameText = (a, b) => {
     const plain = text => {
       const flat = tidy(/^\s*[[{]/.test(text) ? text.replace(/\n/g, " ") : text);
-      if (/^\{[^:]*\}$/.test(flat)) return flat.slice(1, -1).split(/,(?![^(]*\))/).sort().join();
+      if (/^\{[^{}]*\}$/.test(flat)) return flat.slice(1, -1).split(/,(?![^(]*\))/).sort().join();
       if (FORMULA.test(flat)) return "formula" + (flat.slice(1, -1).match(/\[[^\]]*\]/g) || []).map(clause => (clause.match(/\([^)]*\)/g) || []).sort().join()).sort().join(";");
       return flat;
     };
