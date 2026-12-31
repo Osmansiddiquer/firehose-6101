@@ -1227,33 +1227,12 @@
   ],
   "explain": "Find the path with IDs first, and then translate each ID to a name."
  },
- "bacon/goal_start": {
-  "type": "choice",
-  "values": [
-   "2"
-  ],
-  "explain": "The starting actor already passes the test, so the shortest path has just that actor in it."
- },
  "bacon/movie_titles": {
   "type": "text",
   "answers": [
    "['A Hollow Compass in Paris', 'The Glass Map in Paris', 'A Polite Promise Returns', 'The Amber Map']"
   ],
   "explain": "Find the path of actors first. Then, for each pair of neighbors on the path, find a film that they were both in."
- },
- "snekoban/won_yet": {
-  "type": "choice",
-  "values": [
-   "1"
-  ],
-  "explain": "There is one target, and the player is standing on it. There has to be a computer on it."
- },
- "snekoban/can_win": {
-  "type": "choice",
-  "values": [
-   "1"
-  ],
-  "explain": "The computer is in the top row, right below a wall. To push it down, the player would have to stand inside the wall. So it can only move left and right, and the target is in the row below."
  },
  "snekoban/go_up": {
   "type": "text",
@@ -1282,13 +1261,6 @@
    "(2, 4)"
   ],
   "explain": "That cell is empty, so the player simply moves."
- },
- "snekoban/try_solve": {
-  "type": "choice",
-  "values": [
-   "1"
-  ],
-  "explain": "No moves are needed, so the shortest list of moves is the empty list. `None` would mean that there is no solution."
  },
  "autocomplete/root_value": {
   "type": "text",
@@ -2008,5 +1980,26 @@
    "{(-1, -1): 1 / 9, (-1, 0): 1 / 9, (-1, 1): 1 / 9, (0, -1): 1 / 9, (0, 0): 1 / 9, (0, 1): 1 / 9, (1, -1): 1 / 9, (1, 0): 1 / 9, (1, 1): 1 / 9}"
   ],
   "explain": "An average of nine numbers is their sum divided by 9, so each one counts for one ninth."
+ },
+ "snekoban/one_target": {
+  "type": "choice",
+  "values": [
+   "1"
+  ],
+  "explain": "Every target needs a computer. The one on the left is still empty."
+ },
+ "snekoban/fewest_moves": {
+  "type": "text",
+  "answers": [
+   "[\"left\", \"left\"]"
+  ],
+  "explain": "The first step takes the player next to the computer. The second one pushes it onto the target."
+ },
+ "snekoban/by_hand": {
+  "type": "text",
+  "answers": [
+   "7"
+  ],
+  "explain": "One shortest solution is right, up, left, left, down, left, up. Your solver may find another one that is just as short."
  }
 }

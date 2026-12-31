@@ -11,8 +11,8 @@
 </ul>
 
 <h2>2) Introduction</h2>
-<p>Have you heard of <em>six degrees of separation</em>? It is the idea that any two people in the world are connected by a short chain of people who know each other, with at most six steps.</p>
-<p>Film fans have their own version, and at its center is the actor Kevin Bacon. Everybody who has been in a film with Kevin Bacon has a <em>Bacon number</em> of 1. Everybody who has been in a film with one of <em>those</em> people, but not with Kevin Bacon himself, has a Bacon number of 2, and so on. What is Kevin Bacon's own number? Think about it for a second.</p>
+<p>You probably know somebody who knows somebody famous. An old idea, called <em>six degrees of separation</em>, says that this works for everyone: pick any two people on Earth, and a chain of at most six friendships leads from one to the other.</p>
+<p>Film fans turned this into a game about the actor Kevin Bacon. If you were in a film with him, your <em>Bacon number</em> is 1. If you were not, but you were in a film with someone whose number is 1, then yours is 2. The next step is 3, and so on. What is Kevin Bacon's own number? Think about it for a second.</p>
 <figure class="lab-figure"><img src="/media/bacon/numbers.svg" width="640" height="300" alt="Kevin is connected to Ada, Ben and Cleo, who have number 1. Dev, Eva and Finn are one step further, with number 2. Gus is connected only to Eva and has number 3."><figcaption>A line means that two actors were in a film together.</figcaption></figure>
 <p>An actor's Bacon number is always the <strong>smallest</strong> number of films that connects them to Kevin Bacon. In the picture, you could get to Eva with three steps, through Ada and Dev. But there is a way with two, so her number is 2.</p>
 
@@ -59,7 +59,7 @@
 <p>Next, we want to find everybody who has a certain Bacon number. The function is <code>actors_with_bacon_number(transformed_data, num)</code>, and it returns a <strong>set</strong> of ID numbers. If nobody has that number, the set is empty.</p>
 
 <h3>5.1) Tests first</h3>
-<p>Before you write the function, write tests for it. This may feel backward, but it makes you decide exactly what the right answer is, and you will know at once when your function works.</p>
+<p>Before you write the function, write tests for it. This may feel backward, but you have to decide what the right answer is before you see what your code says.</p>
 <p>Load <code>tiny.pickle</code> and print it. Draw the actors and their connections on paper, and work these out <strong>by hand</strong>:</p>
 <question id="tiny_0" kind="text"><p>In <code>tiny.pickle</code>, which actors have a Bacon number of 0? Write a Python set, such as <code>{1, 2}</code>.</p></question>
 <question id="tiny_1" kind="text"><p>Which actors have a Bacon number of 1?</p></question>
@@ -69,7 +69,6 @@
 
 <h3>5.2) Writing the function</h3>
 <p>Look at the picture in section 2 again, and imagine that you know everybody with a Bacon number of 1. How could you find everybody with a Bacon number of 2? Who should <em>not</em> be included?</p>
-<p>When you see how to get from 1 to 2, try to describe a step that gets you from any number to the next one.</p>
 <p>Your function should be fast enough for the large database, and it should work for any number, not only small ones. In some databases, Bacon numbers go into the hundreds. And someone may ask for a number that is much larger than anybody has.</p>
 
 <h3>5.3) The large database</h3>
@@ -78,7 +77,7 @@
 
 <h2>6) Part 3: Bacon paths</h2>
 <p>Knowing that someone has a Bacon number of 4 is nice, but <em>how</em> are they connected? Write <code>bacon_path(transformed_data, actor_id)</code>. It returns a list of ID numbers that starts with Kevin Bacon and ends with the given actor, where each actor in the list has acted with the next one. It must be as short as possible. If there is no such path, return <code>None</code>.</p>
-<p>There may be several shortest paths. Any of them is fine: the tests check that your path is real, and that no shorter one exists.</p>
+<p>There may be several shortest paths. Any of them is fine, here and in the parts below: the tests check that your path is real, and that no shorter one exists. The same goes for your own tests. You may choose a pair with only one shortest path, or one with several, as long as your test accepts what your function returns.</p>
 
 <h3>6.1) A test first</h3>
 <question id="tiny_path" kind="text"><p>In <code>tiny.pickle</code>, what is the shortest path from Kevin Bacon to actor 1205? Work it out by hand, and write it as a list of ID numbers.</p></question>
@@ -93,7 +92,7 @@
 <p class="lab-go"><a href="#workspace" data-run-part="Part 3">Go to the editor for Part 3</a></p>
 
 <h2>7) Part 4: Between any two actors</h2>
-<p>What makes Kevin Bacon so special? Nothing, really. Write <code>actor_to_actor_path(transformed_data, actor_id_1, actor_id_2)</code>, which finds a shortest path between any two actors. As before, return a list of IDs with both ends included, or <code>None</code> if there is no path.</p>
+<p>The same search can start anywhere, and not only at Kevin Bacon. Write <code>actor_to_actor_path(transformed_data, actor_id_1, actor_id_2)</code>, which finds a shortest path between any two actors. As before, return a list of IDs with both ends included, or <code>None</code> if there is no path.</p>
 <p>First, write a test in <code>test_tiny_actor_to_actor_path</code>. Choose two different actors from <code>tiny.pickle</code> that are connected, neither of them Kevin Bacon, and work out the path by hand.</p>
 <question id="actor_path_names" kind="text"><p>In <code>large.pickle</code>, what is the shortest path from Simone Quinham to Selma Quinford? (Again, there is only one.) Write a Python list of names.</p></question>
 
@@ -104,7 +103,6 @@
 <h2>8) Part 5: Any goal</h2>
 <p>So far, we always knew exactly whom we were looking for. But sometimes we want the shortest path to <em>any</em> actor of a certain kind: anybody from a list, for example, or anybody who was in some film.</p>
 <p>So let us make the goal a function. Write <code>actor_path(transformed_data, actor_id_1, goal_test_function)</code>. The last argument is a function that takes an actor ID, and returns <code>True</code> if that actor is a good place to end. Return a shortest path from <code>actor_id_1</code> to any actor that passes the test, or <code>None</code> if there is none.</p>
-<question id="goal_start" kind="radio"><p>What should <code>actor_path(data, 52, goal)</code> return if <code>goal(52)</code> is <code>True</code>?</p><option><code>None</code></option><option><code>[]</code></option><option><code>[52]</code></option><option>The path to the nearest <em>other</em> actor that passes the test</option></question>
 <p>Write a test for it in <code>test_tiny_actor_path</code>. It should check at least two things: a goal that can be reached, and a goal that cannot.</p>
 <p>Then look at your functions once more. Can one of them now do the work for the others?</p>
 <p class="lab-go"><a href="#workspace" data-run-part="Part 5">Go to the editor for Part 5</a></p>
@@ -119,11 +117,16 @@
 <p>Write some code that finds the shortest list of <strong>film titles</strong> connecting two actors. It is not tested, so you decide what the function is called and what it takes. The file <code>resources/movies.pickle</code> holds a dictionary from titles to film IDs.</p>
 <question id="movie_titles" kind="text"><p>In <code>large.pickle</code>, which films connect Wanda Quinton to Selma Kelstein? (There is only one shortest way.) Write a Python list of titles, in order.</p></question>
 
-<h2>11) Your code</h2>
+<h2>11) Explore</h2>
+<p>Here is a small page that uses your functions. You can ask whether two actors acted together, see who has a certain Bacon number, and draw the path between two people. It works as soon as the function behind a button is written. After you change <code>lab.py</code>, the next button you press uses the new version.</p>
+<lab-gui></lab-gui>
+<p>On your computer, run <code>python3 server.py</code> in the lab folder, and open <code>http://localhost:6101</code>.</p>
+
+<h2>12) Your code</h2>
 <lab-finish></lab-finish>
 <lab-workspace></lab-workspace>
 
-<h2>12) Talk about it</h2>
+<h2>13) Talk about it</h2>
 <p>Find someone in the 6-3 group, go through your code together, and be ready to explain:</p>
 <ul>
 <li>What your <code>transform_data</code> returns, and why you chose that.</li>

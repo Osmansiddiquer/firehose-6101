@@ -341,8 +341,14 @@ def _(lab):
 @test("Part 6", "actors_connecting_films in tiny.pickle")
 def _(lab):
     data = transformed(lab, "tiny")
-    for first, second, want in [(56, 41, [64]), (17, 38, [310, 871]), (77, 17, None), (17, 5, None), (5, 17, None)]:
-        expect(lab.actors_connecting_films(data, first, second), want, f"With tiny.pickle, actors_connecting_films(data, {first}, {second})")
+    for first, second, want in [(41, 41, 1), (56, 41, [64]), (17, 38, [310, 871]), (77, 17, None), (17, 5, None), (5, 17, None)]:
+        call = f"With tiny.pickle, actors_connecting_films(data, {first}, {second})"
+        got = lab.actors_connecting_films(data, first, second)
+        if want == 1:  # from a film to itself: any one of its actors will do
+            check_path(got, CASTS["tiny"], 1, call)
+            check_ends(got, CASTS["tiny"][first], CASTS["tiny"][second], call)
+        else:
+            expect(got, want, call)
 
 
 @test("Part 6", "actors_connecting_films in small.pickle")

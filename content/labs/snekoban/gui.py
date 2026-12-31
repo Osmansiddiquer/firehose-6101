@@ -8,13 +8,17 @@ STATE = {}
 def respond(lab, request):
     moves = None
     if "names" in request:
-        return sorted(name[:-5] for name in os.listdir("puzzles"))
-    if "level" in request:
-        with open(f"puzzles/{request['level']}.json", encoding="utf-8") as file:
-            STATE["game"] = lab.make_new_game(json.load(file))
+        groups = ["tiny", "small", "medium", "large"]
+        return sorted((name[:-5] for name in os.listdir("puzzles")), key=lambda name: (groups.index(name.split("_")[0]), name))
+    if "raw" in request:
+        with open(f"puzzles/{request['raw']}.json", encoding="utf-8") as file:
+            return json.load(file)
     if "board" in request:
-        STATE["game"] = lab.make_new_game(request["board"])
+        STATE["game"], STATE["earlier"] = lab.make_new_game(request["board"]), []
+    if "undo" in request and STATE["earlier"]:
+        STATE["game"] = STATE["earlier"].pop()
     if "move" in request:
+        STATE["earlier"].append(STATE["game"])
         STATE["game"] = lab.step_game(STATE["game"], request["move"])
     if "solve" in request:
         moves = lab.solve_puzzle(STATE["game"])

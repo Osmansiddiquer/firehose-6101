@@ -187,4 +187,15 @@ def _(lab):
 
 @test("Solver", "large puzzles")
 def _(lab):
-    check_solver(lab, "large")
+    check_solver(lab, "large_01")
+    check_solver(lab, "large_02")
+
+
+@test("Solver", "a very large puzzle")
+def _(lab):
+    check_solver(lab, "large_03")
+
+
+@test("Solver", "another very large puzzle")
+def _(lab):
+    check_solver(lab, "large_04")
