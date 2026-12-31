@@ -198,6 +198,20 @@ try {
   if (shots) await phone.screenshot({path: shots + "/progress-phone.png", fullPage: true});
   await phone.goto(site + "/fall26/labs");
   await phone.getByText("In progress").first().waitFor();
+  await phone.goto(site + "/fall26/progress");
+  await phone.getByText("your instructor sees you as Student").waitFor();
+  await phone.fill("[data-name-form] input", "Ada Example");
+  await phone.click("[data-name-form] button");
+  await phone.getByText("Your instructor sees you as Ada Example.").waitFor();
+  await phone.goto(site + "/instructor");
+  await phone.fill("input[name=code]", "local-instructor-code");
+  await phone.click("button");
+  await phone.getByText("Ada Example").click();
+  await phone.locator('details tr:has(a[href="/fall26/readings/design"])').getByText("✓ Complete").waitFor();
+  if (shots) await phone.screenshot({path: shots + "/instructor-phone.png", fullPage: true});
+  assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, "the instructor page scrolls sideways on a phone");
+  await phone.getByText("Close this page").click();
+  await phone.getByText("Instructor code").waitFor();
   console.log("ok progress");
   assert.deepEqual(problems, []);
 } finally {

@@ -31,7 +31,11 @@ Reference solutions are not in this repository, because it is public. `LAB_SOLUT
 
 ## Progress
 
-`lib/progress.mjs` builds the Progress page and the list of everything that can be completed. `content/web/tracker.js` finds solved questions and test results in the browser, and joins them with one small private file per student in the Blob store. That file says only what is done; it never holds answers or code. The results are self-reported, so do not use them as grades.
+`lib/progress.mjs` builds the Progress page and the list of everything that can be completed. `content/web/tracker.js` finds solved questions and test results in the browser, and joins them with one small private file per student in the Blob store. That file says only what is done; it never holds answers or code. A student can also give a name on that page, which is kept in a second small file. The results are self-reported, so do not use them as grades.
+
+## Instructor page
+
+`/instructor` shows what each student has completed (`lib/instructor.mjs`). It stays closed until the server setting `FIREHOSE_INSTRUCTOR_CODE` holds a code of at least 16 letters, digits, `-` or `_`, and the site is deployed again. Use a different code from the invitation code, and never commit it. Changing the code closes the page for everyone who had it open.
 
 ## Exams
 

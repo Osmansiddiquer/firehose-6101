@@ -4,14 +4,15 @@ import {adapt} from "../api/firehose.js";
 
 const env = {
   FIREHOSE_INVITE_CODE: "local-development-code",
+  FIREHOSE_INSTRUCTOR_CODE: "local-instructor-code",
   FIREHOSE_SESSION_SIGNING_KEY: "local-development-signing-key-000000",
   ...process.env,
 };
-const files = new Map();
+const files = new Map(), times = new Map();
 const storage = {
-  list: async prefix => ({blobs: [...files.keys()].filter(p => p.startsWith(prefix)).map(pathname => ({pathname})), hasMore: false}),
+  list: async prefix => ({blobs: [...files.keys()].filter(p => p.startsWith(prefix)).map(pathname => ({pathname, uploadedAt: times.get(pathname)})), hasMore: false}),
   get: async path => files.get(path) ?? null,
-  put: async (path, value) => { files.set(path, structuredClone(value)); },
+  put: async (path, value) => { files.set(path, structuredClone(value)); times.set(path, new Date()); },
   del: async path => { files.delete(path); },
 };
 const port = Number(process.env.PORT || 3000);

@@ -83,6 +83,28 @@
     }
   };
 
+  /* ---- the name that the instructor sees ---- */
+  const nameForm = document.querySelector("[data-name-form]");
+  if (nameForm) {
+    const field = nameForm.elements.namedItem("name"), status = nameForm.querySelector("[role=status]");
+    const showName = ({name, label}) => {
+      field.value = name;
+      document.querySelector("[data-name-label]").textContent = name ? `Your instructor sees you as ${name}.` : `You have not given a name yet, so your instructor sees you as ${label}.`;
+    };
+    load("/api/name").then(reply => { if (!field.value) showName(reply); }).catch(() => {});
+    nameForm.onsubmit = async event => {
+      event.preventDefault();
+      status.textContent = "Saving…";
+      try {
+        showName(await load("/api/name", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({name: field.value})}));
+        status.textContent = "Saved.";
+      } catch (err) {
+        if (err.status === 401) window.firehoseLoggedOut?.();
+        status.textContent = "Not saved. Try again.";
+      }
+    };
+  }
+
   /* ---- the lists of labs and readings ---- */
   const mark = (course, record) => {
     for (const item of course) {

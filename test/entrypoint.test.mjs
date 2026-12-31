@@ -10,7 +10,7 @@ const env={VERCEL:"1",FIREHOSE_INVITE_CODE:"dev_invitation_0123456789",FIREHOSE_
 const origin="https://test.vercel.app";
 const rows=new Map(),mock={
  async list({prefix,limit}){return {blobs:[...rows.keys()].filter(p=>p.startsWith(prefix)).slice(0,limit).map(pathname=>({pathname})),hasMore:false};},
- async put(path,text,opts){assert.equal(opts.access,"private");assert.equal(opts.allowOverwrite,path.startsWith("firehose/progress/"));rows.set(path,text);},
+ async put(path,text,opts){assert.equal(opts.access,"private");assert.equal(opts.allowOverwrite,!path.startsWith("firehose/v1/"));rows.set(path,text);},
  async get(path,opts){assert.equal(opts.access,"private");assert.equal(opts.useCache,false);if(!rows.has(path))return null;let body=rows.get(path);return {statusCode:200,blob:{size:body.length},stream:new Response(body).body};},
  async del(path){rows.delete(path);}
 };
@@ -90,6 +90,47 @@ test("progress: joined on the server, only known items, private, and logins are 
   assert.match(await (await page(cookieOf(fresh))).text(),/Lab Assignments/);
   assert.match(await (await page(cookie)).text(),/You are not logged in/);
  }finally{Date.now=now;}
+});
+
+test("instructor: closed without its own code, shows every student, and is safe against odd names",async()=>{
+ rows.clear();
+ const code="instructor_only_0123456789",staff={...env,FIREHOSE_INSTRUCTOR_CODE:code};
+ const at=(path,{method="GET",headers={},body,settings=staff}={})=>adapt({url:rewritten(path),method,headers:{host:"test.vercel.app",...headers},body},settings,storage);
+ const open=(given,settings=staff,from=origin)=>at("/instructor",{method:"POST",headers:{origin:from,"content-type":"application/x-www-form-urlencoded"},body:{code:given},settings});
+ const [cookie,other,third]=[cookieOf(await enter()),cookieOf(await enter()),cookieOf(await enter())],id=cookie.split("=")[1].split(".")[0],otherId=other.split("=")[1].split(".")[0];
+ const name=(c,value,from=origin)=>at("/api/name",{method:"POST",headers:{cookie:c,origin:from,"content-type":"application/json"},body:JSON.stringify({name:value})});
+ assert.deepEqual(await (await at("/api/name",{headers:{cookie}})).json(),{name:"",label:"Student "+id.slice(0,6)});
+ assert.equal((await at("/api/name")).status,401);
+ assert.equal((await name(cookie,"Zed","https://evil.example")).status,403);
+ for(const bad of [5,null,"a\nb","x".repeat(61)])assert.equal((await name(cookie,bad)).status,400);
+ assert.equal((await (await name(cookie,"  <img src=x>  Ada ")).json()).name,"<img src=x> Ada");
+ const save=(c,record)=>at("/api/progress",{method:"POST",headers:{cookie:c,origin,"content-type":"application/json"},body:JSON.stringify(record)});
+ const course=await (await at("/assets/course.json",{headers:{cookie}})).json(),bacon=course.find(x=>x.slug==="bacon");
+ await save(cookie,{solved:{bacon:bacon.sections.flatMap(s=>s.questions)},tests:{bacon:bacon.tests},read:["design"]});
+ await save(other,{tests:{mice:3}});
+ // Closed: no setting, a short one, or the students' own code.
+ for(const bad of [undefined,"short",env.FIREHOSE_INVITE_CODE]){
+  const settings={...env,FIREHOSE_INSTRUCTOR_CODE:bad},r=await open(bad||"",settings);
+  assert.equal(r.headers.get("set-cookie"),null);assert.match(await r.text(),/not switched on/);
+ }
+ const closed=async r=>{const text=await r.text();assert.match(text,/Instructor code/);assert.doesNotMatch(text,/Student progress|Ada/);};
+ await closed(await at("/instructor"));await closed(await at("/instructor",{headers:{cookie}}));
+ for(const r of [await open(env.FIREHOSE_INVITE_CODE),await open(""),await open(code,staff,"https://evil.example")]){assert.equal(r.status,403);assert.equal(r.headers.get("set-cookie"),null);await closed(r);}
+ const reply=await open(code),key=cookieOf(reply);
+ assert.equal(reply.status,303);assert.match(reply.headers.get("set-cookie"),/^__Host-firehose-instructor=.*HttpOnly; SameSite=Lax; Secure$/);
+ const show=async(c=key,settings=staff)=>(await at("/instructor",{headers:{cookie:c},settings})).text(),html=await show();
+ assert.match(html,/2 students/);assert.match(html,/&lt;img src=x&gt; Ada/);assert.doesNotMatch(html,/<img/);
+ assert.match(html,/1 of 11 labs complete/);assert.match(html,new RegExp("Student "+otherId.slice(0,6)));assert.match(html,/3 of \d+ tests/);
+ assert.ok(!html.includes(id)&&!html.includes(otherId),"full ids stay on the server");
+ // The instructor's cookie is no student login, and a new code, a changed cookie or time ends it.
+ assert.equal((await at("/api/progress",{headers:{cookie:key}})).status,401);
+ for(const [c,settings] of [[key,{...staff,FIREHOSE_INSTRUCTOR_CODE:code+"9"}],[key.replace(/=\d/,"=9"),staff],[cookie.replace("__Host-firehose","__Host-firehose-instructor"),staff]])assert.doesNotMatch(await show(c,settings),/Student progress/);
+ const now=Date.now;try{Date.now=()=>now()+13*3600000;assert.doesNotMatch(await show(),/Student progress/);}finally{Date.now=now;}
+ // One unreadable file does not hide the others; an empty name removes it.
+ rows.set("firehose/progress/"+otherId+".json","{broken");assert.match(await show(),/could not be read/);assert.match(await show(),/Ada/);
+ assert.equal((await (await name(cookie,"")).json()).name,"");assert.ok(!rows.has("firehose/names/"+id+".json"));
+ await name(third,"No Progress Yet");assert.match(await show(),/3 students[\s\S]*No Progress Yet/);
+ rows.clear();
 });
 
 test("exams: past ones are linked with a notice, ours stays locked until its address is set",async()=>{
