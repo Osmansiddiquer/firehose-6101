@@ -131,7 +131,9 @@ def _(lab):
         function = lab.evaluate(name)
         if not callable(function):
             raise Failed(f"evaluate({name!r}) returned {short(function)}\nbut it should be a function")
-        value(lab, [function, 12, 2], want)
+        got = function(12, 2)
+        if got != want:
+            raise Failed(f"evaluate({name!r})(12, 2) returned {short(got)}\nbut it should return {short(want)}")
 
 
 @test("Calculator", "errors")

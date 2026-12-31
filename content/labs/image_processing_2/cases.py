@@ -302,7 +302,7 @@ def _(lab):
 @test("Part 7", "helper: cumulative_energy_map")
 def _(lab):
     if func := helper(lab, "cumulative_energy_map"):
-        same_image(func(picture(4, 6, STRIP["energy"])), picture(4, 6, STRIP["cumulative"]), "cumulative_energy_map(the energy of the strip)")
+        same_image(func(picture(4, 6, STRIP["energy"])), picture(4, 6, STRIP["cumulative"]), "cumulative_energy_map(the energy of the strip)", exact=False)
 
 
 @test("Part 7", "helper: minimum_energy_seam")

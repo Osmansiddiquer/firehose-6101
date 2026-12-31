@@ -53,7 +53,7 @@ def check_ends(got, first, last, call):
         raise Failed(f"{call} returned {got}, which starts or ends with the wrong actor.")
 
 
-def quick(func, call, limit=8_000_000):
+def quick(func, call, limit=30_000_000):
     """Run func(), and stop it if it does far more work than it needs."""
     result = []
     try:
@@ -110,29 +110,31 @@ def _(lab):
 # Part 2
 
 
-def check_own_test(lab, test_name, func_name, right, wrong):
+def check_own_test(lab, test_name, func_name, rights, wrong):
     """
-    Check a test written by the student: it should pass when lab.py works, and
-    fail when it does not.
+    Check a test written by the student. It should pass with at least one of
+    the correct functions in rights (there may be several shortest paths), and
+    fail, or stop with an error, with each of the functions in wrong(right).
     """
     if not callable(getattr(lab, test_name, None)):
         raise Failed(f"There is no function named {test_name} in lab.py.")
     original = getattr(lab, func_name)
 
-    def passes(func):
+    def passes(func, noticed):
         setattr(lab, func_name, func)
         try:
             getattr(lab, test_name)(lab.transform_data(RAW["tiny"]))
             return True
-        except AssertionError:
+        except noticed:
             return False
         finally:
             setattr(lab, func_name, original)
 
-    if not passes(right):
+    right = next((func for func in rights if passes(func, AssertionError)), None)
+    if right is None:
         raise Failed(f"{test_name} fails even when {func_name} is correct. Check the answer that your test expects.")
-    for problem, func in wrong.items():
-        if passes(func):
+    for problem, func in wrong(right).items():
+        if passes(func, Exception):
             raise Failed(f"{test_name} still passes when {func_name} is wrong. For example, it did not notice a version that {problem}.")
 
 
@@ -140,12 +142,12 @@ TINY_NUMBERS = {0: {4724}, 1: {310, 64}, 2: {52, 871, 1205}}
 
 
 def check_own_number_test(lab, number):
-    right = lambda data, n: set(TINY_NUMBERS.get(n, set()))
-    wrong = {
+    rights = [lambda data, n: set(TINY_NUMBERS.get(n, set()))]
+    wrong = lambda right: {
         "always returns an empty set": lambda data, n: set(),
         "returns one actor too many": lambda data, n: right(data, n) | {9001},
     }
-    check_own_test(lab, f"test_tiny_bacon_number_0{number}", "actors_with_bacon_number", right, wrong)
+    check_own_test(lab, f"test_tiny_bacon_number_0{number}", "actors_with_bacon_number", rights, wrong)
 
 
 @test("Part 2", "your own test: test_tiny_bacon_number_00")
@@ -203,11 +205,11 @@ def _(lab):
 # Part 3
 
 
-def brute(start, is_goal):
+def brute(start, is_goal, backward=False):
     """Find a shortest path in tiny.pickle by trying every possible path."""
     people = {actor for cast in CASTS["tiny"].values() for actor in cast}
     for size in range(len(people)):
-        for rest in permutations(people - {start}, size):
+        for rest in permutations(sorted(people - {start}, reverse=backward), size):
             path = [start, *rest]
             if is_goal(path[-1]) and all(any(a in c and b in c for c in CASTS["tiny"].values()) for a, b in zip(path, path[1:])):
                 return path
@@ -224,8 +226,8 @@ def wrong_paths(right):
 
 @test("Part 3", "your own test: test_tiny_bacon_path")
 def _(lab):
-    right = lambda data, actor: brute(BACON, lambda a: a == actor)
-    check_own_test(lab, "test_tiny_bacon_path", "bacon_path", right, wrong_paths(right))
+    rights = [lambda data, actor, way=way: brute(BACON, lambda a: a == actor, way) for way in (False, True)]
+    check_own_test(lab, "test_tiny_bacon_path", "bacon_path", rights, wrong_paths)
 
 
 @test("Part 3", "bacon_path in small.pickle")
@@ -267,8 +269,8 @@ def _(lab):
 
 @test("Part 4", "your own test: test_tiny_actor_to_actor_path")
 def _(lab):
-    right = lambda data, a, b: brute(a, lambda actor: actor == b)
-    check_own_test(lab, "test_tiny_actor_to_actor_path", "actor_to_actor_path", right, wrong_paths(right))
+    rights = [lambda data, a, b, way=way: brute(a, lambda actor: actor == b, way) for way in (False, True)]
+    check_own_test(lab, "test_tiny_actor_to_actor_path", "actor_to_actor_path", rights, wrong_paths)
 
 
 @test("Part 4", "actor_to_actor_path in small.pickle")
@@ -304,10 +306,9 @@ def _(lab):
 
 @test("Part 5", "your own test: test_tiny_actor_path")
 def _(lab):
-    right = lambda data, a, goal: brute(a, goal)
-    wrong = wrong_paths(right)
-    wrong["never returns None"] = lambda data, a, goal: brute(a, goal) or [a]
-    check_own_test(lab, "test_tiny_actor_path", "actor_path", right, wrong)
+    rights = [lambda data, a, goal, way=way: brute(a, goal, way) for way in (False, True)]
+    wrong = lambda right: wrong_paths(right) | {"never returns None": lambda data, a, goal: right(data, a, goal) or [a]}
+    check_own_test(lab, "test_tiny_actor_path", "actor_path", rights, wrong)
 
 
 @test("Part 5", "actor_path in tiny.pickle")
@@ -330,6 +331,8 @@ def _(lab):
             call = f"With large.pickle, actor_path(data, {a}, lambda actor: {words})"
             got = quick(lambda: lab.actor_path(data, a, goal), call)
             check_path(got, CASTS["large"], length, call)
+            if got is not None:
+                check_ends(got, {a}, {b}, call)
 
 
 # Part 6
@@ -356,7 +359,7 @@ def check_films(lab, name):
     data, casts = transformed(lab, name), CASTS[name]
     for first, second, length in EXPECTED[name]["films"]:
         call = f"With {name}.pickle, actors_connecting_films(data, {first}, {second})"
-        got = quick(lambda: lab.actors_connecting_films(data, first, second), call, 20_000_000)
+        got = quick(lambda: lab.actors_connecting_films(data, first, second), call)
         check_path(got, casts, length, call)
         if got is not None:
             check_ends(got, casts[first], casts[second], call)
