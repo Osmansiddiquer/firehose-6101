@@ -339,27 +339,27 @@ def downstream(lab, sheet, name):
 
 @test("Order", "an order for the updates")
 def _(lab):
-    expect(downstream(lab, fill(lab, H8="1"), "H8"), ["H8"], 'the cells in s["H8"].ordered_downstream()')
+    expect(downstream(lab, fill(lab, F6="21"), "F6"), ["F6"], 'the cells in s["F6"].ordered_downstream()')
     expect(downstream(lab, fill(lab, A1="1", B1="A1", C1="B1"), "A1"), ["A1", "B1", "C1"], 'the cells in s["A1"].ordered_downstream()')
-    sheet = fill(lab, A1="2", B1="A1 + 0", C1="A1 * 10", D1="B1 + C1")
+    sheet = fill(lab, A1="6", B1="A1 - 1", C1="A1 * 4", D1="C1 - B1")
     names = downstream(lab, sheet, "A1")
     expect(sorted(names), ["A1", "B1", "C1", "D1"], 'the cells in s["A1"].ordered_downstream(), sorted')
     expect(names[-1], "D1", 'the last cell in s["A1"].ordered_downstream()')
     sheet = fill(lab, **{f"B{i}": "A1 + 1" for i in range(12)}, A1="0")
     expect(sorted(downstream(lab, sheet, "A1")), sorted(["A1"] + [f"B{i}" for i in range(12)]), 'the cells in s["A1"].ordered_downstream(), sorted')
-    sheet = fill(lab, A1="4", K1="sum(C_)", C3="A1", C6="C5", C5="E1")
-    values(sheet, K1=4)
-    expect(downstream(lab, sheet, "A1"), ["A1", "C3", "K1"], 'the cells in s["A1"].ordered_downstream()')
-    expect(downstream(lab, sheet, "E1"), ["E1", "C5", "C6", "K1"], 'the cells in s["E1"].ordered_downstream()')
+    sheet = fill(lab, A1="8", K1="sum(D_)", D2="A1", D7="D4", D4="E1")
+    values(sheet, K1=8)
+    expect(downstream(lab, sheet, "A1"), ["A1", "D2", "K1"], 'the cells in s["A1"].ordered_downstream()')
+    expect(downstream(lab, sheet, "E1"), ["E1", "D4", "D7", "K1"], 'the cells in s["E1"].ordered_downstream()')
 
 
 @test("Order", "every cell is updated only once")
 def _(lab):
-    sheet = fill(lab, Z1="[]", A1="2", B1="A1 + 0", C1="A1 * 10", D1="Z1.append(0) or B1 + C1")
-    values(sheet, D1=22)
+    sheet = fill(lab, Z1="[]", A1="6", B1="A1 - 1", C1="A1 * 4", D1="Z1.append(0) or C1 - B1")
+    values(sheet, D1=19)
     before = len(sheet["Z1"].value)
-    sheet["A1"] = "3"
-    values(sheet, D1=33)
+    sheet["A1"] = "9"
+    values(sheet, D1=28)
     expect(len(sheet["Z1"].value) - before, 1, "the number of times D1 was evaluated, when A1 got a new formula. It")
 
 
@@ -372,14 +372,14 @@ def _(lab):
         sheet[f"A{i}"] = f"A{i - 1} + 2"
     values(sheet, A100=200)
     fails_to_set(lab, "CyclicalDefinition", sheet, "A0", "A100")
-    sheet = fill(lab, C1="3", C3="9")
-    fails_to_set(lab, "CyclicalDefinition", sheet, "C2", "sum(C_)")
-    sheet["C2"] = "C1 + C3"
-    values(sheet, C2=12)
-    sheet["C1"] = "1"
-    values(sheet, C2=10)
-    sheet = fill(lab, B1="1", A1="sum(B_)")
-    fails_to_set(lab, "CyclicalDefinition", sheet, "B2", "A1 + 1")
+    sheet = fill(lab, G2="5", G8="20")
+    fails_to_set(lab, "CyclicalDefinition", sheet, "G5", "max(G_)")
+    sheet["G5"] = "G8 / G2"
+    values(sheet, G5=4.0)
+    sheet["G2"] = "10"
+    values(sheet, G5=2.0)
+    sheet = fill(lab, H3="7", K6="len(H_)")
+    fails_to_set(lab, "CyclicalDefinition", sheet, "H4", "K6 - 2")
     sheet["F9"] = "14"
     values(sheet, F9=14)
 

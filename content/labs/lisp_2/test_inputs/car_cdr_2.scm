@@ -8,6 +8,9 @@
 (car (swap tree))  ; => ((4 . 5) . 6)
 (swap (swap tree))  ; => ((1 2 . 3) (4 . 5) . 6)
 (+ 1 cdr)  ; => SchemeEvaluationError
+(- 7 car)  ; => SchemeEvaluationError
+(* 2 cdr)  ; => SchemeEvaluationError
+(/ 8 cons)  ; => SchemeEvaluationError
 (define cdr 5)  ; => 5
 (+ 1 cdr)  ; => 6
 (cdr tree)  ; => SchemeEvaluationError

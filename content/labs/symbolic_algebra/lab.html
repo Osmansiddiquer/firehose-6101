@@ -33,8 +33,8 @@ x + x
 <h2>3) Style</h2>
 <p>In this lab, it matters a lot <em>how</em> you write your program. There are two ideas about inheritance that you should follow all the time:</p>
 <ul>
-<li>What is the same for all the subclasses belongs into the parent class. Then you do not have to write it more than once.</li>
-<li>What is special about one subclass belongs into that subclass. Then the parent class does not have to ask which kind of object it has.</li>
+<li>What is the same for all the subclasses belongs in the parent class. Then you do not have to write it more than once.</li>
+<li>What is special about one subclass belongs in that subclass. Then the parent class does not have to ask which kind of object it has.</li>
 </ul>
 <p>So it is a good idea to read a whole section before you write any code for it. Then make a plan:</p>
 <ul>
@@ -86,7 +86,7 @@ x + x
 
 <h2>6) Display</h2>
 <p>If you print an instance of <code>Add</code> now, you do not learn much from it. Let us change that.</p>
-<p>Python has two ways to turn an object into a string. <code>repr(obj)</code> calls <code>obj.__repr__()</code>. The result is meant for programmers: if you give it back to Python, you should get an equal object. <code>str(obj)</code> calls <code>obj.__str__()</code>. The result is meant to be nice to read. Compare the two methods in <code>Var</code> and <code>Num</code>. What is the difference?</p>
+<p>Python has two ways to turn an object into a string. <code>repr(obj)</code> calls <code>obj.__repr__()</code>. The result is meant for programmers: if you give it back to Python, you should get an equivalent object. <code>str(obj)</code> calls <code>obj.__str__()</code>. The result is meant to be nice to read. Compare the two methods in <code>Var</code> and <code>Num</code>. What is the difference?</p>
 
 <h3>6.1) __repr__</h3>
 <p>Write <code>__repr__</code> for the binary operations. The result should be a Python expression that makes the same symbolic expression again. Try not to repeat any code.</p>
@@ -182,7 +182,7 @@ Mul(Num(8), Var('y'))</code></pre>
 Div(Sub(Mul(Var('x'), Num(0)), Mul(Var('y'), Num(1))), Mul(Var('x'), Var('x')))</code></pre>
 <p>The result always has to be a symbolic expression, even if it is just a number.</p>
 <p class="lab-go"><a href="#workspace" data-run-part="Derivatives">Go to the editor for the derivatives</a></p>
-<ask>You have not had calculus yet, or it is long ago? No problem. You only have to follow the rules in the table, and do not need to know why they are true. If a rule is not clear, ask in the <strong>6-3 group</strong> for an example with numbers.</ask>
+<ask>You have not had calculus yet, or it was a long time ago? No problem. You only have to follow the rules in the table, and do not need to know why they are true. If a rule is not clear, ask in the <strong>6-3 group</strong> for an example with numbers.</ask>
 
 <h2>10) Simplification</h2>
 <p>The results are right, but they are hard to read. Nobody writes <code>4 * 1 + x * 0 + x * 0 + y * 1</code> when they mean <code>4 + y</code>. So we add a method <code>simplify</code>. It has no arguments, and returns a simpler form of the expression. These are the rules:</p>
@@ -236,8 +236,8 @@ Mul(Add(Var('a'), Num(2)), Var('b'))</code></pre>
 
 <h3>11.2) Parsing</h3>
 <p>A second helper function, <code>parse</code>, can turn this list into an expression:</p>
-<pre><code>&gt;&gt;&gt; parse(['(', '(', 'a', '+', '2', ')', '*', 'b', ')'])
-Mul(Add(Var('a'), Num(2)), Var('b'))</code></pre>
+<pre><code>&gt;&gt;&gt; parse(['(', 'p', '-', '(', '9', '/', 'q', ')', ')'])
+Sub(Var('p'), Div(Num(9), Var('q')))</code></pre>
 <p>For our little language, there is a nice recursive way to do it. It is called a <em>recursive-descent parser</em>. You can organize it like this:</p>
 <pre><code>def parse(tokens):
     def parse_expression(index):
@@ -247,7 +247,7 @@ Mul(Add(Var('a'), Num(2)), Var('b'))</code></pre>
 <p>The inner function <code>parse_expression</code> gets an index in the list, where an expression begins. It returns two things:</p>
 <ul>
 <li>the expression that begins there, as an instance of one of our classes</li>
-<li>the index right <em>after</em> this expression. For example, if its last token has the index 6, this is 7.</li>
+<li>the index right <em>after</em> this expression. For example, if its last token has the index 4, this is 5.</li>
 </ul>
 <p>There are three cases. Let us look at the token at that index:</p>
 <ul>
@@ -257,12 +257,12 @@ Mul(Add(Var('a'), Num(2)), Var('b'))</code></pre>
 </ul>
 <p>Before you write the code, write some tests for <code>make_expression</code> and for your helper functions, as doctests or as test functions in <code>lab.py</code>. Then write the functions.</p>
 <p>Do not use <code>eval</code>, <code>exec</code>, <code>type</code> or <code>isinstance</code> for this. To find out whether a string is a number, you can just try to turn it into one:</p>
-<pre><code>&gt;&gt;&gt; float("-31.75")
--31.75
-&gt;&gt;&gt; float("a")
+<pre><code>&gt;&gt;&gt; float("-0.125")
+-0.125
+&gt;&gt;&gt; float("k")
 Traceback (most recent call last):
   …
-ValueError: could not convert string to float: 'a'</code></pre>
+ValueError: could not convert string to float: 'k'</code></pre>
 <p class="lab-go"><a href="#workspace" data-run-part="Parse">Go to the editor for the parser</a></p>
 <ask>The confusing part is usually the second value that <code>parse_expression</code> returns. Take <code>(a + (b * 2))</code>, write numbers under the tokens, and follow the calls by hand. If you still get lost, do it together with someone from the <strong>6-3 group</strong>. It is worth it: you will need exactly this idea again in the next lab.</ask>
 
@@ -287,6 +287,6 @@ ValueError: could not convert string to float: 'a'</code></pre>
 <li>Add more rules to <code>simplify</code>. For example, <code>u / u</code> could become 1.</li>
 <li>Find a way to simplify something like <code>3 + (x + 2)</code>, or to turn <code>x + x + x</code> into <code>3 * x</code>.</li>
 <li>Write a representation for polynomials.</li>
-<li>Solve systems of linear equations.</li>
+<li>Solve systems of linear equations. Think of each equation as an expression that has to be 0. One way is to take the first equation, solve it for one variable, and put the result into all the other equations. Then there is one equation and one variable less, and you can go on in the same way. For this you need a method that replaces a variable in an expression, and a form that shows how often each variable occurs.</li>
 </ul>
 <lab-credit></lab-credit>

@@ -53,6 +53,8 @@ def _(lab):
     tokens(lab, "(+ 12 -3)", ["(", "+", "12", "-3", ")"])
     tokens(lab, "(a(b(c)d)e)", ["(", "a", "(", "b", "(", "c", ")", "d", ")", "e", ")"])
     tokens(lab, "  ( spaces   everywhere )  ", ["(", "spaces", "everywhere", ")"])
+    tokens(lab, "()", ["(", ")"])
+    tokens(lab, "(ends)) too (early", ["(", "ends", ")", ")", "too", "(", "early"])
 
 
 @test("Tokenize", "more than one line")
@@ -82,6 +84,7 @@ def _(lab):
     tree(lab, "--7.5", "--7.5")
     tree(lab, "7.5.1", "7.5.1")
     tree(lab, "( total )", ["total"])
+    tree(lab, "( )", [])
     tree(lab, "( + 1 2.5 )", ["+", 1, 2.5])
 
 
@@ -168,6 +171,22 @@ def _(lab):
 @test("Variables", "new names for built-in functions")
 def _(lab):
     play(lab, "rename_builtin")
+
+
+@test("Variables", "every initial frame starts fresh")
+def _(lab):
+    no_eval(lab)
+    first = lab.make_initial_frame()
+    for tree in ["define", "total", 5], ["define", "+", "-"]:
+        lab.evaluate(tree, first)
+    expect(lab.evaluate(["+", "total", 2], first), 3, "After (define total 5) and (define + -), the value of (+ total 2) in the same frame")
+    second = lab.make_initial_frame()
+    expect(lab.evaluate(["+", 5, 2], second), 7, "After (define + -) in one initial frame, the value of (+ 5 2) in a new one from make_initial_frame()")
+    try:
+        got = lab.evaluate("total", second)
+    except SchemeNameError:
+        return
+    raise Failed(f"total was defined in one initial frame. In a new one from make_initial_frame(), its value is {short(got)}\nbut it should raise SchemeNameError")
 
 
 # ----- Functions -----

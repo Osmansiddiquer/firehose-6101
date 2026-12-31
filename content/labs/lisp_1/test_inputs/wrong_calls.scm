@@ -8,5 +8,4 @@
 ((add3 1 2 3))  ; => SchemeEvaluationError
 (2.5)  ; => SchemeEvaluationError
 (nothing 1 2)  ; => SchemeNameError
-(5 nothing)  ; => SchemeNameError
-(add3 1 nothing)  ; => SchemeNameError
+(add3 1 2 nothing)  ; => SchemeNameError

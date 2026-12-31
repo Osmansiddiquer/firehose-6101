@@ -24,20 +24,20 @@
 <li><strong>S-expressions</strong> are everything else. An S-expression begins with <code>(</code>, then there are zero or more expressions, and it ends with <code>)</code>. The first expression inside decides what it means:
 <ul>
 <li>If it is a keyword, as in <code>(lambda …)</code>, we have a <em>special form</em>. Each keyword has its own rules. In this lab, you will write <code>lambda</code>, which makes functions, and <code>define</code>, which defines variables.</li>
-<li>If it is not a keyword, as in <code>(fib …)</code>, we have a <em>function call</em>. The first expression says which function to call. It does not have to be a name. It can be any expression, as long as its value is a function.</li>
+<li>If it is not a keyword, as in <code>(halvings …)</code>, we have a <em>function call</em>. The first expression says which function to call. It does not have to be a name. It can be any expression, as long as its value is a function.</li>
 </ul></li>
 </ul>
 <p>That is already the whole syntax!</p>
-<p>Let us look at an example. Here is a Python function that finds Fibonacci numbers:</p>
-<pre><code>def fib(n):
-    if n &lt;= 1:
-        return n
-    return fib(n - 1) + fib(n - 2)</code></pre>
+<p>Let us look at an example. Here is a Python function that counts how many times you can cut a number in half until it is less than 2:</p>
+<pre><code>def halvings(n):
+    if n &lt; 2:
+        return 0
+    return 1 + halvings(n / 2)</code></pre>
 <p>In Scheme, we can write it like this:</p>
-<pre><code class="nohighlight">(define (fib n)
-  (if (&lt;= n 1)
-    n
-    (+ (fib (- n 1)) (fib (- n 2)))
+<pre><code class="nohighlight">(define (halvings n)
+  (if (&lt; n 2)
+    0
+    (+ 1 (halvings (/ n 2)))
   )
 )</code></pre>
 <p>And this is what it looks like to work with a Scheme interpreter. After <code>in&gt;</code> is what we type, and after <code>out&gt;</code> is the answer:</p>

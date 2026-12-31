@@ -80,10 +80,10 @@ in&gt; )(upside-down)(
 <p>As before, try everything in the REPL:</p>
 <lab-gui></lab-gui>
 <p>With <code>if</code>, your interpreter can also run recursive functions! For example:</p>
-<pre><code class="nohighlight">in&gt; (define (fib n) (if (&lt;= n 1) n (+ (fib (- n 1)) (fib (- n 2)))))
+<pre><code class="nohighlight">in&gt; (define (halvings n) (if (&lt; n 2) 0 (+ 1 (halvings (/ n 2)))))
   out&gt; function object
-in&gt; (fib 7)
-  out&gt; 13</code></pre>
+in&gt; (halvings 100)
+  out&gt; 6</code></pre>
 <p class="lab-go"><a href="#workspace" data-run-part="Conditions">Go to the editor for conditions</a></p>
 
 <h2>5) Pairs</h2>
@@ -300,7 +300,7 @@ in&gt; total
 <li>In this lab, you had to make many decisions about the design on your own.</li>
 <li>Our interpreter has a lot in common with the one for Python. Both of them split a program into tokens, parse it, and then evaluate it. And function calls and frames work almost in the same way. So you did not only learn something about Scheme, but also about Python.</li>
 </ul>
-<p>LISP also has a long history in Course 6 at MIT. John McCarthy invented it there in 1958, and Guy Steele and Gerald Jay Sussman developed Scheme there in the 1970s. For many years, the first programming course at MIT was taught in Scheme. Its book, <em>Structure and Interpretation of Computer Programs</em>, is still one of the most famous books about programming.</p>
+<p>LISP also has a long history in Course 6 at MIT. John McCarthy invented it there in 1958, and Guy Steele and Gerald Jay Sussman developed Scheme there in the 1970s. For many years, the first programming course at MIT was taught in Scheme. Its book, <em>Structure and Interpretation of Computer Programs</em>, is still one of the most famous books about programming. You can <a href="https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/6515/sicp.zip/index.html" target="_blank" rel="noopener">read it online for free</a>. If you would like to know what the complete language looks like, <a href="https://www.scheme.org/" target="_blank" rel="noopener">scheme.org</a> is a good place to start.</p>
 
 <h2>13) Your code</h2>
 <lab-finish></lab-finish>

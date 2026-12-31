@@ -10,6 +10,8 @@
 (list-ref (cons 5 (cons 6 7)) 1)  ; => 6
 (list-ref (cons 5 (cons 6 7)) 2)  ; => SchemeEvaluationError
 (list-ref 5 0)  ; => SchemeEvaluationError
+(list-ref (list 5 6) 0.5)  ; => SchemeEvaluationError
+(list-ref (list 5 6) (list 1))  ; => SchemeEvaluationError
 (list-ref)  ; => SchemeEvaluationError
 (list-ref (list 5 6))  ; => SchemeEvaluationError
 (list-ref (list 5 6) 0 1)  ; => SchemeEvaluationError

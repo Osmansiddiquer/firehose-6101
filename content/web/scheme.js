@@ -50,7 +50,7 @@ window.firehoseScheme = (() => {
     : isPair(x) ? (() => { const out = []; while (isPair(x)) { out.push(show(x[0])); x = x[1]; } return `(${out.join(" ")}${x === nil ? "" : " . " + show(x)})`; })() : String(x);
   const compare = good => (...args) => args.every((x, i) => !i || good(args[i - 1], x));
   const builtins = () => ({
-    "#t": true, "#f": false, "+": (...x) => x.reduce((a, b) => a + b, 0), "*": (...x) => x.reduce((a, b) => a * b),
+    "#t": true, "#f": false, "+": (...x) => x.reduce((a, b) => a + b, 0), "*": (...x) => x.reduce((a, b) => a * b, 1),
     "-": (...x) => x.reduce((a, b) => a - b), "/": (...x) => x.reduce((a, b) => a / b),
     "equal?": compare((a, b) => a === b), "<": compare((a, b) => a < b), ">": compare((a, b) => a > b),
     "<=": compare((a, b) => a <= b), ">=": compare((a, b) => a >= b), not: x => x === false,
@@ -75,13 +75,30 @@ window.firehoseScheme = (() => {
       };
       if (first === "define") return Array.isArray(rest[0]) ? frame[rest[0][0]] = make(rest[0].slice(1), rest[1]) : frame[rest[0]] = value(rest[1]);
       if (first === "lambda") return make(rest[0], rest[1]);
+      if (first === "let") {
+        const inner = Object.create(frame), values = rest[0].map(([, x]) => value(x));
+        rest[0].forEach(([name], i) => { inner[name] = values[i]; });
+        return evaluate(rest[1], inner);
+      }
+      if (first === "set!") {
+        const result = value(rest[1]);
+        let place = frame;
+        while (place && !Object.hasOwn(place, rest[0])) place = Object.getPrototypeOf(place);
+        return place ? place[rest[0]] = result : fail(`${rest[0]} is not defined.`);
+      }
+      if (first === "del") {
+        if (!Object.hasOwn(frame, rest[0])) fail(`${rest[0]} is not defined here.`);
+        const result = frame[rest[0]];
+        delete frame[rest[0]];
+        return result;
+      }
       if (first === "if") return rest.length === 3 ? value(value(rest[0]) === true ? rest[1] : rest[2]) : fail("if needs three expressions: a test, and what to do in each case.");
       if (first === "and") return rest.every(x => value(x) !== false);
       if (first === "or") return rest.some(x => value(x) === true);
       const [f, ...args] = tree.map(value);
       return typeof f === "function" ? f(...args) : fail(`${show(f)} is not a function.`);
     };
-    const frame = Object.assign(Object.create(null), builtins());
+    const frame = Object.create(Object.assign(Object.create(null), builtins()));
     let result;
     for (const tree of parseAll(source + "\n" + call)) result = evaluate(tree, frame);
     return show(result);

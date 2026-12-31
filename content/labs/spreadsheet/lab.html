@@ -55,7 +55,7 @@
 <p>You can write these three methods now. Then the first test, <em>a cell on its own</em>, should pass.</p>
 
 <h3>4.2) The names of cells</h3>
-<p>The name of a cell begins with one or more upper-case letters (A to Z), which stand for the column. Then come one or more digits, which stand for the row. So <code>A1</code>, <code>B3</code> and <code>AA10</code> are names of cells.</p>
+<p>The name of a cell begins with one or more upper-case letters (A to Z), which stand for the column. Then come one or more digits, which stand for the row. So <code>C4</code>, <code>K12</code> and <code>AB7</code> are names of cells.</p>
 <p>Write the function <code>split_column_and_row(name)</code>. It takes a name apart, and returns a tuple with the column and the row:</p>
 <pre><code>&gt;&gt;&gt; split_column_and_row("D12")
 ('D', 12)
@@ -80,7 +80,7 @@
 <p class="lab-go"><a href="#workspace" data-run-part="Cells">Go to the editor for the cells</a></p>
 
 <h2>5) See it work</h2>
-<p>Your spreadsheet is ready for a first try. Press the button to load the code from the editor below. Then write a formula like <code>50 + 76</code> into one of the white fields, and press Enter. The value should appear above it. Other Python expressions work as well. If you empty a field, the cell is deleted.</p>
+<p>Your spreadsheet is ready for a first try. Press the button to load the code from the editor below. Then write a formula like <code>12 * 9</code> into one of the white fields, and press Enter. The value should appear above it. Other Python expressions work as well. If you empty a field, the cell is deleted.</p>
 <lab-gui></lab-gui>
 <p>On your computer, run <code>python3 server.py</code> and open <code>http://localhost:6101</code>.</p>
 <p>Before you go on, take a moment to think about <code>Cell</code> and <code>Spreadsheet</code>. What does each of them do, and how do the tests use them? Everything that follows is built on top of this.</p>
@@ -90,14 +90,14 @@
 <p>Now comes the interesting part. If the formula of a cell contains the name of another cell, like <code>A1</code>, we want to put in the value of that cell.</p>
 
 <h3>6.1) Changes in Cell</h3>
-<p>To pass on a change, a cell has to know who is interested in it. So every cell gets a new attribute, <code>dependents</code>. It is a set of all the cells whose formula uses this cell directly. For example, if the formula of <code>B1</code> is <code>"A1 + 20"</code> and the formula of <code>C1</code> is <code>"A1 * 10"</code>, then the <code>dependents</code> of <code>A1</code> are <code>B1</code> and <code>C1</code>. Note that the set contains the <code>Cell</code> objects, and not their names. For a new cell, it is empty.</p>
+<p>To pass on a change, a cell has to know who is interested in it. So every cell gets a new attribute, <code>dependents</code>. It is a set of all the cells whose formula uses this cell directly. For example, if the formula of <code>B1</code> is <code>"A1 - 8"</code> and the formula of <code>C1</code> is <code>"A1 * 3"</code>, then the <code>dependents</code> of <code>A1</code> are <code>B1</code> and <code>C1</code>. Note that the set contains the <code>Cell</code> objects, and not their names. For a new cell, it is empty.</p>
 <p>With this, <code>A1</code> knows that it has to tell <code>B1</code> and <code>C1</code> about its new value.</p>
 <p>The methods have to take care of this attribute:</p>
 <ul>
 <li><p><code>set_formula</code> now has more to do. <em>Before</em> it changes the formula, it removes this cell from the <code>dependents</code> of all the cells that the old formula used. <em>After</em> that, it adds this cell to the <code>dependents</code> of all the cells that the new formula uses.</p>
 <p>How do you find out which cells a formula uses? There is a helper function for this in <code>lab.py</code>. <code>get_sources(formula)</code> returns a set with all the names in a formula that look like cells.</p>
 <p>If the new formula uses a cell that does not exist yet, create it. It can keep the formula <code>"0"</code> that every new cell has.</p></li>
-<li><p><code>update_value</code> still evaluates the formula. But now it has to tell Python the values of all the cells in it. You can give <code>eval</code> a dictionary as a second argument. It maps names to values: <code>eval("A1 + 1", {"A1": 5})</code> is <code>6</code>.</p></li>
+<li><p><code>update_value</code> still evaluates the formula. But now it has to tell Python the values of all the cells in it. You can give <code>eval</code> a dictionary as a second argument. It maps names to values.</p></li>
 <li><p><code>update_and_propagate</code> now also passes on the change. It updates this cell, and then all the cells that depend on it, and the cells that depend on those, and so on. It returns a dictionary with all these updates. The keys are the names of the cells, and the values are their new values. Do not update any cells that do not have to change.</p>
 <p>Do not think about speed yet. Write it in the most direct way. We will come back to it later.</p></li>
 </ul>
@@ -105,13 +105,13 @@
 <h3>6.2) Changes in Spreadsheet</h3>
 <ul>
 <li><code>s[name] = formula</code> now updates the cell <em>and</em> everything that depends on it.</li>
-<li><code>del s[name]</code> gets a new rule. If another cell uses this cell, we cannot delete it. For example, if the formula of <code>B1</code> is <code>"A1 + 10"</code>, then <code>del s["A1"]</code> raises an <code>IllegalOperation</code> exception. And after a cell has been deleted, no other cell should try to pass on its changes to it.</li>
+<li><code>del s[name]</code> gets a new rule. If another cell uses this cell, we cannot delete it. For example, if the formula of <code>B1</code> is <code>"A1 / 2"</code>, then <code>del s["A1"]</code> raises an <code>IllegalOperation</code> exception. And after a cell has been deleted, no other cell should try to pass on its changes to it.</li>
 </ul>
 
 <h3>6.3) Docstrings and tests</h3>
 <p>Your methods now do more than their docstrings say. Change the docstrings, so that they are right again.</p>
-<p>The tests for <em>Dependencies</em> should pass now. Then go back to the page in section 5, and reload it with the button. Put <code>A1 + 10</code> into one cell, and then change <code>A1</code>. Build a long chain of cells, and watch how they all change at once.</p>
-<p>Remember that a value can be any Python object. It can even be a function. Try <code>lambda x: x ** 2</code> in <code>A1</code>, and <code>A1(12)</code> in another cell.</p>
+<p>The tests for <em>Dependencies</em> should pass now. Then go back to the page in section 5, and reload it with the button. Put <code>A1 * 5</code> into one cell, and then change <code>A1</code>. Build a long chain of cells, and watch how they all change at once.</p>
+<p>Remember that a value can be any Python object. It can even be a function. Try <code>lambda word: word + "!"</code> in <code>A1</code>, and <code>A1("Hello")</code> in another cell.</p>
 <p class="lab-go"><a href="#workspace" data-run-part="Dependencies">Go to the editor for the dependencies</a></p>
 <ask>Here every object points at other objects, and it is easy to get lost. Draw three cells, with arrows for <code>dependents</code>. Then change one formula, and change the arrows. If your code does not do what your drawing does, share both in the <strong>6-3 group</strong>.</ask>
 
@@ -161,7 +161,7 @@
 <li>When a new cell is added to the spreadsheet, add its row and its column to its <code>dependents</code>. Then the regions will be updated when the cell is, and you do not have to change much in <code>Cell</code>. Remember that new cells are also created in <code>set_formula</code>.</li>
 <li>Methods like <code>add_cell(c)</code> and <code>remove_cell(c)</code> in <code>Region</code> can be useful. They can take care of both sides: the cells in the region, and the <code>dependents</code> of the cell.</li>
 </ul></details>
-<p>A cell may be deleted as long as no other <em>cell</em> uses it directly. If the formula of <code>C1</code> is <code>"sum(B_)"</code>, it is fine to delete <code>B1</code>. Then the values of <code>B_</code> and <code>_1</code> have to change, because <code>B1</code> is not there any more.</p>
+<p>A cell may be deleted as long as no other <em>cell</em> uses it directly. If the formula of <code>E1</code> is <code>"max(D_)"</code>, it is fine to delete <code>D4</code>. Then the values of <code>D_</code> and <code>_4</code> have to change, because <code>D4</code> is not there any more.</p>
 <p>Rows and columns can have any number, no matter how large. So you cannot create all the regions at the beginning.</p>
 <p>When this works, all the tests should pass, except for those in the part <em>Order</em>. Do not forget to try it on the page, too.</p>
 <p class="lab-go"><a href="#workspace" data-run-part="Regions">Go to the editor for the regions</a></p>
@@ -248,7 +248,7 @@
 
 <h2>12) If you want more</h2>
 <ul>
-<li>Allow rectangles, too. For example, <code>A3_C10</code> could be all the cells from <code>A3</code> to <code>C10</code>. <code>get_sources</code> already finds these names.</li>
+<li>Allow rectangles, too. For example, <code>B2_D8</code> could be all the cells from <code>B2</code> to <code>D8</code>. <code>get_sources</code> already finds these names.</li>
 <li>Find a better way to deal with deleting a cell that other cells use.</li>
 </ul>
 <lab-credit></lab-credit>

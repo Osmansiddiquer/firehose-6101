@@ -226,16 +226,16 @@ VALUES = [
     ("Add(Num(0), Var('x'))", {"x": 41}, 41),
     ("Mul(Var('y'), Num(-3))", {"y": 7}, -21),
     ("Div(Mul(Num(5), Var('A')), Num(8))", {"A": 11}, 6.875),
-    ("Sub(Var('A'), Add(Var('x'), Var('A')))", {"A": 100, "x": -13}, 13),
-    ("Div(Var('y'), Div(Var('x'), Var('z')))", {"x": 4, "y": 10, "z": 2}, 5.0),
-    ("Mul(Mul(Var('x'), Var('y')), Var('z'))", {"x": -2, "y": 30, "z": 9, "w": 5}, -540),
+    ("Sub(Var('k'), Add(Var('B'), Var('k')))", {"k": 64, "B": -27}, 27),
+    ("Div(Var('p'), Div(Var('q'), Var('r')))", {"q": 6, "p": 9, "r": 4}, 6.0),
+    ("Mul(Mul(Var('c'), Var('d')), Var('e'))", {"c": -4, "d": 25, "e": 7, "f": 3}, -700),
 ]
 
 
 @test("Evaluate", "small expressions")
 def _(lab):
     check_evaluate(lab, VALUES[:5])
-    expect(build(lab, VALUES[5][0]).evaluate(VALUES[5][1]), -540, f"{VALUES[5][0]}.evaluate({VALUES[5][1]})")
+    expect(build(lab, VALUES[5][0]).evaluate(VALUES[5][1]), -700, f"{VALUES[5][0]}.evaluate({VALUES[5][1]})")  # f is not in the expression
 
 
 @test("Evaluate", "large expressions")
@@ -252,10 +252,10 @@ def _(lab):
 DERIVATIVES = [
     ("Num(6)", [["x", "Num(0)"], ["xy", "Num(0)"]]),
     ("Var('x')", [["x", "Num(1)"], ["y", "Num(0)"], ["xx", "Num(0)"]]),
-    ("Add(Var('x'), Num(5))", [["x", "Add(Num(1), Num(0))"]]),
-    ("Sub(Num(5), Var('x'))", [["x", "Sub(Num(0), Num(1))"]]),
-    ("Mul(Var('x'), Num(5))", [["x", "Add(Mul(Var('x'), Num(0)), Mul(Num(5), Num(1)))"]]),
-    ("Div(Var('x'), Num(5))", [["x", "Div(Sub(Mul(Num(5), Num(1)), Mul(Var('x'), Num(0))), Mul(Num(5), Num(5)))"]]),
+    ("Add(Var('m'), Num(8))", [["m", "Add(Num(1), Num(0))"]]),
+    ("Sub(Num(8), Var('m'))", [["m", "Sub(Num(0), Num(1))"]]),
+    ("Mul(Var('m'), Num(8))", [["m", "Add(Mul(Var('m'), Num(0)), Mul(Num(8), Num(1)))"]]),
+    ("Div(Var('m'), Num(8))", [["m", "Div(Sub(Mul(Num(8), Num(1)), Mul(Var('m'), Num(0))), Mul(Num(8), Num(8)))"]]),
 ]
 
 
@@ -304,15 +304,15 @@ NO_MORE = [
     "Add(Var('x'), Var('x'))", "Mul(Var('x'), Var('x'))", "Add(Num(3), Add(Var('x'), Num(2)))",
 ]
 SEVERAL = [
-    ("Add(Num(0), Mul(Var('y'), Num(1)))", "Var('y')"),
-    ("Mul(Add(Num(0), Var('x')), Var('z'))", "Mul(Var('x'), Var('z'))"),
-    ("Sub(Var('a'), Sub(Var('x'), Num(0)))", "Sub(Var('a'), Var('x'))"),
-    ("Mul(Var('z'), Div(Num(0), Var('x')))", "Num(0)"),
-    ("Add(Var('x'), Sub(Num(6), Num(6)))", "Var('x')"),
-    ("Mul(Sub(Num(6), Num(5)), Add(Var('x'), Var('y')))", "Add(Var('x'), Var('y'))"),
-    ("Div(Add(Num(0), Num(0)), Var('x'))", "Num(0)"),
-    ("Sub(Num(30), Div(Num(12), Num(4)))", "Num(27)"),
-    ("Sub(Var('x'), Mul(Var('y'), Sub(Num(2), Num(2))))", "Var('x')"),
+    ("Sub(Mul(Num(1), Var('k')), Num(0))", "Var('k')"),
+    ("Div(Var('p'), Sub(Var('q'), Num(0)))", "Div(Var('p'), Var('q'))"),
+    ("Add(Mul(Var('p'), Num(1)), Var('b'))", "Add(Var('p'), Var('b'))"),
+    ("Mul(Div(Num(0), Var('q')), Var('k'))", "Num(0)"),
+    ("Sub(Var('k'), Mul(Num(0), Num(17)))", "Var('k')"),
+    ("Mul(Add(Var('p'), Var('q')), Div(Num(8), Num(8)))", "Add(Var('p'), Var('q'))"),
+    ("Div(Sub(Num(4), Num(4)), Var('k'))", "Num(0)"),
+    ("Add(Num(11), Mul(Num(5), Num(-2)))", "Num(1)"),
+    ("Add(Mul(Sub(Num(7), Num(7)), Var('q')), Var('k'))", "Var('k')"),
 ]
 
 
@@ -345,19 +345,28 @@ def _(lab):
         check_simplify(lab, RULES + [(text, text) for text in NO_MORE] + SEVERAL + DATA["simplify"])
 
 
+def no_eval(lab):
+    """Make eval and exec fail in lab.py."""
+    def forbidden(*args, **kwargs):
+        raise Failed("Do not use eval or exec in this lab.")
+    lab.eval = lab.exec = forbidden
+
+
 @test("Parse", "small expressions")
 def _(lab):
+    no_eval(lab)
     for text, want in (
         ("t", "Var('t')"), ("35", "Num(35)"), ("7.25", "Num(7.25)"), ("-3.5", "Num(-3.5)"),
         ("(4 + x)", "Add(Num(4), Var('x'))"), ("(-12 * x)", "Mul(Num(-12), Var('x'))"), ("(x - -6)", "Sub(Var('x'), Num(-6))"),
         ("(x - (-.5 / y))", "Sub(Var('x'), Div(Num(-0.5), Var('y')))"), ("((y * 3) + 0)", "Add(Mul(Var('y'), Num(3)), Num(0))"),
         ("((x - y) - z)", "Sub(Sub(Var('x'), Var('y')), Var('z'))"), ("(x - (y - z))", "Sub(Var('x'), Sub(Var('y'), Var('z')))"),
-        ("((x / A) * (y + z))", "Mul(Div(Var('x'), Var('A')), Add(Var('y'), Var('z')))"),
+        ("((k - B) / (p * q))", "Div(Sub(Var('k'), Var('B')), Mul(Var('p'), Var('q')))"),
     ):
         same(lab, lab.make_expression(text), want, f"make_expression({text!r})")
 
 
 @test("Parse", "large expressions")
 def _(lab):
+    no_eval(lab)
     for text, want in DATA["parse"]:
         same(lab, lab.make_expression(text), want, f"make_expression({short(text, 600)})")
